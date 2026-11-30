@@ -1,0 +1,50 @@
+Card ID,Type,Phase,Owner,Title,Start,Due,Points,Depends on,Stories,Layers
+T-01,Team/admin,Phase 0,M1 Mariam,Ask instructors about Maven and the demo OS (Q5),2026-11-30,2026-11-30,1,,,
+T-02,Team/admin,Phase 0,M1 Mariam,"Create GitHub repo, invite team, protect main",2026-12-01,2026-12-01,1,T-01,,
+T-03,Team/admin,Phase 0,All,"Kickoff: read PRD, confirm D19-D25 and PRD section 6",2026-12-01,2026-12-01,1,,,
+T-04,Team/admin,Phase 0,M1 Mariam,"Create Trello board, assign members to cards",2026-12-01,2026-12-01,1,T-03,,
+T-05,Design,Phase 1,M1 Mariam,"Review and own auth, server core, USERS sections",2026-12-02,2026-12-03,1,T-03,US-AUTH-1 US-SRV-1,DB
+T-06,Design,Phase 1,M2 Abdelrahman,"Review and own friends, contribution, FRIENDSHIPS, CONTRIBUTIONS sections",2026-12-02,2026-12-03,1,T-03,US-FRND-1 US-CONT-1,DB
+T-07,Design,Phase 1,M3 Eslam,"Review and own wishlist, video, CATALOG_ITEMS, WISH_ITEMS, GIFT_VIDEOS sections",2026-12-02,2026-12-03,1,T-03,US-WISH-1 US-NOTF-2,DB
+T-08,Design,Phase 1,M4 Nada,"Review and own chat, notices, CHAT tables, NOTIFICATIONS sections",2026-12-02,2026-12-03,1,T-03,US-CHAT-1 US-NOTF-1,DB
+T-09,Design,Phase 1,M1 Mariam,"GUI v1.0: Login, Register, Server Dashboard",2026-12-03,2026-12-05,2,T-05,US-GUI-1,UI
+T-10,Design,Phase 1,M2 Abdelrahman,"GUI v1.0: Home, Add Friend, Contribute",2026-12-03,2026-12-05,2,T-06,US-GUI-1,UI
+T-11,Design,Phase 1,M3 Eslam,"GUI v1.0: wish lists, Catalog, video screens",2026-12-03,2026-12-05,2,T-07,US-GUI-1,UI
+T-12,Design,Phase 1,M4 Nada,"GUI v1.0: chats, Notifications, color theme",2026-12-03,2026-12-05,2,T-08,US-GUI-1,UI
+T-13,Team/admin,Phase 1,M1 Mariam,CI green on the skeleton in GitHub,2026-12-02,2026-12-03,1,T-02,,
+T-14,Team/admin,Phase 1,All,"Merge design PRs, rehearse the Milestone 1 talk",2026-12-06,2026-12-06,1,T-09 T-10 T-11 T-12 T-13,,
+T-15,Team/admin,Milestone 1,All,"Present Milestone 1, note the feedback",2026-12-07,2026-12-07,1,T-14,,
+T-16,Foundation,Phase 2,M1 Mariam,"Protocol envelope, frames and filter in common",2026-12-08,2026-12-08,2,T-15,US-SRV-4,Server
+T-17,Foundation,Phase 2,M1 Mariam,"Dispatcher, SessionRegistry, TransactionRunner",2026-12-08,2026-12-08,3,T-16,US-SRV-4,Server
+T-18,Foundation,Phase 2,M1 Mariam,"Database loads schema and seed, keeps data",2026-12-08,2026-12-08,1,T-15,US-SRV-2,DB
+T-19,Foundation,Phase 2,M1 Mariam,"Client ServerConnection, EventBus, AppContext, Navigator",2026-12-08,2026-12-09,3,T-16,US-SRV-4,Client
+T-20,Slice,Phase 2,M1 Mariam,Register an account,2026-12-09,2026-12-09,2,T-17 T-18 T-19,US-AUTH-1,UI Client Server DB
+T-21,Slice,Phase 2,M1 Mariam,Sign in and sign out,2026-12-09,2026-12-09,3,T-20,US-AUTH-2 US-AUTH-3,UI Client Server DB
+T-22,Foundation,Phase 2,M4 Nada,Shared theme.css and common styles,2026-12-08,2026-12-08,1,T-15,US-GUI-1,UI
+T-23,Admin/server,Phase 2,M3 Eslam,Admin manages the catalog (server screen),2026-12-08,2026-12-09,3,T-18,US-WISH-7,UI Server DB
+T-24,Team/admin,Phase 2,All,Two-machine register and login check,2026-12-09,2026-12-09,1,T-20 T-21,,
+T-25,Slice,Phase 3,M2 Abdelrahman,Send a friend request,2026-12-08,2026-12-10,4,T-21,US-FRND-1,UI Client Server DB
+T-26,Slice,Phase 3,M4 Nada,"Direct chat, live",2026-12-08,2026-12-10,4,T-21,US-CHAT-1,UI Client Server DB
+T-27,Slice,Phase 3,M3 Eslam,See a friend's wish list with progress,2026-12-09,2026-12-10,3,T-21,US-WISH-6,UI Client Server DB
+T-28,Slice,Phase 3,M3 Eslam,Add catalog items and see my list,2026-12-10,2026-12-10,4,T-21 T-23,US-WISH-1 US-WISH-5,UI Client Server DB
+T-29,Slice,Phase 3,M2 Abdelrahman,Accept or decline a request,2026-12-10,2026-12-10,2,T-25,US-FRND-2,UI Client Server DB
+T-30,Slice,Phase 3,M4 Nada,Chat history saved to files,2026-12-10,2026-12-10,2,T-26,US-CHAT-4,UI Client Server DB
+T-31,Admin/server,Phase 3,M1 Mariam,"Start and stop: dashboard, LAN address",2026-12-10,2026-12-10,2,T-21,US-SRV-1,UI Server
+T-32,Admin/server,Phase 3,M1 Mariam,"5 clients, crash isolation, disconnect message",2026-12-10,2026-12-11,3,T-21,US-SRV-3,UI Client Server
+T-33,Slice,Phase 3,M4 Nada,"Buyer completion notice, live and at sign-in",2026-12-10,2026-12-11,3,T-21,US-NOTF-1,UI Client Server DB
+T-34,Slice,Phase 3,M2 Abdelrahman,"Contribute to one or more items, race test",2026-12-10,2026-12-11,5,T-27 T-29,US-CONT-1,UI Client Server DB
+T-35,Slice,Phase 3,M2 Abdelrahman,Friends list with online status,2026-12-11,2026-12-11,2,T-29,US-FRND-4,UI Client Server DB
+T-36,Slice,Phase 3,M3 Eslam,Edit an item's note,2026-12-11,2026-12-11,1,T-28,US-WISH-2,UI Client Server DB
+T-37,Slice,Phase 3,M3 Eslam,"Delete an item, delete my list",2026-12-11,2026-12-11,2,T-28,US-WISH-3 US-WISH-4,UI Client Server DB
+T-38,Slice,Phase 3,M3 Eslam,Buyer sends a video,2026-12-11,2026-12-12,4,T-33,US-VID-1,UI Client Server DB
+T-39,Slice,Phase 3,M4 Nada,"Secret gift chat, hidden from the owner",2026-12-11,2026-12-12,5,T-27 T-30,US-CHAT-2 US-CHAT-3,UI Client Server DB
+T-40,Slice,Phase 3,M4 Nada,"Notices list, mark read",2026-12-12,2026-12-12,2,T-33,US-NOTF-2,UI Client Server DB
+T-41,Slice,Phase 3,M2 Abdelrahman,Remove a friend,2026-12-12,2026-12-12,2,T-35,US-FRND-3,UI Client Server DB
+T-42,Slice,Phase 3,M2 Abdelrahman,Gift completion end to end,2026-12-12,2026-12-12,3,T-33 T-34,US-CONT-2,UI Client Server DB
+T-43,Slice,Phase 3,M3 Eslam,Receiver notice with the video player,2026-12-12,2026-12-12,3,T-38,US-VID-2,UI Client Server DB
+T-44,Team/admin,Phase 4,All,"Integration test of every story, friendly GUI pass, fix blockers",2026-12-13,2026-12-13,2,T-25 T-26 T-27 T-28 T-29 T-30 T-31 T-32 T-33 T-34 T-35 T-36 T-37 T-38 T-39 T-40 T-41 T-42 T-43,US-GUI-1,
+T-45,Team/admin,Phase 4,All,"Feature freeze at 18:00, README how-to-use",2026-12-13,2026-12-13,1,T-44,,
+T-46,Team/admin,Phase 5,All,Rehearsal 1 on 4 machines (server and 3 clients),2026-12-14,2026-12-14,1,T-45,,
+T-47,Team/admin,Phase 5,All,"Fix blockers, tag v1.0.0, rehearse with release JARs",2026-12-14,2026-12-14,1,T-46,,
+T-48,Team/admin,Phase 6,M1 Mariam,"Delivery email with repo, JARs, NetBeans project, README, CC team",2026-12-15,2026-12-15,1,T-47,,
+T-49,Team/admin,Phase 6,All,Defense practice: each member explains their four layers,2026-12-15,2026-12-15,1,T-47,,

@@ -1,0 +1,30 @@
+# Maven / build
+target/
+build/
+dist/
+*.class
+
+# NetBeans
+nbproject/private/
+nbactions*.xml
+nb-configuration.xml
+
+# IntelliJ / VS Code
+.idea/
+*.iml
+.vscode/
+
+# Derby: never commit the database, use db/schema.sql + seed.sql
+derby.log
+iwishdb/
+*-db/
+
+# Runtime data
+chats/
+uploads/
+smoke-*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
