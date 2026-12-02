@@ -30,6 +30,9 @@ jobs:
           java-version: "17"
           cache: maven
 
+      - name: Check the review gate rules
+        run: bash .github/review-gate-test.sh
+
       - name: Build + unit tests (all modules)
         run: mvn -B -ntp verify
 

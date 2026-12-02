@@ -1,0 +1,78 @@
+name: Review
+
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, reopened, synchronize, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  # Reviewer pairs from docs/PHASES.md: M1 and M2, M3 and M4.
+  request-reviewer:
+    if: github.event_name == 'pull_request' && github.event.action != 'synchronize' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Ask the author's partner to review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          case "$AUTHOR" in
+            mariamfarouk555) REVIEWER=AlfawakhryDev ;;
+            AlfawakhryDev)   REVIEWER=mariamfarouk555 ;;
+            Eslam-Fathi)     REVIEWER=nadaaamrrr ;;
+            nadaaamrrr)      REVIEWER=Eslam-Fathi ;;
+            *) echo "No partner for $AUTHOR"; exit 0 ;;
+          esac
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$PR/requested_reviewers" -f "reviewers[]=$REVIEWER" --silent
+
+  # Shows a "team-review" status on the pull request. It stays yellow until a teammate approves.
+  team-review:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set the review status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          RESULT=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" --jq '.[]' \
+            | jq -s -r --arg author "$AUTHOR" --arg head "$HEAD_SHA" -f .github/review-gate.jq)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+            -f context=team-review -f state="${RESULT%% *}" -f description="${RESULT#* }" --silent
+          echo "$RESULT"
+
+  # This plan can't block direct pushes, so a push that skipped a pull request turns red.
+  no-direct-push:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Check the commit came from a merged pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          COUNT=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[] | select(.merged_at != null)] | length')
+          if [ "$COUNT" = 0 ]; then
+            echo "::error::This commit was pushed to $GITHUB_REF_NAME without a pull request."
+            exit 1
+          fi

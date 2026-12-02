@@ -159,7 +159,8 @@ Never name anything `USER`, `ORDER`, `GROUP` or `VALUE`, because these are reser
 - Branches: `feature/<feature>-<short-desc>`, `fix/<desc>`, `docs/<desc>`. Example: `feature/chat-secret-room`.
 - Commits: `<type>(<feature>): <what> [T-<trello#>]`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`.
   Example: `feat(contribution): block over-contribution [T-23]`
-- One PR = one Trello card. Merge to `main` only when CI is green and one teammate has approved.
+- One PR = one Trello card. Merge to `main` or `develop` only when CI and `team-review` are green. Never push to them directly. GitHub can't enforce this on our plan, so each of us does.
+- Reviewers are requested automatically: M1 and M2 review each other, M3 and M4 review each other. An approval from any other teammate also counts. A new commit needs a new approval.
 
 ---
 
