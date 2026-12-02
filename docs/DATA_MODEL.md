@@ -45,6 +45,18 @@ WHERE ID = ? AND STATUS = 'OPEN' AND OWNER_ID <> ? AND COLLECTED + ? <= PRICE
 ```
 Parameters: amount, amount, item, contributor, amount. Check the friendship and that the item belongs to `ownerId` in the same transaction.
 
+- Refuse more than 2 decimals in Java **before** this query. Derby silently cuts them off, so 0.019 is saved as 0.01.
+- On zero rows, read the item in the same transaction to choose the error: `NOT_FOUND`, `ITEM_NOT_OPEN` or `AMOUNT_EXCEEDS_REMAINING` (the message says how much is left).
+- Then roll back at once. The refused transaction keeps its lock on the item until it ends, and other readers wait.
+
+**Friendship check inside a payment.** A plain `SELECT` lets the friend be removed before the payment commits. This one makes the removal wait.
+```sql
+SELECT ID FROM FRIENDSHIPS
+WHERE USER_LOW_ID = ? AND USER_HIGH_ID = ? AND STATUS = 'ACCEPTED'
+FOR UPDATE WITH RS
+```
+Parameters: smaller user ID, larger user ID. No row means `NOT_FRIENDS`.
+
 **Secret chat access.** Run for every read, send and push recipient. Anything but 1 means `NOT_FOUND`.
 ```sql
 SELECT COUNT(*)
@@ -57,7 +69,7 @@ JOIN FRIENDSHIPS F ON F.STATUS = 'ACCEPTED'
 WHERE R.ID = ? AND M.USER_ID = ? AND W.OWNER_ID <> M.USER_ID
 ```
 
-**What the database can't enforce**, so services must: only friends contribute, the owner never joins their secret room, no duplicate unbought item per owner, a video's uploader is a contributor.
+**What the database can't enforce**, so services must: only the recipient accepts or declines a request, only friends contribute, `COLLECTED` equals the sum of the item's contributions (update both in one transaction), the owner never joins their secret room, no duplicate unbought item per owner, a video's uploader is a contributor.
 
 ## Mermaid version
 

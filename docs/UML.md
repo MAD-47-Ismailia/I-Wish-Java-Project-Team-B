@@ -59,6 +59,10 @@ classDiagram
         +contribute(userId, ownerId, lines)
     }
     class ContributionRepository
+    class FriendsService {
+        +requireFriends(userId, otherId)
+    }
+    class FriendshipRepository
     class WishlistService {
         +addToCollected(itemId, userId, amount)
     }
@@ -74,6 +78,9 @@ classDiagram
     CreateContributionHandler --> ContributionService
     ContributionService --> TransactionRunner
     ContributionService --> ContributionRepository
+    ContributionService --> FriendsService
+    FriendsService --> FriendshipRepository
+    FriendshipRepository --> Database
     ContributionService --> WishlistService
     ContributionService --> NotificationService
     WishlistService --> WishItemRepository
@@ -94,6 +101,7 @@ sequenceDiagram
     participant CS as ContributionService client
     participant H as CreateContributionHandler
     participant SS as ContributionService server
+    participant F as FriendsService
     participant W as WishlistService
     participant N as NotificationService
     U->>CC: clicks Contribute
@@ -101,7 +109,7 @@ sequenceDiagram
     CS->>H: CONTRIBUTION_CREATE
     H->>SS: contribute(session user, owner, lines)
     Note over SS: transaction begins
-    SS->>SS: check friendship
+    SS->>F: requireFriends, locks the friendship row
     loop each line, ascending item id
         SS->>W: addToCollected, guarded UPDATE
         SS->>SS: insert contribution
