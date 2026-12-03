@@ -114,51 +114,59 @@ CREATE TABLE NOTIFICATIONS (
     CONSTRAINT UQ_NOTIFICATIONS_USER_ITEM_TYPE UNIQUE (USER_ID, WISH_ITEM_ID, TYPE),
     CONSTRAINT CK_NOTIFICATIONS_TYPE CHECK (TYPE IN ('GIFT_COMPLETED', 'ITEM_BOUGHT'))
 );
--- Chat: DIRECT room = user pair (USER_LOW_ID < USER_HIGH_ID), GIFT_SECRET room = one wish item. Never both.
-CREATE TABLE CHAT_ROOMS (
-    ID           INTEGER GENERATED ALWAYS AS IDENTITY,
-    TYPE         VARCHAR(12) NOT NULL,
-    USER_LOW_ID  INTEGER,
-    USER_HIGH_ID INTEGER,
-    WISH_ITEM_ID INTEGER,
-    CREATED_AT   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT PK_CHAT_ROOMS PRIMARY KEY (ID),
-    CONSTRAINT FK_CHAT_ROOMS_USER_LOW FOREIGN KEY (USER_LOW_ID) REFERENCES USERS (ID),
-    CONSTRAINT FK_CHAT_ROOMS_USER_HIGH FOREIGN KEY (USER_HIGH_ID) REFERENCES USERS (ID),
-    CONSTRAINT FK_CHAT_ROOMS_WISH_ITEM FOREIGN KEY (WISH_ITEM_ID) REFERENCES WISH_ITEMS (ID) ON DELETE CASCADE,
-    CONSTRAINT UQ_CHAT_ROOMS_USER_PAIR UNIQUE (USER_LOW_ID, USER_HIGH_ID),
-    CONSTRAINT UQ_CHAT_ROOMS_WISH_ITEM UNIQUE (WISH_ITEM_ID),
-    CONSTRAINT CK_CHAT_ROOMS_TYPE CHECK (TYPE IN ('DIRECT', 'GIFT_SECRET')),
-    CONSTRAINT CK_CHAT_ROOMS_TARGET CHECK (
-        (TYPE = 'DIRECT' AND USER_LOW_ID IS NOT NULL AND USER_HIGH_ID IS NOT NULL
-            AND USER_LOW_ID < USER_HIGH_ID AND WISH_ITEM_ID IS NULL)
+-- Chat: DIRECT room = user pair (user_low_id < user_high_id), GIFT_SECRET room = one wish item. Never both.
+CREATE TABLE chat_rooms (
+    chat_room_id INTEGER GENERATED ALWAYS AS IDENTITY,
+    type         VARCHAR(12) NOT NULL,
+    user_low_id  INTEGER,
+    user_high_id INTEGER,
+    wish_item_id INTEGER,
+    created_by   INTEGER NOT NULL,
+    created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_chat_rooms PRIMARY KEY (chat_room_id),
+    CONSTRAINT fk_chat_rooms_low FOREIGN KEY (user_low_id) REFERENCES users (user_id),
+    CONSTRAINT fk_chat_rooms_high FOREIGN KEY (user_high_id) REFERENCES users (user_id),
+    CONSTRAINT fk_chat_rooms_item FOREIGN KEY (wish_item_id) REFERENCES wish_items (wish_item_id) ON DELETE CASCADE,
+    CONSTRAINT fk_chat_rooms_creator FOREIGN KEY (created_by) REFERENCES users (user_id),
+    CONSTRAINT uq_chat_rooms_pair UNIQUE (user_low_id, user_high_id),
+    CONSTRAINT uq_chat_rooms_item UNIQUE (wish_item_id),
+    CONSTRAINT ck_chat_rooms_type CHECK (type IN ('DIRECT', 'GIFT_SECRET')),
+    CONSTRAINT ck_chat_rooms_target CHECK (
+        (type = 'DIRECT' AND user_low_id IS NOT NULL AND user_high_id IS NOT NULL
+            AND user_low_id < user_high_id AND wish_item_id IS NULL
+            AND created_by IN (user_low_id, user_high_id))
         OR
-        (TYPE = 'GIFT_SECRET' AND WISH_ITEM_ID IS NOT NULL
-            AND USER_LOW_ID IS NULL AND USER_HIGH_ID IS NULL)
+        (type = 'GIFT_SECRET' AND wish_item_id IS NOT NULL
+            AND user_low_id IS NULL AND user_high_id IS NULL)
     )
 );
 
--- Members of GIFT_SECRET rooms only. The two users of a DIRECT room are in CHAT_ROOMS.
-CREATE TABLE CHAT_ROOM_MEMBERS (
-    CHAT_ROOM_ID INTEGER NOT NULL,
-    USER_ID      INTEGER NOT NULL,
-    JOINED_AT    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT PK_CHAT_ROOM_MEMBERS PRIMARY KEY (CHAT_ROOM_ID, USER_ID),
-    CONSTRAINT FK_CHAT_ROOM_MEMBERS_ROOM FOREIGN KEY (CHAT_ROOM_ID) REFERENCES CHAT_ROOMS (ID) ON DELETE CASCADE,
-    CONSTRAINT FK_CHAT_ROOM_MEMBERS_USER FOREIGN KEY (USER_ID) REFERENCES USERS (ID)
+-- Members of GIFT_SECRET rooms only. The two users of a DIRECT room are in chat_rooms.
+CREATE TABLE chat_room_members (
+    chat_room_id INTEGER NOT NULL,
+    user_id      INTEGER NOT NULL,
+    joined_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    left_at      TIMESTAMP,
+    last_read_at TIMESTAMP,
+    CONSTRAINT pk_chat_room_members PRIMARY KEY (chat_room_id, user_id),
+    CONSTRAINT fk_chat_room_members_room FOREIGN KEY (chat_room_id) REFERENCES chat_rooms (chat_room_id) ON DELETE CASCADE,
+    CONSTRAINT fk_chat_room_members_user FOREIGN KEY (user_id) REFERENCES users (user_id),
+    CONSTRAINT ck_chat_room_members_left CHECK (left_at IS NULL OR left_at >= joined_at)
 );
 
--- One row per chat message. Order inside a room is ascending ID. BODY length 1 to 1000 is checked by ChatService.
-CREATE TABLE MESSAGES (
-    ID           INTEGER GENERATED ALWAYS AS IDENTITY,
-    CHAT_ROOM_ID INTEGER NOT NULL,
-    SENDER_ID    INTEGER NOT NULL,
-    BODY         VARCHAR(2000) NOT NULL,
-    SENT_AT      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT PK_MESSAGES PRIMARY KEY (ID),
-    CONSTRAINT FK_MESSAGES_CHAT_ROOM FOREIGN KEY (CHAT_ROOM_ID) REFERENCES CHAT_ROOMS (ID) ON DELETE CASCADE,
-    CONSTRAINT FK_MESSAGES_SENDER FOREIGN KEY (SENDER_ID) REFERENCES USERS (ID),
-    CONSTRAINT CK_MESSAGES_BODY CHECK (TRIM(BODY) <> '')
+-- One row per chat message. Order inside a room is ascending message_id. Body length 1 to 1000 is checked by ChatService.
+-- Soft delete: deleted_at is set and the row is kept.
+CREATE TABLE messages (
+    message_id   BIGINT GENERATED ALWAYS AS IDENTITY,
+    chat_room_id INTEGER NOT NULL,
+    sender_id    INTEGER NOT NULL,
+    body         VARCHAR(2000) NOT NULL,
+    sent_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at   TIMESTAMP,
+    CONSTRAINT pk_messages PRIMARY KEY (message_id),
+    CONSTRAINT fk_messages_room FOREIGN KEY (chat_room_id) REFERENCES chat_rooms (chat_room_id) ON DELETE CASCADE,
+    CONSTRAINT fk_messages_sender FOREIGN KEY (sender_id) REFERENCES users (user_id),
+    CONSTRAINT ck_messages_body CHECK (TRIM(body) <> '')
 );
 
-CREATE INDEX IDX_MESSAGES_CHAT_ROOM_ID_ID ON MESSAGES (CHAT_ROOM_ID, ID);
+CREATE INDEX idx_messages_room_id ON messages (chat_room_id, message_id);
