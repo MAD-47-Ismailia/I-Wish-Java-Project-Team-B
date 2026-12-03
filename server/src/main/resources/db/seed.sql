@@ -48,23 +48,21 @@ INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Desk Lam
 INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Board Game', 'Strategy, 2-4 players', 'Toys', 1100.00);
 
 
--- Demo data for FRIENDSHIPS and CONTRIBUTIONS (JAV-3). Needs the catalog rows above.
--- Needs these rows first, from the other tables' seed data:
---   USERS: mona, karim, salma and youssef (all @iwish.test)
---   WISH_ITEMS, with COLLECTED equal to the payments below:
---     Mona's Wireless Headphones 2000.00, Karim's Coffee Maker 600.00, Salma's Desk Lamp 550.00
+-- Demo data for FRIENDSHIPS and CONTRIBUTIONS (JAV-3).
+-- Needs the users, products and wish_items rows above.
+-- Mona's Coffee Maker is fully paid (2600), Ahmed's Wireless Headphones and Sara's Smart Watch are partly paid.
 
-INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(ID), MAX(ID), (SELECT ID FROM USERS WHERE EMAIL = 'mona@iwish.test'), 'ACCEPTED' FROM USERS WHERE EMAIL IN ('mona@iwish.test', 'karim@iwish.test');
-INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(ID), MAX(ID), (SELECT ID FROM USERS WHERE EMAIL = 'salma@iwish.test'), 'ACCEPTED' FROM USERS WHERE EMAIL IN ('mona@iwish.test', 'salma@iwish.test');
-INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(ID), MAX(ID), (SELECT ID FROM USERS WHERE EMAIL = 'karim@iwish.test'), 'ACCEPTED' FROM USERS WHERE EMAIL IN ('karim@iwish.test', 'salma@iwish.test');
-INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(ID), MAX(ID), (SELECT ID FROM USERS WHERE EMAIL = 'youssef@iwish.test'), 'PENDING' FROM USERS WHERE EMAIL IN ('mona@iwish.test', 'youssef@iwish.test');
-INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(ID), MAX(ID), (SELECT ID FROM USERS WHERE EMAIL = 'karim@iwish.test'), 'ACCEPTED' FROM USERS WHERE EMAIL IN ('karim@iwish.test', 'youssef@iwish.test');
+INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(user_id), MAX(user_id), (SELECT user_id FROM users WHERE username = 'mona'), 'ACCEPTED' FROM users WHERE username IN ('mona', 'ahmed');
+INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(user_id), MAX(user_id), (SELECT user_id FROM users WHERE username = 'sara'), 'ACCEPTED' FROM users WHERE username IN ('mona', 'sara');
+INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(user_id), MAX(user_id), (SELECT user_id FROM users WHERE username = 'ahmed'), 'ACCEPTED' FROM users WHERE username IN ('ahmed', 'sara');
+INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(user_id), MAX(user_id), (SELECT user_id FROM users WHERE username = 'ahmed'), 'ACCEPTED' FROM users WHERE username IN ('ahmed', 'omar');
+INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(user_id), MAX(user_id), (SELECT user_id FROM users WHERE username = 'omar'), 'PENDING' FROM users WHERE username IN ('mona', 'omar');
 
-INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) VALUES ((SELECT W.ID FROM WISH_ITEMS W JOIN CATALOG_ITEMS C ON C.ID = W.CATALOG_ITEM_ID WHERE W.OWNER_ID = (SELECT ID FROM USERS WHERE EMAIL = 'mona@iwish.test') AND C.NAME = 'Wireless Headphones'), (SELECT ID FROM USERS WHERE EMAIL = 'karim@iwish.test'), 1200.00);
-INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) VALUES ((SELECT W.ID FROM WISH_ITEMS W JOIN CATALOG_ITEMS C ON C.ID = W.CATALOG_ITEM_ID WHERE W.OWNER_ID = (SELECT ID FROM USERS WHERE EMAIL = 'mona@iwish.test') AND C.NAME = 'Wireless Headphones'), (SELECT ID FROM USERS WHERE EMAIL = 'salma@iwish.test'), 800.00);
-INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) VALUES ((SELECT W.ID FROM WISH_ITEMS W JOIN CATALOG_ITEMS C ON C.ID = W.CATALOG_ITEM_ID WHERE W.OWNER_ID = (SELECT ID FROM USERS WHERE EMAIL = 'karim@iwish.test') AND C.NAME = 'Coffee Maker'), (SELECT ID FROM USERS WHERE EMAIL = 'mona@iwish.test'), 600.00);
-INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) VALUES ((SELECT W.ID FROM WISH_ITEMS W JOIN CATALOG_ITEMS C ON C.ID = W.CATALOG_ITEM_ID WHERE W.OWNER_ID = (SELECT ID FROM USERS WHERE EMAIL = 'salma@iwish.test') AND C.NAME = 'Desk Lamp'), (SELECT ID FROM USERS WHERE EMAIL = 'mona@iwish.test'), 300.00);
-INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) VALUES ((SELECT W.ID FROM WISH_ITEMS W JOIN CATALOG_ITEMS C ON C.ID = W.CATALOG_ITEM_ID WHERE W.OWNER_ID = (SELECT ID FROM USERS WHERE EMAIL = 'salma@iwish.test') AND C.NAME = 'Desk Lamp'), (SELECT ID FROM USERS WHERE EMAIL = 'karim@iwish.test'), 250.00);
+INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) SELECT w.wish_item_id, c.user_id, 1600.00 FROM wish_items w JOIN users o ON o.user_id = w.owner_id JOIN products p ON p.product_id = w.product_id JOIN users c ON c.username = 'ahmed' WHERE o.username = 'mona' AND p.name = 'Coffee Maker';
+INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) SELECT w.wish_item_id, c.user_id, 1000.00 FROM wish_items w JOIN users o ON o.user_id = w.owner_id JOIN products p ON p.product_id = w.product_id JOIN users c ON c.username = 'sara' WHERE o.username = 'mona' AND p.name = 'Coffee Maker';
+INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) SELECT w.wish_item_id, c.user_id, 1200.00 FROM wish_items w JOIN users o ON o.user_id = w.owner_id JOIN products p ON p.product_id = w.product_id JOIN users c ON c.username = 'mona' WHERE o.username = 'ahmed' AND p.name = 'Wireless Headphones';
+INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) SELECT w.wish_item_id, c.user_id, 800.00 FROM wish_items w JOIN users o ON o.user_id = w.owner_id JOIN products p ON p.product_id = w.product_id JOIN users c ON c.username = 'sara' WHERE o.username = 'ahmed' AND p.name = 'Wireless Headphones';
+INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) SELECT w.wish_item_id, c.user_id, 500.00 FROM wish_items w JOIN users o ON o.user_id = w.owner_id JOIN products p ON p.product_id = w.product_id JOIN users c ON c.username = 'ahmed' WHERE o.username = 'sara' AND p.name = 'Smart Watch';
 
 -- Demo data for CHAT_ROOMS, CHAT_ROOM_MEMBERS and MESSAGES (JAV-6).
 -- Needs the USERS, WISH_ITEMS and FRIENDSHIPS rows above. Only ACCEPTED friends get a chat.
