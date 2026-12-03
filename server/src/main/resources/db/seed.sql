@@ -7,6 +7,33 @@ INSERT INTO users (username, email, password_hash, full_name, birth_date, role) 
   ('sara',   'sara@iwish.com',   'REPLACE_WITH_BCRYPT_HASH', 'Sara Mohamed',   DATE('1999-07-22'), 'USER'),
   ('omar',   'omar@iwish.com',   'REPLACE_WITH_BCRYPT_HASH', 'Omar Khaled',    DATE('2001-11-05'), 'USER'),
   ('mona',   'mona@iwish.com',   'REPLACE_WITH_BCRYPT_HASH', 'Mona Ibrahim',   DATE('2000-09-30'), 'USER');
+
+-- Demo data for CATEGORIES and PRODUCTS (JAV-5).
+INSERT INTO CATEGORIES (NAME, DESCRIPTION) VALUES ('Electronics', 'Audio, wearables, and accessories');
+INSERT INTO CATEGORIES (NAME, DESCRIPTION) VALUES ('Sports', 'Fitness and outdoor gear');
+INSERT INTO CATEGORIES (NAME, DESCRIPTION) VALUES ('Fashion', 'Bags, eyewear, and everyday essentials');
+INSERT INTO CATEGORIES (NAME, DESCRIPTION) VALUES ('Books', 'Technical and general reading');
+INSERT INTO CATEGORIES (NAME, DESCRIPTION) VALUES ('Home', 'Kitchen and workspace items');
+INSERT INTO CATEGORIES (NAME, DESCRIPTION) VALUES ('Toys', 'Board and strategy games');
+
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Electronics'), 'Wireless Headphones', 'Over-ear, noise cancelling', 3200.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Electronics'), 'Smart Watch', 'Fitness and notifications', 4500.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Electronics'), 'Mechanical Keyboard', 'Tactile switches', 2400.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Electronics'), 'Power Bank 20000mAh', 'Fast charging', 950.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Electronics'), 'Bluetooth Speaker', 'Waterproof', 1800.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Sports'), 'Running Shoes', 'Lightweight', 2900.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Sports'), 'Yoga Mat', '6 mm, non-slip', 450.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Sports'), 'Football', 'Size 5', 600.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Fashion'), 'Leather Wallet', 'Genuine leather', 850.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Fashion'), 'Sunglasses', 'Polarized', 1200.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Fashion'), 'Backpack', 'Laptop compartment', 1500.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Books'), 'Clean Code', 'Robert C. Martin', 700.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Books'), 'Atomic Habits', 'James Clear', 650.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Home'), 'Coffee Maker', 'Drip, 1.2 L', 2600.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Home'), 'Desk Lamp', 'Dimmable LED', 550.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Toys'), 'Board Game', 'Strategy, 2-4 players', 1100.00, 'ADMIN');
+INSERT INTO PRODUCTS (CATEGORY_ID, NAME, DESCRIPTION, PRICE, SOURCE) VALUES ((SELECT CATEGORY_ID FROM CATEGORIES WHERE NAME = 'Toys'), 'LEGO City Set', 'Building blocks set', 1900.00, 'ADMIN');
+
 INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
   SELECT u.user_id, p.product_id, p.price, 1, 'Birthday wish!'
   FROM users u, products p WHERE u.username = 'ahmed' AND p.name = 'Wireless Headphones';
@@ -31,21 +58,41 @@ INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
 INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
   SELECT u.user_id, p.product_id, p.price, 3, NULL
   FROM users u, products p WHERE u.username = 'mona' AND p.name = 'Power Bank 20000mAh';
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Wireless Headphones', 'Over-ear, noise cancelling', 'Electronics', 3200.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Smart Watch', 'Fitness and notifications', 'Electronics', 4500.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Mechanical Keyboard', 'Tactile switches', 'Electronics', 2400.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Power Bank 20000mAh', 'Fast charging', 'Electronics', 950.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Bluetooth Speaker', 'Waterproof', 'Electronics', 1800.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Running Shoes', 'Lightweight', 'Sports', 2900.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Yoga Mat', '6 mm, non-slip', 'Sports', 450.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Football', 'Size 5', 'Sports', 600.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Leather Wallet', 'Genuine leather', 'Fashion', 850.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Sunglasses', 'Polarized', 'Fashion', 1200.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Backpack', 'Laptop compartment', 'Fashion', 1500.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Clean Code (book)', 'Robert C. Martin', 'Books', 700.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Coffee Maker', 'Drip, 1.2 L', 'Home', 2600.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Desk Lamp', 'Dimmable LED', 'Home', 550.00);
-INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Board Game', 'Strategy, 2-4 players', 'Toys', 1100.00);
+
+-- Demo data for GIFT_COMPLETIONS, GIFT_VIDEOS, and NOTIFICATIONS (JAV-5).
+-- FRIEND_REQUEST / FRIEND_ACCEPTED sample notifications wait on FRIENDSHIPS alignment.
+INSERT INTO GIFT_COMPLETIONS (WISH_ITEM_ID)
+  SELECT w.wish_item_id
+  FROM wish_items w
+  JOIN users u ON u.user_id = w.owner_id
+  JOIN PRODUCTS p ON p.PRODUCT_ID = w.product_id
+  WHERE u.username = 'mona' AND p.NAME = 'Coffee Maker';
+
+INSERT INTO GIFT_VIDEOS (COMPLETION_ID, UPLOADED_BY, FILE_PATH, DURATION_SECONDS)
+  SELECT gc.COMPLETION_ID, u.user_id, 'uploads/mona-coffee-maker.mp4', 18
+  FROM GIFT_COMPLETIONS gc
+  JOIN wish_items w ON w.wish_item_id = gc.WISH_ITEM_ID
+  JOIN users owner_u ON owner_u.user_id = w.owner_id
+  JOIN PRODUCTS p ON p.PRODUCT_ID = w.product_id
+  JOIN users u ON u.username = 'ahmed'
+  WHERE owner_u.username = 'mona' AND p.NAME = 'Coffee Maker';
+
+INSERT INTO NOTIFICATIONS (RECIPIENT_ID, TYPE, COMPLETION_ID, MESSAGE)
+  SELECT u.user_id, 'GIFT_COMPLETED_BUYER', gc.COMPLETION_ID, 'Mona Coffee Maker is fully funded.'
+  FROM GIFT_COMPLETIONS gc
+  JOIN wish_items w ON w.wish_item_id = gc.WISH_ITEM_ID
+  JOIN users owner_u ON owner_u.user_id = w.owner_id
+  JOIN PRODUCTS p ON p.PRODUCT_ID = w.product_id
+  JOIN users u ON u.username = 'ahmed'
+  WHERE owner_u.username = 'mona' AND p.NAME = 'Coffee Maker';
+
+INSERT INTO NOTIFICATIONS (RECIPIENT_ID, TYPE, COMPLETION_ID, MESSAGE)
+  SELECT owner_u.user_id, 'GIFT_RECEIVED', gc.COMPLETION_ID, 'Your Coffee Maker gift is ready with a video.'
+  FROM GIFT_COMPLETIONS gc
+  JOIN wish_items w ON w.wish_item_id = gc.WISH_ITEM_ID
+  JOIN users owner_u ON owner_u.user_id = w.owner_id
+  JOIN PRODUCTS p ON p.PRODUCT_ID = w.product_id
+  WHERE owner_u.username = 'mona' AND p.NAME = 'Coffee Maker';
 
 
 -- Demo data for FRIENDSHIPS and CONTRIBUTIONS (JAV-3). Needs the catalog rows above.
