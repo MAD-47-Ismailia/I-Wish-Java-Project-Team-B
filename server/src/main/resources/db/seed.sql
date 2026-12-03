@@ -1,7 +1,36 @@
 -- Demo catalog data for i-Wish (Apache Derby 10.16).
 -- Run once on a new database after schema.sql.
 -- Statements end with a semicolon and no semicolon appears in text or comments.
-
+INSERT INTO users (username, email, password_hash, full_name, birth_date, role) VALUES
+  ('admin',  'admin@iwish.com',  'REPLACE_WITH_BCRYPT_HASH', 'Admin',          DATE('1995-01-01'), 'ADMIN'),
+  ('ahmed',  'ahmed@iwish.com',  'REPLACE_WITH_BCRYPT_HASH', 'Ahmed Hassan',   DATE('2000-03-15'), 'USER'),
+  ('sara',   'sara@iwish.com',   'REPLACE_WITH_BCRYPT_HASH', 'Sara Mohamed',   DATE('1999-07-22'), 'USER'),
+  ('omar',   'omar@iwish.com',   'REPLACE_WITH_BCRYPT_HASH', 'Omar Khaled',    DATE('2001-11-05'), 'USER'),
+  ('mona',   'mona@iwish.com',   'REPLACE_WITH_BCRYPT_HASH', 'Mona Ibrahim',   DATE('2000-09-30'), 'USER');
+INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
+  SELECT u.user_id, p.product_id, p.price, 1, 'Birthday wish!'
+  FROM users u, products p WHERE u.username = 'ahmed' AND p.name = 'Wireless Headphones';
+INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
+  SELECT u.user_id, p.product_id, p.price, 3, 'For work'
+  FROM users u, products p WHERE u.username = 'ahmed' AND p.name = 'Clean Code';
+INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
+  SELECT u.user_id, p.product_id, p.price, 2, 'Size 40'
+  FROM users u, products p WHERE u.username = 'sara' AND p.name = 'Running Shoes';
+INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
+  SELECT u.user_id, p.product_id, p.price, 1, 'Dream gift'
+  FROM users u, products p WHERE u.username = 'sara' AND p.name = 'Smart Watch';
+INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
+  SELECT u.user_id, p.product_id, p.price, 4, NULL
+  FROM users u, products p WHERE u.username = 'omar' AND p.name = 'Atomic Habits';
+INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
+  SELECT u.user_id, p.product_id, p.price, 2, 'For the kids'
+  FROM users u, products p WHERE u.username = 'omar' AND p.name = 'LEGO City Set';
+INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
+  SELECT u.user_id, p.product_id, p.price, 1, 'Coffee lover'
+  FROM users u, products p WHERE u.username = 'mona' AND p.name = 'Coffee Maker';
+INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
+  SELECT u.user_id, p.product_id, p.price, 3, NULL
+  FROM users u, products p WHERE u.username = 'mona' AND p.name = 'Power Bank 20000mAh';
 INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Wireless Headphones', 'Over-ear, noise cancelling', 'Electronics', 3200.00);
 INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Smart Watch', 'Fitness and notifications', 'Electronics', 4500.00);
 INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Mechanical Keyboard', 'Tactile switches', 'Electronics', 2400.00);
@@ -17,6 +46,7 @@ INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Clean Co
 INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Coffee Maker', 'Drip, 1.2 L', 'Home', 2600.00);
 INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Desk Lamp', 'Dimmable LED', 'Home', 550.00);
 INSERT INTO CATALOG_ITEMS (NAME, DESCRIPTION, CATEGORY, PRICE) VALUES ('Board Game', 'Strategy, 2-4 players', 'Toys', 1100.00);
+
 
 -- Demo data for FRIENDSHIPS and CONTRIBUTIONS (JAV-3). Needs the catalog rows above.
 -- Needs these rows first, from the other tables' seed data:

@@ -1,8 +1,46 @@
 -- i-Wish schema (Apache Derby 10.16).
 -- Tables included: CATALOG_ITEMS, GIFT_VIDEOS, NOTIFICATIONS (JAV-5) and FRIENDSHIPS, CONTRIBUTIONS (JAV-3), CHAT_ROOMS, CHAT_ROOM_MEMBERS, MESSAGES (JAV-6).
--- Create USERS and WISH_ITEMS before FRIENDSHIPS, CONTRIBUTIONS, GIFT_VIDEOS, NOTIFICATIONS , and CHAT_ROOMS.
--- Statements end with a semicolon and no semicolon appears in text or comments.
 
+CREATE TABLE users (
+  user_id       INTEGER GENERATED ALWAYS AS IDENTITY,
+  username      VARCHAR(50)  NOT NULL,
+  email         VARCHAR(255) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  full_name     VARCHAR(100) NOT NULL,
+  birth_date    DATE,
+  avatar_url    VARCHAR(500),
+  role          VARCHAR(10)  NOT NULL DEFAULT 'USER',
+  is_active     BOOLEAN      NOT NULL DEFAULT TRUE,
+  created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted_at    TIMESTAMP,
+  CONSTRAINT pk_users          PRIMARY KEY (user_id),
+  CONSTRAINT uq_users_username UNIQUE (username),
+  CONSTRAINT uq_users_email    UNIQUE (email),
+  CONSTRAINT ck_users_role     CHECK (role IN ('USER','ADMIN'))
+);
+
+
+CREATE TABLE wish_items (
+  wish_item_id INTEGER GENERATED ALWAYS AS IDENTITY,
+  owner_id     INTEGER       NOT NULL,
+  product_id   INTEGER       NOT NULL,
+  target_price DECIMAL(10,2) NOT NULL,
+  priority     SMALLINT      NOT NULL DEFAULT 3,
+  note         VARCHAR(255),
+  status       VARCHAR(10)   NOT NULL DEFAULT 'ACTIVE',
+  created_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted_at   TIMESTAMP,
+  active_flag  SMALLINT GENERATED ALWAYS AS (CASE WHEN status = 'ACTIVE' THEN 1 END),
+  CONSTRAINT pk_wish_items    PRIMARY KEY (wish_item_id),
+  CONSTRAINT ck_wish_price    CHECK (target_price > 0),
+  CONSTRAINT ck_wish_priority CHECK (priority BETWEEN 1 AND 5),
+  CONSTRAINT ck_wish_status   CHECK (status IN ('ACTIVE','COMPLETED','REMOVED')),
+  CONSTRAINT uq_wish_active   UNIQUE (owner_id, product_id, active_flag),
+  CONSTRAINT fk_wish_owner    FOREIGN KEY (owner_id)   REFERENCES users (user_id),
+  CONSTRAINT fk_wish_product  FOREIGN KEY (product_id) REFERENCES products (product_id)
+);
 CREATE TABLE CATALOG_ITEMS (
     ID          INTEGER GENERATED ALWAYS AS IDENTITY,
     NAME        VARCHAR(150) NOT NULL,
