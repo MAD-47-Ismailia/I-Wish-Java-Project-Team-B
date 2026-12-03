@@ -47,7 +47,7 @@ INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
   SELECT u.user_id, p.product_id, p.price, 1, 'Dream gift'
   FROM users u, products p WHERE u.username = 'nada' AND p.name = 'Smart Watch';
 INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
-  SELECT u.user_id, p.product_id, p.price, 4, NULL
+  SELECT u.user_id, p.product_id, p.price, 4, CAST(NULL AS VARCHAR(255))
   FROM users u, products p WHERE u.username = 'eslam' AND p.name = 'Atomic Habits';
 INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
   SELECT u.user_id, p.product_id, p.price, 2, 'For the kids'
@@ -56,7 +56,7 @@ INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
   SELECT u.user_id, p.product_id, p.price, 1, 'Coffee lover'
   FROM users u, products p WHERE u.username = 'mariam' AND p.name = 'Coffee Maker';
 INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
-  SELECT u.user_id, p.product_id, p.price, 3, NULL
+  SELECT u.user_id, p.product_id, p.price, 3, CAST(NULL AS VARCHAR(255))
   FROM users u, products p WHERE u.username = 'mariam' AND p.name = 'Power Bank 20000mAh';
 
 -- Demo data for GIFT_COMPLETIONS, GIFT_VIDEOS, and NOTIFICATIONS (JAV-5).
