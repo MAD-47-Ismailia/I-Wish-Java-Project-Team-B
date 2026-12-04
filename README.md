@@ -3,6 +3,7 @@ i-Wish: Java desktop app (client/server) to manage wish lists, friends, and grou
 # i-Wish: ERD and Mapping
 <img width="3319" height="2292" alt="iWish_ERD" src="https://github.com/user-attachments/assets/44e1dc8a-940a-4209-8c7a-def42fa53c9c" />
 # i-Wish: Mapping
+
 PK = primary key, FK = foreign key, UQ = unique, NULL = optional.
 
 ```
