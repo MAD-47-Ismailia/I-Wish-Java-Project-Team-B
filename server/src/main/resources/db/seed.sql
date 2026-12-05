@@ -1,6 +1,4 @@
 -- Demo catalog data for i-Wish (Apache Derby 10.16).
--- Run once on a new database after schema.sql.
--- Statements end with a semicolon and no semicolon appears in text or comments.
 INSERT INTO users (username, email, password_hash, full_name, birth_date, role) VALUES
   ('admin',  'admin@iwish.com',  'REPLACE_WITH_BCRYPT_HASH', 'Admin',          DATE('1995-01-01'), 'ADMIN'),
   ('abdelrahman',  'abdelrahman@iwish.com',  'REPLACE_WITH_BCRYPT_HASH', 'Abdelrahman Alfawakhry',   DATE('2000-03-15'), 'USER'),
@@ -67,9 +65,14 @@ INSERT INTO GIFT_COMPLETIONS (WISH_ITEM_ID)
   JOIN users u ON u.user_id = w.owner_id
   JOIN PRODUCTS p ON p.PRODUCT_ID = w.product_id
   WHERE u.username = 'mariam' AND p.NAME = 'Coffee Maker';
+  
+ UPDATE wish_items SET status = 'BOUGHT'
+  WHERE owner_id = (SELECT user_id FROM users WHERE username = 'mariam')
+  AND product_id = (SELECT PRODUCT_ID FROM PRODUCTS WHERE NAME = 'Coffee Maker');
 
-INSERT INTO GIFT_VIDEOS (COMPLETION_ID, UPLOADED_BY, FILE_PATH, DURATION_SECONDS)
-  SELECT gc.COMPLETION_ID, u.user_id, 'uploads/mariam-coffee-maker.mp4', 18
+
+INSERT INTO GIFT_VIDEOS (COMPLETION_ID, UPLOADED_BY, FILE_PATH, SIZE_BYTES)
+  SELECT gc.COMPLETION_ID, u.user_id, 'uploads/mariam-coffee-maker.mp4', 5242880
   FROM GIFT_COMPLETIONS gc
   JOIN wish_items w ON w.wish_item_id = gc.WISH_ITEM_ID
   JOIN users owner_u ON owner_u.user_id = w.owner_id
@@ -78,7 +81,7 @@ INSERT INTO GIFT_VIDEOS (COMPLETION_ID, UPLOADED_BY, FILE_PATH, DURATION_SECONDS
   WHERE owner_u.username = 'mariam' AND p.NAME = 'Coffee Maker';
 
 INSERT INTO NOTIFICATIONS (RECIPIENT_ID, TYPE, COMPLETION_ID, MESSAGE)
-  SELECT u.user_id, 'GIFT_COMPLETED_BUYER', gc.COMPLETION_ID, 'Mariam Coffee Maker is fully funded.'
+  SELECT u.user_id, 'GIFT_COMPLETED', gc.COMPLETION_ID, 'Mariam Coffee Maker is fully funded.'
   FROM GIFT_COMPLETIONS gc
   JOIN wish_items w ON w.wish_item_id = gc.WISH_ITEM_ID
   JOIN users owner_u ON owner_u.user_id = w.owner_id
