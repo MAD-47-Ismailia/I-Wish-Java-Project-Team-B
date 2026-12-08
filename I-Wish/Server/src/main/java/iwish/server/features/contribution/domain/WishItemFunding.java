@@ -1,0 +1,10 @@
+package iwish.server.features.contribution.domain;
+
+import java.math.BigDecimal;
+import java.util.Optional;
+
+public interface WishItemFunding {
+    Optional<Integer> findOwnerId(int wishItemId);
+
+    FundingResult addToCollected(int wishItemId, BigDecimal amount);
+}
