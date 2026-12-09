@@ -8,16 +8,17 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-/**
- * JavaFX App
- */
 public class App extends Application {
 
     private static Scene scene;
 
     @Override
     public void start(Stage stage) throws IOException {
-        scene = new Scene(loadFXML("primary"), 640, 480);
+        // Root's prefWidth/prefHeight (1140x780) set the initial size
+        scene = new Scene(loadFXML("core/ui/ServerDashboard"));
+        stage.setTitle("i-Wish Local Server & Admin Utility");
+        stage.setMinWidth(880);
+        stage.setMinHeight(620);
         stage.setScene(scene);
         stage.show();
     }
@@ -34,5 +35,4 @@ public class App extends Application {
     public static void main(String[] args) {
         launch();
     }
-
 }
