@@ -1,0 +1,102 @@
+package iwish.server.features.chat.data;
+
+import iwish.common.chat.ChatRoomType;
+import iwish.server.features.chat.domain.ChatRoomRecord;
+import iwish.server.features.chat.domain.ChatRoomRepository;
+import java.sql.*;
+import java.util.Optional;
+import java.util.function.Supplier;
+
+public class JdbcChatRoomRepository implements ChatRoomRepository {
+    private static final String SELECT =
+        "SELECT chat_room_id, type, user_low_id, user_high_id, wish_item_id FROM chat_rooms ";
+    private final Supplier<Connection> connections;
+
+    public JdbcChatRoomRepository(Supplier<Connection> connections) {
+        this.connections = connections;
+    }
+
+    @Override
+    public Optional<ChatRoomRecord> findById(int roomId) {
+        return findOne(SELECT + "WHERE chat_room_id = ?", roomId);
+    }
+
+    @Override
+    public Optional<ChatRoomRecord> findDirect(int userLowId, int userHighId) {
+        return findOne(SELECT + "WHERE type = 'DIRECT' AND user_low_id = ? AND user_high_id = ?",
+                userLowId, userHighId);
+    }
+
+    @Override
+    public Optional<ChatRoomRecord> findSecretByWishItem(int wishItemId) {
+        return findOne(SELECT + "WHERE type = 'GIFT_SECRET' AND wish_item_id = ?", wishItemId);
+    }
+
+    @Override
+    public int createDirect(int userLowId, int userHighId, int createdBy) {
+        return insert("INSERT INTO chat_rooms (type, user_low_id, user_high_id, created_by) "
+                    + "VALUES ('DIRECT', ?, ?, ?)", userLowId, userHighId, createdBy);
+    }
+
+    @Override
+    public int createSecret(int wishItemId, int createdBy) {
+        return insert("INSERT INTO chat_rooms (type, wish_item_id, created_by) "
+                    + "VALUES ('GIFT_SECRET', ?, ?)", wishItemId, createdBy);
+    }
+
+    @Override
+    public boolean isMember(int roomId, int userId) {
+        String sql = "SELECT 1 FROM chat_room_members WHERE chat_room_id = ? AND user_id = ?";
+        try (PreparedStatement ps = connections.get().prepareStatement(sql)) {
+            ps.setInt(1, roomId);
+            ps.setInt(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to check membership", e);
+        }
+    }
+
+    @Override
+    public void addMember(int roomId, int userId) {
+        String sql = "INSERT INTO chat_room_members (chat_room_id, user_id) VALUES (?, ?)";
+        try (PreparedStatement ps = connections.get().prepareStatement(sql)) {
+            ps.setInt(1, roomId);
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to add member", e);
+        }
+    }
+    
+    private Optional<ChatRoomRecord> findOne(String sql, int... params) {
+        try (PreparedStatement ps = connections.get().prepareStatement(sql)) {
+            for (int i = 0; i < params.length; i++) ps.setInt(i + 1, params[i]);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return Optional.empty();
+                return Optional.of(new ChatRoomRecord(
+                    rs.getInt("chat_room_id"),
+                    ChatRoomType.valueOf(rs.getString("type")),
+                    (Integer) rs.getObject("user_low_id"),
+                    (Integer) rs.getObject("user_high_id"),
+                    (Integer) rs.getObject("wish_item_id")));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to load chat room", e);
+        }
+    }
+
+    private int insert(String sql, int... params) {
+        try (PreparedStatement ps = connections.get().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            for (int i = 0; i < params.length; i++) ps.setInt(i + 1, params[i]);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) return keys.getInt(1);
+                throw new IllegalStateException("No chat_room_id returned");
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to create chat room", e);
+        }
+    }
+}
