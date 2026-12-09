@@ -4,11 +4,11 @@ import iwish.common.chat.ChatMessage;
 import iwish.server.features.chat.domain.ChatMessageRules;
 import iwish.server.features.chat.domain.MessageRepository;
 
-public class SendMessageService {
+public class SendMessageUseCase {
     private final MessageRepository messages;
     private final ChatAccessGuard guard;
 
-    public SendMessageService(MessageRepository messages, ChatAccessGuard guard) {
+    public SendMessageUseCase(MessageRepository messages, ChatAccessGuard guard) {
         this.messages = messages;
         this.guard = guard;
     }

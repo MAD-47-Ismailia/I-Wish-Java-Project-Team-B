@@ -5,15 +5,14 @@ import iwish.server.features.chat.domain.ChatRoomRecord;
 import iwish.server.features.chat.domain.ChatRoomRepository;
 import java.sql.*;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 public class JdbcChatRoomRepository implements ChatRoomRepository {
     private static final String SELECT =
         "SELECT chat_room_id, type, user_low_id, user_high_id, wish_item_id FROM chat_rooms ";
-    private final Supplier<Connection> connections;
+    private final Connection connection;
 
-    public JdbcChatRoomRepository(Supplier<Connection> connections) {
-        this.connections = connections;
+    public JdbcChatRoomRepository(Connection connection) {
+        this.connection = connection;
     }
 
     @Override
@@ -47,7 +46,7 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
     @Override
     public boolean isMember(int roomId, int userId) {
         String sql = "SELECT 1 FROM chat_room_members WHERE chat_room_id = ? AND user_id = ?";
-        try (PreparedStatement ps = connections.get().prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, roomId);
             ps.setInt(2, userId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -61,7 +60,7 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
     @Override
     public void addMember(int roomId, int userId) {
         String sql = "INSERT INTO chat_room_members (chat_room_id, user_id) VALUES (?, ?)";
-        try (PreparedStatement ps = connections.get().prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, roomId);
             ps.setInt(2, userId);
             ps.executeUpdate();
@@ -69,9 +68,9 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
             throw new IllegalStateException("Failed to add member", e);
         }
     }
-    
+
     private Optional<ChatRoomRecord> findOne(String sql, int... params) {
-        try (PreparedStatement ps = connections.get().prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             for (int i = 0; i < params.length; i++) ps.setInt(i + 1, params[i]);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return Optional.empty();
@@ -88,7 +87,7 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
     }
 
     private int insert(String sql, int... params) {
-        try (PreparedStatement ps = connections.get().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             for (int i = 0; i < params.length; i++) ps.setInt(i + 1, params[i]);
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {

@@ -5,6 +5,8 @@ import iwish.server.features.chat.domain.*;
 import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.wishlist.api.WishlistApi;
 
+import java.util.Optional;
+
 public class ChatAccessGuard {
     private final ChatRoomRepository rooms;
     private final FriendsApi friends;
@@ -18,8 +20,11 @@ public class ChatAccessGuard {
     }
 
     public ChatRoomRecord requireAccess(int userId, int roomId) {
-        ChatRoomRecord room = rooms.findById(roomId)
-                .orElseThrow(() -> new IllegalStateException("NOT_FOUND"));
+        Optional<ChatRoomRecord> found = rooms.findById(roomId);
+        if (found.isEmpty()) {
+            throw new IllegalStateException("NOT_FOUND");
+        }
+        ChatRoomRecord room = found.get();
         if (!canAccess(userId, room)) {
             throw new IllegalStateException("NOT_FOUND");
         }
