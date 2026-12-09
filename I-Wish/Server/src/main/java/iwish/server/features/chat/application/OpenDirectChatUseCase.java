@@ -1,8 +1,10 @@
 package iwish.server.features.chat.application;
 
-import iwish.server.features.chat.domain.*;
+import iwish.server.features.chat.domain.ChatError;
+import iwish.server.features.chat.domain.ChatException;
+import iwish.server.features.chat.domain.ChatRoomRecord;
+import iwish.server.features.chat.domain.ChatRoomRepository;
 import iwish.server.features.friends.api.FriendsApi;
-
 import java.util.Optional;
 
 public class OpenDirectChatUseCase {
@@ -15,9 +17,14 @@ public class OpenDirectChatUseCase {
     }
 
     public ChatRoomRecord open(int userId, int friendId) {
-        if (userId == friendId) throw new IllegalArgumentException("Cannot chat with yourself");
-        if (!friends.areFriends(userId, friendId)) throw new IllegalStateException("NOT_FRIENDS");
-        int low = Math.min(userId, friendId), high = Math.max(userId, friendId);
+        if (userId == friendId) {
+            throw new ChatException(ChatError.CANNOT_CHAT_WITH_SELF);
+        }
+        if (!friends.areFriends(userId, friendId)) {
+            throw new ChatException(ChatError.NOT_FRIENDS);
+        }
+        int low = Math.min(userId, friendId);
+        int high = Math.max(userId, friendId);
 
         Optional<ChatRoomRecord> existing = rooms.findDirect(low, high);
         if (existing.isPresent()) {
@@ -26,7 +33,7 @@ public class OpenDirectChatUseCase {
         int id = rooms.createDirect(low, high, userId);
         Optional<ChatRoomRecord> created = rooms.findById(id);
         if (created.isEmpty()) {
-            throw new IllegalStateException("NOT_FOUND");
+            throw new ChatException(ChatError.NOT_FOUND);
         }
         return created.get();
     }

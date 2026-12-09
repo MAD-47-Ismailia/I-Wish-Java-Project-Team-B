@@ -1,10 +1,13 @@
 package iwish.server.features.chat.application;
 
 import iwish.common.chat.ChatRoomType;
-import iwish.server.features.chat.domain.*;
+import iwish.server.features.chat.domain.ChatError;
+import iwish.server.features.chat.domain.ChatException;
+import iwish.server.features.chat.domain.ChatRoomRecord;
+import iwish.server.features.chat.domain.ChatRoomRepository;
+import iwish.server.features.chat.domain.SecretChatAccessPolicy;
 import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.wishlist.api.WishlistApi;
-
 import java.util.Optional;
 
 public class ChatAccessGuard {
@@ -22,23 +25,30 @@ public class ChatAccessGuard {
     public ChatRoomRecord requireAccess(int userId, int roomId) {
         Optional<ChatRoomRecord> found = rooms.findById(roomId);
         if (found.isEmpty()) {
-            throw new IllegalStateException("NOT_FOUND");
+            throw new ChatException(ChatError.NOT_FOUND);
         }
         ChatRoomRecord room = found.get();
         if (!canAccess(userId, room)) {
-            throw new IllegalStateException("NOT_FOUND");
+            throw new ChatException(ChatError.NOT_FOUND);
         }
         return room;
     }
 
     public boolean canAccess(int userId, ChatRoomRecord room) {
         if (room.getType() == ChatRoomType.DIRECT) {
-            int low = room.getUserLowId(), high = room.getUserHighId();
-            if (userId != low && userId != high) return false;
+            int low = room.getUserLowId();
+            int high = room.getUserHighId();
+            if (userId != low && userId != high) {
+                return false;
+            }
             int other = (userId == low) ? high : low;
             return friends.areFriends(userId, other);
         }
-        int ownerId = wishlist.findOwnerId(room.getWishItemId());
+        Optional<Integer> owner = wishlist.findOwnerId(room.getWishItemId());
+        if (owner.isEmpty()) {
+            return false; // the wish item was deleted
+        }
+        int ownerId = owner.get();
         return policy.canAccess(userId, ownerId, friends.areFriends(userId, ownerId))
                 && rooms.isMember(room.getRoomId(), userId);
     }

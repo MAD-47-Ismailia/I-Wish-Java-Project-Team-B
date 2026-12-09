@@ -1,6 +1,8 @@
 package iwish.server.features.chat.application;
 
 import iwish.common.chat.ChatMessage;
+import iwish.server.features.chat.domain.ChatError;
+import iwish.server.features.chat.domain.ChatException;
 import iwish.server.features.chat.domain.ChatMessageRules;
 import iwish.server.features.chat.domain.MessageRepository;
 
@@ -15,7 +17,7 @@ public class SendMessageUseCase {
 
     public ChatMessage send(int userId, int roomId, String body) {
         if (!ChatMessageRules.isValidBody(body)) {
-            throw new IllegalArgumentException("Message must be 1 to 1000 characters");
+            throw new ChatException(ChatError.INVALID_MESSAGE);
         }
         guard.requireAccess(userId, roomId);
         return messages.insert(roomId, userId, body.trim());

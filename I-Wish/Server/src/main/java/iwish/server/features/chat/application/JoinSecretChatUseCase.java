@@ -1,9 +1,12 @@
 package iwish.server.features.chat.application;
 
-import iwish.server.features.chat.domain.*;
+import iwish.server.features.chat.domain.ChatError;
+import iwish.server.features.chat.domain.ChatException;
+import iwish.server.features.chat.domain.ChatRoomRecord;
+import iwish.server.features.chat.domain.ChatRoomRepository;
+import iwish.server.features.chat.domain.SecretChatAccessPolicy;
 import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.wishlist.api.WishlistApi;
-
 import java.util.Optional;
 
 public class JoinSecretChatUseCase {
@@ -19,9 +22,13 @@ public class JoinSecretChatUseCase {
     }
 
     public ChatRoomRecord join(int userId, int wishItemId) {
-        int ownerId = wishlist.findOwnerId(wishItemId);
+        Optional<Integer> owner = wishlist.findOwnerId(wishItemId);
+        if (owner.isEmpty()) {
+            throw new ChatException(ChatError.NOT_FOUND); // the wish item does not exist
+        }
+        int ownerId = owner.get();
         if (!policy.canAccess(userId, ownerId, friends.areFriends(userId, ownerId))) {
-            throw new IllegalStateException("NOT_FOUND");
+            throw new ChatException(ChatError.NOT_FOUND);
         }
 
         ChatRoomRecord room;
@@ -32,12 +39,14 @@ public class JoinSecretChatUseCase {
             int id = rooms.createSecret(wishItemId, userId);
             Optional<ChatRoomRecord> created = rooms.findById(id);
             if (created.isEmpty()) {
-                throw new IllegalStateException("NOT_FOUND");
+                throw new ChatException(ChatError.NOT_FOUND);
             }
             room = created.get();
         }
 
-        if (!rooms.isMember(room.getRoomId(), userId)) rooms.addMember(room.getRoomId(), userId);
+        if (!rooms.isMember(room.getRoomId(), userId)) {
+            rooms.addMember(room.getRoomId(), userId);
+        }
         return room;
     }
 }
