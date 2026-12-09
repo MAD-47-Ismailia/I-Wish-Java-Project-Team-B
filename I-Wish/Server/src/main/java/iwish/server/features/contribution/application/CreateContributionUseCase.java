@@ -6,6 +6,7 @@ import iwish.server.features.contribution.domain.ContributionException;
 import iwish.server.features.contribution.domain.ContributionRepository;
 import iwish.server.features.contribution.domain.FundingResult;
 import iwish.server.features.contribution.domain.GiftCompletionNotifier;
+import iwish.server.features.contribution.domain.GiftCompletionRepository;
 import iwish.server.features.contribution.domain.UnitOfWork;
 import iwish.server.features.contribution.domain.WishItemFunding;
 import iwish.server.features.friends.api.FriendsApi;
@@ -19,17 +20,20 @@ public final class CreateContributionUseCase {
     private final FriendsApi friends;
     private final WishItemFunding wishItems;
     private final ContributionRepository contributions;
+    private final GiftCompletionRepository completions;
     private final GiftCompletionNotifier notifier;
 
     public CreateContributionUseCase(UnitOfWork unitOfWork,
                                      FriendsApi friends,
                                      WishItemFunding wishItems,
                                      ContributionRepository contributions,
+                                     GiftCompletionRepository completions,
                                      GiftCompletionNotifier notifier) {
         this.unitOfWork = Objects.requireNonNull(unitOfWork, "unitOfWork");
         this.friends = Objects.requireNonNull(friends, "friends");
         this.wishItems = Objects.requireNonNull(wishItems, "wishItems");
         this.contributions = Objects.requireNonNull(contributions, "contributions");
+        this.completions = Objects.requireNonNull(completions, "completions");
         this.notifier = Objects.requireNonNull(notifier, "notifier");
     }
 
@@ -52,9 +56,22 @@ public final class CreateContributionUseCase {
         Contribution saved = contributions.insert(Contribution.create(wishItemId, contributorId, amount));
         boolean fullyFunded = funding == FundingResult.FULLY_FUNDED;
         if (fullyFunded) {
-            notifier.giftCompleted(wishItemId, ownerId, contributorsOf(wishItemId));
+            completeGift(wishItemId, ownerId);
         }
         return new ContributionReceipt(saved.id(), wishItemId, saved.amount(), fullyFunded);
+    }
+
+    private void completeGift(int wishItemId, int ownerId) {
+        int completionId = completions.insert(wishItemId);
+        String itemName = wishItems.findItemName(wishItemId);
+        Set<Integer> recipients = new LinkedHashSet<>();
+        recipients.add(ownerId);
+        for (Contribution contribution : contributions.findAllByWishItemId(wishItemId)) {
+            recipients.add(contribution.contributorId());
+        }
+        for (Integer recipientId : recipients) {
+            notifier.giftCompleted(recipientId, completionId, itemName);
+        }
     }
 
     private static void rejectIfRefused(FundingResult funding) {
@@ -64,13 +81,5 @@ public final class CreateContributionUseCase {
         if (funding == FundingResult.EXCEEDS_REMAINING) {
             throw new ContributionException(ContributionError.EXCEEDS_REMAINING);
         }
-    }
-
-    private Set<Integer> contributorsOf(int wishItemId) {
-        Set<Integer> ids = new LinkedHashSet<>();
-        for (Contribution contribution : contributions.findAllByWishItemId(wishItemId)) {
-            ids.add(contribution.contributorId());
-        }
-        return ids;
     }
 }

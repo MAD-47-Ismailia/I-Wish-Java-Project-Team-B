@@ -6,5 +6,7 @@ import java.util.Optional;
 public interface WishItemFunding {
     Optional<Integer> findOwnerId(int wishItemId);
 
+    String findItemName(int wishItemId);
+
     FundingResult addToCollected(int wishItemId, BigDecimal amount);
 }
