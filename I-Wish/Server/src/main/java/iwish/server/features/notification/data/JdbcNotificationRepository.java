@@ -1,7 +1,15 @@
 package iwish.server.features.notification.data;
 
-import iwish.server.features.notification.domain.*;
-import java.sql.*;
+import iwish.server.features.notification.domain.NotificationRepository;
+import iwish.server.features.notification.domain.NotificationRow;
+import iwish.server.features.notification.domain.NotificationStorageException;
+import iwish.server.features.notification.domain.NotificationType;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -27,10 +35,10 @@ public class JdbcNotificationRepository implements NotificationRepository {
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) return keys.getLong(1);
-                throw new IllegalStateException("No NOTIFICATION_ID returned");
+                throw new NotificationStorageException("No NOTIFICATION_ID returned", null);
             }
         } catch (SQLException e) {
-            throw new IllegalStateException("Failed to save notification", e);
+            throw new NotificationStorageException("Failed to save notification", e);
         }
     }
 
@@ -56,7 +64,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
             }
             return rows;
         } catch (SQLException e) {
-            throw new IllegalStateException("Failed to list notifications", e);
+            throw new NotificationStorageException("Failed to list notifications", e);
         }
     }
 
@@ -69,7 +77,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
             ps.setInt(2, recipientId);
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw new IllegalStateException("Failed to mark notification read", e);
+            throw new NotificationStorageException("Failed to mark notification read", e);
         }
     }
 
@@ -81,7 +89,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
             ps.setInt(1, recipientId);
             return ps.executeUpdate();
         } catch (SQLException e) {
-            throw new IllegalStateException("Failed to mark all read", e);
+            throw new NotificationStorageException("Failed to mark all read", e);
         }
     }
 
@@ -97,7 +105,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
                 return rs.next();
             }
         } catch (SQLException e) {
-            throw new IllegalStateException("Failed to check notification", e);
+            throw new NotificationStorageException("Failed to check notification", e);
         }
     }
 }

@@ -4,10 +4,10 @@ import iwish.server.features.notification.domain.NotificationRepository;
 import iwish.server.features.notification.domain.NotificationRow;
 import java.util.List;
 
-public class ListNotificationsService {
+public class ListNotificationsUseCase {
     private final NotificationRepository repo;
 
-    public ListNotificationsService(NotificationRepository repo) {
+    public ListNotificationsUseCase(NotificationRepository repo) {
         this.repo = repo;
     }
 
