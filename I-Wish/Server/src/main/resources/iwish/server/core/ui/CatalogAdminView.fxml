@@ -22,7 +22,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<BorderPane minHeight="620.0" minWidth="920.0" prefHeight="780.0" prefWidth="1160.0" styleClass="app-shell" stylesheets="@/iwish/server/styles/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.server.core.ui.CatalogAdminController">
+<BorderPane minHeight="620.0" minWidth="920.0" prefHeight="780.0" prefWidth="1160.0" styleClass="app-shell" stylesheets="@/iwish/server/styles/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.server.core.ui.CatalogAdminController">
    <top>
       <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="utility-header" BorderPane.alignment="CENTER">
          <children>

@@ -1,4 +1,4 @@
-package com.mycompany.server.core.ui;
+package iwish.server.core.ui;
 
 import iwish.server.features.wishlist.application.ManageCatalogUseCase;
 import iwish.server.features.wishlist.data.WishlistDataException;
