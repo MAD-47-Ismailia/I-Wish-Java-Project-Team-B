@@ -20,6 +20,6 @@
   <modules>
       
     <module>Server</module>
-      
+    <module>Common</module>
   </modules>
 </project>
