@@ -8,6 +8,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -72,6 +74,23 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to add member", e);
         }
+    }
+
+    @Override
+    public List<Integer> findMemberIds(int roomId) {
+        String sql = "SELECT user_id FROM chat_room_members WHERE chat_room_id = ? AND left_at IS NULL";
+        List<Integer> ids = new ArrayList<>();
+        try (PreparedStatement ps = connections.get().prepareStatement(sql)) {
+            ps.setInt(1, roomId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getInt("user_id"));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to load room members", e);
+        }
+        return ids;
     }
 
     private Optional<ChatRoomRecord> findOne(String sql, int... params) {

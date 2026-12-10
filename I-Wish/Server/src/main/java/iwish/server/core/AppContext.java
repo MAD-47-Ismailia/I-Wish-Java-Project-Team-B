@@ -4,6 +4,7 @@ import iwish.common.protocol.MessageType;
 import iwish.common.protocol.Response;
 import iwish.server.ServerConfig;
 import iwish.server.core.db.Database;
+import iwish.server.core.db.TransactionConnection;
 import iwish.server.core.db.TransactionRunner;
 import iwish.server.core.net.RequestDispatcher;
 import iwish.server.core.net.ServerCore;
@@ -14,6 +15,14 @@ import iwish.server.features.auth.data.UserRepository;
 import iwish.server.features.auth.handler.LoginHandler;
 import iwish.server.features.auth.handler.LogoutHandler;
 import iwish.server.features.auth.handler.RegisterHandler;
+import iwish.server.features.chat.ChatModule;
+import iwish.server.features.friends.api.FriendsApi;
+import iwish.server.features.friends.application.FriendsApiImpl;
+import iwish.server.features.friends.data.JdbcFriendshipRepository;
+import iwish.server.features.notification.NotificationModule;
+import iwish.server.features.wishlist.api.WishlistApi;
+import iwish.server.features.wishlist.application.WishlistApiImpl;
+import iwish.server.features.wishlist.data.JdbcWishItemRepository;
 import java.util.Objects;
 
 
@@ -26,6 +35,11 @@ public final class AppContext {
     private final PasswordHasher passwordHasher;
     private final UserRepository userRepository;
     private final AuthService authService;
+    private final TransactionConnection connections;
+    private final FriendsApi friendsApi;
+    private final WishlistApi wishlistApi;
+    private final NotificationModule notificationModule;
+    private final ChatModule chatModule;
     private final RequestDispatcher requestDispatcher;
     private final ServerCore serverCore;
 
@@ -41,6 +55,11 @@ public final class AppContext {
         this.passwordHasher = new PasswordHasher();
         this.userRepository = new UserRepository(transactionRunner);
         this.authService = new AuthService(userRepository, passwordHasher);
+        this.connections = new TransactionConnection(transactionRunner);
+        this.friendsApi = new FriendsApiImpl(new JdbcFriendshipRepository(connections));
+        this.wishlistApi = new WishlistApiImpl(new JdbcWishItemRepository(connections));
+        this.notificationModule = new NotificationModule(transactionRunner);
+        this.chatModule = new ChatModule(transactionRunner, sessionRegistry, friendsApi, wishlistApi);
         this.requestDispatcher = new RequestDispatcher();
         this.serverCore = new ServerCore(config, requestDispatcher, sessionRegistry);
         registerHandlers();
@@ -56,6 +75,9 @@ public final class AppContext {
         requestDispatcher.register(MessageType.AUTH_REGISTER, new RegisterHandler(authService));
         requestDispatcher.register(MessageType.AUTH_LOGIN, new LoginHandler(authService, sessionRegistry));
         requestDispatcher.register(MessageType.AUTH_LOGOUT, new LogoutHandler(authService, sessionRegistry));
+
+        notificationModule.register(requestDispatcher);
+        chatModule.register(requestDispatcher);
 
       
     }

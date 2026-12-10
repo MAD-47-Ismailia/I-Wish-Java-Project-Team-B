@@ -1,5 +1,6 @@
 package iwish.server.features.chat.application;
 
+import iwish.server.core.db.TransactionRunner;
 import iwish.server.features.chat.domain.ChatError;
 import iwish.server.features.chat.domain.ChatException;
 import iwish.server.features.chat.domain.ChatRoomRecord;
@@ -8,10 +9,12 @@ import iwish.server.features.friends.api.FriendsApi;
 import java.util.Optional;
 
 public class OpenDirectChatUseCase {
+    private final TransactionRunner tx;
     private final ChatRoomRepository rooms;
     private final FriendsApi friends;
 
-    public OpenDirectChatUseCase(ChatRoomRepository rooms, FriendsApi friends) {
+    public OpenDirectChatUseCase(TransactionRunner tx, ChatRoomRepository rooms, FriendsApi friends) {
+        this.tx = tx;
         this.rooms = rooms;
         this.friends = friends;
     }
@@ -20,6 +23,11 @@ public class OpenDirectChatUseCase {
         if (userId == friendId) {
             throw new ChatException(ChatError.CANNOT_CHAT_WITH_SELF);
         }
+        return tx.inTransaction(() -> findOrCreate(userId, friendId));
+    }
+
+    /** Runs inside the transaction: finds the room of the two users, or creates it. */
+    private ChatRoomRecord findOrCreate(int userId, int friendId) {
         if (!friends.areFriends(userId, friendId)) {
             throw new ChatException(ChatError.NOT_FRIENDS);
         }

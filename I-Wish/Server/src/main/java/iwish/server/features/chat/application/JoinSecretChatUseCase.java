@@ -1,5 +1,6 @@
 package iwish.server.features.chat.application;
 
+import iwish.server.core.db.TransactionRunner;
 import iwish.server.features.chat.domain.ChatError;
 import iwish.server.features.chat.domain.ChatException;
 import iwish.server.features.chat.domain.ChatRoomRecord;
@@ -10,18 +11,26 @@ import iwish.server.features.wishlist.api.WishlistApi;
 import java.util.Optional;
 
 public class JoinSecretChatUseCase {
+    private final TransactionRunner tx;
     private final ChatRoomRepository rooms;
     private final FriendsApi friends;
     private final WishlistApi wishlist;
     private final SecretChatAccessPolicy policy = new SecretChatAccessPolicy();
 
-    public JoinSecretChatUseCase(ChatRoomRepository rooms, FriendsApi friends, WishlistApi wishlist) {
+    public JoinSecretChatUseCase(TransactionRunner tx, ChatRoomRepository rooms,
+                                 FriendsApi friends, WishlistApi wishlist) {
+        this.tx = tx;
         this.rooms = rooms;
         this.friends = friends;
         this.wishlist = wishlist;
     }
 
     public ChatRoomRecord join(int userId, int wishItemId) {
+        return tx.inTransaction(() -> joinRoom(userId, wishItemId));
+    }
+
+    /** Runs inside the transaction: checks access, finds or creates the room, adds the user. */
+    private ChatRoomRecord joinRoom(int userId, int wishItemId) {
         Optional<Integer> owner = wishlist.findOwnerId(wishItemId);
         if (owner.isEmpty()) {
             throw new ChatException(ChatError.NOT_FOUND); // the wish item does not exist

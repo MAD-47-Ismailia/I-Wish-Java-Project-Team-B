@@ -1,12 +1,15 @@
 package iwish.server.features.notification.application;
 
-import iwish.server.features.notification.domain.NotificationRepository;
+import iwish.server.core.db.TransactionRunner;
 import iwish.server.features.notification.domain.InvalidNotificationIdException;
+import iwish.server.features.notification.domain.NotificationRepository;
 
 public class MarkReadUseCase {
+    private final TransactionRunner tx;
     private final NotificationRepository repo;
 
-    public MarkReadUseCase(NotificationRepository repo) {
+    public MarkReadUseCase(TransactionRunner tx, NotificationRepository repo) {
+        this.tx = tx;
         this.repo = repo;
     }
 
@@ -14,10 +17,10 @@ public class MarkReadUseCase {
         if (notificationId <= 0) {
             throw new InvalidNotificationIdException(notificationId);
         }
-        return repo.markRead(notificationId, userId);
+        return tx.inTransaction(() -> repo.markRead(notificationId, userId));
     }
 
     public int markAllRead(int userId) {
-        return repo.markAllReadByRecipientId(userId);
+        return tx.inTransaction(() -> repo.markAllReadByRecipientId(userId));
     }
 }
