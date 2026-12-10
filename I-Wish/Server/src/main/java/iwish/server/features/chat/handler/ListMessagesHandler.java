@@ -11,7 +11,6 @@ import iwish.server.features.chat.domain.ChatException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** CHAT_LIST_MESSAGES: payload ListMessagesRequest, answer ArrayList of ChatMessage. */
 public class ListMessagesHandler implements RequestHandler {
     private final ListMessagesUseCase useCase;
 

@@ -9,7 +9,6 @@ import iwish.server.core.net.RequestHandler;
 import iwish.server.features.chat.application.SendMessageUseCase;
 import iwish.server.features.chat.domain.ChatException;
 
-/** CHAT_SEND_MESSAGE: payload SendMessageRequest, answer the saved ChatMessage. */
 public class SendMessageHandler implements RequestHandler {
     private final SendMessageUseCase useCase;
 

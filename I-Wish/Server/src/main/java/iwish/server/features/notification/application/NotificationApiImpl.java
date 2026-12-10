@@ -21,26 +21,30 @@ public class NotificationApiImpl implements NotificationApi {
 
     @Override
     public void saveFriendRequest(int recipientId, int friendshipId, String senderName) {
-        tx.inTransaction(new SaveWork(recipientId, NotificationType.FRIEND_REQUEST, friendshipId, null,
-                senderName + " sent you a friend request", false));
+        tx.inTransaction(() -> {
+            repo.insert(recipientId, NotificationType.FRIEND_REQUEST, friendshipId, null,
+                    senderName + " sent you a friend request");
+        });
     }
 
     @Override
     public void saveFriendAccepted(int recipientId, int friendshipId, String friendName) {
-        tx.inTransaction(new SaveWork(recipientId, NotificationType.FRIEND_ACCEPTED, friendshipId, null,
-                friendName + " accepted your friend request", false));
+        tx.inTransaction(() -> {
+            repo.insert(recipientId, NotificationType.FRIEND_ACCEPTED, friendshipId, null,
+                    friendName + " accepted your friend request");
+        });
     }
 
     @Override
     public void saveGiftCompleted(int recipientId, int completionId, String itemName) {
-        tx.inTransaction(new SaveWork(recipientId, NotificationType.GIFT_COMPLETED, null, completionId,
-                "The gift \"" + itemName + "\" is fully funded", true));
+        tx.inTransaction(() -> saveOnce(recipientId, completionId, NotificationType.GIFT_COMPLETED,
+                "The gift \"" + itemName + "\" is fully funded"));
     }
 
     @Override
     public void saveGiftReceived(int recipientId, int completionId, String itemName) {
-        tx.inTransaction(new SaveWork(recipientId, NotificationType.GIFT_RECEIVED, null, completionId,
-                "You received \"" + itemName + "\" 🎁", true));
+        tx.inTransaction(() -> saveOnce(recipientId, completionId, NotificationType.GIFT_RECEIVED,
+                "You received \"" + itemName + "\" 🎁"));
     }
 
     /**
@@ -49,35 +53,15 @@ public class NotificationApiImpl implements NotificationApi {
      */
     @Override
     public void saveContributionRefunded(int recipientId, int completionId, String itemName) {
-        tx.inTransaction(new SaveWork(recipientId, NotificationType.CONTRIBUTION_REFUNDED, null, null,
-                "Your contribution to \"" + itemName + "\" was refunded", false));
+        tx.inTransaction(() -> {
+            repo.insert(recipientId, NotificationType.CONTRIBUTION_REFUNDED, null, null,
+                    "Your contribution to \"" + itemName + "\" was refunded");
+        });
     }
 
-    /** Inserts one notification. When onlyOnce is true it skips if the same one already exists. */
-    private class SaveWork implements Runnable {
-        private final int recipientId;
-        private final NotificationType type;
-        private final Integer friendshipId;
-        private final Integer completionId;
-        private final String message;
-        private final boolean onlyOnce;
-
-        SaveWork(int recipientId, NotificationType type, Integer friendshipId,
-                 Integer completionId, String message, boolean onlyOnce) {
-            this.recipientId = recipientId;
-            this.type = type;
-            this.friendshipId = friendshipId;
-            this.completionId = completionId;
-            this.message = message;
-            this.onlyOnce = onlyOnce;
-        }
-
-        @Override
-        public void run() {
-            if (onlyOnce && repo.existsByRecipientIdAndCompletionIdAndType(recipientId, completionId, type)) {
-                return;
-            }
-            repo.insert(recipientId, type, friendshipId, completionId, message);
+    private void saveOnce(int recipientId, int completionId, NotificationType type, String message) {
+        if (!repo.existsByRecipientIdAndCompletionIdAndType(recipientId, completionId, type)) {
+            repo.insert(recipientId, type, null, completionId, message);
         }
     }
 }

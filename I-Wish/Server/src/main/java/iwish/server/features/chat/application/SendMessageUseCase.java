@@ -13,7 +13,6 @@ import iwish.server.features.chat.domain.ChatRoomRepository;
 import iwish.server.features.chat.domain.MessageRepository;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 public class SendMessageUseCase {
     private final TransactionRunner tx;
@@ -35,7 +34,8 @@ public class SendMessageUseCase {
         if (!ChatMessageRules.isValidBody(body)) {
             throw new ChatException(ChatError.INVALID_MESSAGE);
         }
-        SentMessage sent = tx.inTransaction(new SendWork(userId, roomId, body.trim()));
+        String text = body.trim();
+        SentMessage sent = tx.inTransaction(() -> save(userId, roomId, text));
 
         // after the commit: push to the other members who are online
         for (Integer recipientId : sent.recipientIds) {
@@ -55,35 +55,22 @@ public class SendMessageUseCase {
         }
     }
 
-    /** Runs inside one transaction: checks access, saves the message, collects the other members. */
-    private class SendWork implements Supplier<SentMessage> {
-        private final int userId;
-        private final int roomId;
-        private final String body;
+    /** Runs inside the transaction: checks access, saves the message, collects the other members. */
+    private SentMessage save(int userId, int roomId, String body) {
+        ChatRoomRecord room = guard.requireAccess(userId, roomId);
+        ChatMessage message = messages.insert(roomId, userId, body);
 
-        SendWork(int userId, int roomId, String body) {
-            this.userId = userId;
-            this.roomId = roomId;
-            this.body = body;
-        }
-
-        @Override
-        public SentMessage get() {
-            ChatRoomRecord room = guard.requireAccess(userId, roomId);
-            ChatMessage message = messages.insert(roomId, userId, body);
-
-            List<Integer> recipients = new ArrayList<>();
-            if (room.getType() == ChatRoomType.DIRECT) {
-                int other = (userId == room.getUserLowId()) ? room.getUserHighId() : room.getUserLowId();
-                recipients.add(other);
-            } else {
-                for (Integer memberId : rooms.findMemberIds(roomId)) {
-                    if (memberId != userId && guard.canAccess(memberId, room)) {
-                        recipients.add(memberId);
-                    }
+        List<Integer> recipients = new ArrayList<>();
+        if (room.getType() == ChatRoomType.DIRECT) {
+            int other = (userId == room.getUserLowId()) ? room.getUserHighId() : room.getUserLowId();
+            recipients.add(other);
+        } else {
+            for (Integer memberId : rooms.findMemberIds(roomId)) {
+                if (memberId != userId && guard.canAccess(memberId, room)) {
+                    recipients.add(memberId);
                 }
             }
-            return new SentMessage(message, recipients);
         }
+        return new SentMessage(message, recipients);
     }
 }

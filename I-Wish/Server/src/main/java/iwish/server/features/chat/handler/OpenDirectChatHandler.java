@@ -9,7 +9,6 @@ import iwish.server.features.chat.application.OpenDirectChatUseCase;
 import iwish.server.features.chat.domain.ChatException;
 import iwish.server.features.chat.domain.ChatRoomRecord;
 
-/** CHAT_OPEN_DIRECT: payload OpenDirectChatRequest, answer ChatRoom. */
 public class OpenDirectChatHandler implements RequestHandler {
     private final OpenDirectChatUseCase useCase;
 

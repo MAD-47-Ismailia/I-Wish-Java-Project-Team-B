@@ -9,7 +9,6 @@ import iwish.server.features.chat.domain.SecretChatAccessPolicy;
 import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.wishlist.api.WishlistApi;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 public class JoinSecretChatUseCase {
     private final TransactionRunner tx;
@@ -27,47 +26,36 @@ public class JoinSecretChatUseCase {
     }
 
     public ChatRoomRecord join(int userId, int wishItemId) {
-        return tx.inTransaction(new JoinWork(userId, wishItemId));
+        return tx.inTransaction(() -> joinRoom(userId, wishItemId));
     }
 
-    /** Runs inside one transaction: checks access, finds or creates the room, adds the user. */
-    private class JoinWork implements Supplier<ChatRoomRecord> {
-        private final int userId;
-        private final int wishItemId;
-
-        JoinWork(int userId, int wishItemId) {
-            this.userId = userId;
-            this.wishItemId = wishItemId;
+    /** Runs inside the transaction: checks access, finds or creates the room, adds the user. */
+    private ChatRoomRecord joinRoom(int userId, int wishItemId) {
+        Optional<Integer> owner = wishlist.findOwnerId(wishItemId);
+        if (owner.isEmpty()) {
+            throw new ChatException(ChatError.NOT_FOUND); // the wish item does not exist
+        }
+        int ownerId = owner.get();
+        if (!policy.canAccess(userId, ownerId, friends.areFriends(userId, ownerId))) {
+            throw new ChatException(ChatError.NOT_FOUND);
         }
 
-        @Override
-        public ChatRoomRecord get() {
-            Optional<Integer> owner = wishlist.findOwnerId(wishItemId);
-            if (owner.isEmpty()) {
-                throw new ChatException(ChatError.NOT_FOUND); // the wish item does not exist
-            }
-            int ownerId = owner.get();
-            if (!policy.canAccess(userId, ownerId, friends.areFriends(userId, ownerId))) {
+        ChatRoomRecord room;
+        Optional<ChatRoomRecord> existing = rooms.findSecretByWishItem(wishItemId);
+        if (existing.isPresent()) {
+            room = existing.get();
+        } else {
+            int id = rooms.createSecret(wishItemId, userId);
+            Optional<ChatRoomRecord> created = rooms.findById(id);
+            if (created.isEmpty()) {
                 throw new ChatException(ChatError.NOT_FOUND);
             }
-
-            ChatRoomRecord room;
-            Optional<ChatRoomRecord> existing = rooms.findSecretByWishItem(wishItemId);
-            if (existing.isPresent()) {
-                room = existing.get();
-            } else {
-                int id = rooms.createSecret(wishItemId, userId);
-                Optional<ChatRoomRecord> created = rooms.findById(id);
-                if (created.isEmpty()) {
-                    throw new ChatException(ChatError.NOT_FOUND);
-                }
-                room = created.get();
-            }
-
-            if (!rooms.isMember(room.getRoomId(), userId)) {
-                rooms.addMember(room.getRoomId(), userId);
-            }
-            return room;
+            room = created.get();
         }
+
+        if (!rooms.isMember(room.getRoomId(), userId)) {
+            rooms.addMember(room.getRoomId(), userId);
+        }
+        return room;
     }
 }

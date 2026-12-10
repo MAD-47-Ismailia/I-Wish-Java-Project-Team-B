@@ -9,7 +9,6 @@ import iwish.server.features.chat.domain.ChatError;
 import iwish.server.features.chat.domain.ChatException;
 import iwish.server.features.chat.domain.ChatRoomRecord;
 
-/** Small helpers shared by the chat handlers. */
 final class ChatResponses {
 
     private ChatResponses() {

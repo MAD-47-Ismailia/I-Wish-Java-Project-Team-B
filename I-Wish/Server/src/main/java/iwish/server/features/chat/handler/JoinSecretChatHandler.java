@@ -9,7 +9,6 @@ import iwish.server.features.chat.application.JoinSecretChatUseCase;
 import iwish.server.features.chat.domain.ChatException;
 import iwish.server.features.chat.domain.ChatRoomRecord;
 
-/** CHAT_JOIN_SECRET: payload JoinSecretChatRequest, answer ChatRoom. */
 public class JoinSecretChatHandler implements RequestHandler {
     private final JoinSecretChatUseCase useCase;
 
