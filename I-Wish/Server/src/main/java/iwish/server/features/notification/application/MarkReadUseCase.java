@@ -1,12 +1,16 @@
 package iwish.server.features.notification.application;
 
-import iwish.server.features.notification.domain.NotificationRepository;
+import iwish.server.core.db.TransactionRunner;
 import iwish.server.features.notification.domain.InvalidNotificationIdException;
+import iwish.server.features.notification.domain.NotificationRepository;
+import java.util.function.Supplier;
 
 public class MarkReadUseCase {
+    private final TransactionRunner tx;
     private final NotificationRepository repo;
 
-    public MarkReadUseCase(NotificationRepository repo) {
+    public MarkReadUseCase(TransactionRunner tx, NotificationRepository repo) {
+        this.tx = tx;
         this.repo = repo;
     }
 
@@ -14,10 +18,38 @@ public class MarkReadUseCase {
         if (notificationId <= 0) {
             throw new InvalidNotificationIdException(notificationId);
         }
-        return repo.markRead(notificationId, userId);
+        return tx.inTransaction(new MarkOneWork(userId, notificationId));
     }
 
     public int markAllRead(int userId) {
-        return repo.markAllReadByRecipientId(userId);
+        return tx.inTransaction(new MarkAllWork(userId));
+    }
+
+    private class MarkOneWork implements Supplier<Boolean> {
+        private final int userId;
+        private final long notificationId;
+
+        MarkOneWork(int userId, long notificationId) {
+            this.userId = userId;
+            this.notificationId = notificationId;
+        }
+
+        @Override
+        public Boolean get() {
+            return repo.markRead(notificationId, userId);
+        }
+    }
+
+    private class MarkAllWork implements Supplier<Integer> {
+        private final int userId;
+
+        MarkAllWork(int userId) {
+            this.userId = userId;
+        }
+
+        @Override
+        public Integer get() {
+            return repo.markAllReadByRecipientId(userId);
+        }
     }
 }

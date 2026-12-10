@@ -73,6 +73,20 @@ public final class TransactionRunner {
     }
 
     /**
+     * Returns the connection bound to this thread by {@link #inTransaction}. It stays open until
+     * the transaction ends, so callers must not close it.
+     *
+     * @throws IllegalStateException when no transaction is active on this thread
+     */
+    public Connection currentConnection() {
+        TransactionState active = currentTransaction.get();
+        if (active == null) {
+            throw new IllegalStateException("No active transaction: call this inside tx.inTransaction(...)");
+        }
+        return active.connection;
+    }
+
+    /**
      * Runs void {@code work} inside a transaction bound to the current thread.
      */
     public void inTransaction(Runnable work) {
