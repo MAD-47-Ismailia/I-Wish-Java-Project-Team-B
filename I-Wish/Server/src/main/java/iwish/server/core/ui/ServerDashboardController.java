@@ -26,6 +26,11 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import javafx.scene.control.Alert;
 
 /**
  * JavaFX controller for {@code ServerDashboardView.fxml}.
@@ -214,16 +219,22 @@ public class ServerDashboardController {
         stopper.setDaemon(true);
         stopper.start();
     }
-
-    @FXML
-    private void onCatalogButtonClicked(ActionEvent event) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Catalog Admin");
-        alert.setHeaderText("Catalog Admin Not Wired Yet");
-        alert.setContentText("CatalogAdminView.fxml is owned by the Catalog/Wishlist teammate.");
-        alert.showAndWait();
+@FXML
+private void onCatalogButtonClicked() {
+    try {
+        FXMLLoader loader = new FXMLLoader(
+            getClass().getResource("/iwish/server/core/ui/CatalogAdminView.fxml"));
+        Parent root = loader.load();
+        Stage stage = new Stage();
+        stage.setTitle("Catalog Admin");
+        stage.setScene(new Scene(root));
+        stage.show();
+    } catch (Exception e) {
+        e.printStackTrace();
+        new Alert(Alert.AlertType.ERROR, "Cannot open Catalog Admin: " + e.getMessage()).show();
     }
-
+}
+    
     @FXML
     private void onClearLogButtonClicked(ActionEvent event) {
         allLogLines.clear();
