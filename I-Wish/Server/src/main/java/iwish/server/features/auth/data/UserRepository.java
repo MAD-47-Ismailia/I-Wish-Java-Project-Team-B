@@ -12,12 +12,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * JDBC repository for the {@code USERS} table.
- * All connections are obtained through {@link TransactionRunner#withConnection}.
- */
 public final class UserRepository {
-
     private static final String FIND_BY_ID_SQL =
             "SELECT user_id, full_name, email FROM users WHERE user_id = ? AND is_active = TRUE AND deleted_at IS NULL";
     private static final String FIND_BY_EMAIL_SQL =
@@ -36,9 +31,6 @@ public final class UserRepository {
         this.transactionRunner = Objects.requireNonNull(transactionRunner, "transactionRunner");
     }
 
-    /**
-     * Finds an active user by ID.
-     */
     public Optional<User> findById(int id) {
         return transactionRunner.withConnection(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(FIND_BY_ID_SQL)) {
@@ -56,9 +48,6 @@ public final class UserRepository {
         });
     }
 
-    /**
-     * Finds an active user and stored password hash by lower-cased email.
-     */
     public Optional<StoredUser> findByEmail(String email) {
         String normalized = normalizeEmail(email);
         return transactionRunner.withConnection(conn -> {
@@ -78,9 +67,6 @@ public final class UserRepository {
         });
     }
 
-    /**
-     * Checks whether any account already uses the given lower-cased email.
-     */
     public boolean existsByEmail(String email) {
         String normalized = normalizeEmail(email);
         return transactionRunner.withConnection(conn -> {
@@ -93,9 +79,6 @@ public final class UserRepository {
         });
     }
 
-    /**
-     * Inserts a new user with a lower-cased email and generated unique username.
-     */
     public User insert(String fullName, String email, String passwordHash) {
         Objects.requireNonNull(fullName, "fullName");
         Objects.requireNonNull(passwordHash, "passwordHash");
@@ -159,15 +142,9 @@ public final class UserRepository {
         }
     }
 
-    /**
-     * Server-internal projection pairing a public {@link User} with its stored password hash.
-     */
     public record StoredUser(User user, String passwordHash) {
     }
 
-    /**
-     * Raised when inserting a user violates the unique email constraint.
-     */
     public static final class DuplicateEmailException extends RuntimeException {
         public DuplicateEmailException(String message, Throwable cause) {
             super(message, cause);

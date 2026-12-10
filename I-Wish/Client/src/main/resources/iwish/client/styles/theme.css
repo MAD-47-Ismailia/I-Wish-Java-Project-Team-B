@@ -1,7 +1,3 @@
-/*
- * i-Wish Light Theme (JavaFX CSS)
- */
-
 .root {
     -color-primary: #FF6B81;
     -color-primary-hover: #F2556D;
@@ -45,7 +41,6 @@
     -fx-padding: 32 24 32 24;
 }
 
-/* Cards */
 .auth-card {
     -fx-background-color: -color-surface;
     -fx-background-radius: 16;
@@ -65,7 +60,6 @@
     -fx-effect: dropshadow(gaussian, rgba(25, 28, 36, 0.08), 24, 0, 0, 8);
 }
 
-/* Login left hero panel */
 .hero-panel {
     -fx-background-color: linear-gradient(to bottom right, #F2556D 0%, #D13D6A 55%, #7E2468 100%);
     -fx-background-radius: 15 0 0 15;
@@ -128,14 +122,12 @@
     -fx-text-fill: -color-text;
 }
 
-/* Login right form panel */
 .form-panel {
     -fx-background-color: -color-surface;
     -fx-background-radius: 0 15 15 0;
     -fx-padding: 28 32 28 32;
 }
 
-/* Segmented tabs */
 .tab-bar {
     -fx-background-color: -color-input;
     -fx-background-radius: 10;
@@ -167,7 +159,6 @@
     -fx-text-fill: -color-text;
 }
 
-/* Typography */
 .card-title {
     -fx-font-size: 22px;
     -fx-font-weight: bold;
@@ -213,7 +204,6 @@
     -fx-text-fill: -color-error;
 }
 
-/* Inputs */
 .text-input-box {
     -fx-background-color: -color-input;
     -fx-background-radius: 10;
@@ -266,7 +256,6 @@
     -fx-border-width: 1.5;
 }
 
-/* DatePicker */
 .flat-date-picker {
     -fx-background-color: -color-input;
     -fx-background-radius: 10;
@@ -300,7 +289,6 @@
     -fx-background-color: -color-muted;
 }
 
-/* CheckBox */
 .show-password-check {
     -fx-font-size: 11.5px;
     -fx-text-fill: -color-text-secondary;
@@ -324,7 +312,6 @@
     -fx-background-color: #FFFFFF;
 }
 
-/* Icons */
 .input-icon {
     -fx-background-color: -color-muted;
     -fx-min-width: 14;
@@ -341,7 +328,6 @@
     -fx-shape: "M5 7V5a5 5 0 0 1 10 0v2h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1zm2 0h6V5a3 3 0 0 0-6 0v2z";
 }
 
-/* Avatar picker */
 .avatar-container {
     -fx-background-color: -color-input;
     -fx-border-color: -color-input-border;
@@ -363,7 +349,6 @@
     -fx-shape: "M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z";
 }
 
-/* Buttons & Links */
 .primary-button {
     -fx-background-color: -color-primary;
     -fx-text-fill: #FFFFFF;
@@ -416,7 +401,6 @@
     -fx-padding: 2 4 2 4;
 }
 
-/* Bottom status box on login */
 .connection-box {
     -fx-background-color: -color-background;
     -fx-border-color: -color-border;

@@ -28,9 +28,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Notifications end to end on a real Derby database (Mariam's schema and seed). */
 class NotificationFeatureTest {
-
     @TempDir
     Path tempDir;
 
@@ -83,7 +81,6 @@ class NotificationFeatureTest {
         assertEquals(before + 1, list(1).size());
     }
 
-    /** The notification joins the caller's transaction: if the caller fails, the notification is rolled back too. */
     @Test
     void savedInsideCallerTransaction_rolledBackWithIt() {
         int before = list(1).size();
@@ -92,7 +89,6 @@ class NotificationFeatureTest {
             tx.inTransaction(new SaveThenFail());
             fail("expected the transaction to fail");
         } catch (IllegalStateException expected) {
-            // the caller's failure must undo the notification too
         }
 
         assertEquals(before, list(1).size());
@@ -128,7 +124,6 @@ class NotificationFeatureTest {
         return tx.withConnection(new QueryInt(sql));
     }
 
-    /** Saves a notification, then fails, like a feature whose later step throws. */
     private class SaveThenFail implements Runnable {
         @Override
         public void run() {

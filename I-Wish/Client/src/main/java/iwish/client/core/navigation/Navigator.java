@@ -10,11 +10,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-/**
- * Loads FXML screens, injects {@link Navigator} into controllers, and applies the shared stylesheet.
- */
 public final class Navigator {
-
     private static final String THEME_CSS = "/iwish/client/styles/theme.css";
     private static final double MIN_WIDTH = 900.0;
     private static final double MIN_HEIGHT = 700.0;
@@ -26,9 +22,6 @@ public final class Navigator {
         this.stage = Objects.requireNonNull(stage, "stage");
     }
 
-    /**
-     * Loads and displays the given {@link Screen} on the primary stage.
-     */
     public void show(Screen screen) {
         Objects.requireNonNull(screen, "screen");
         URL fxmlUrl = Navigator.class.getResource(screen.getFxmlPath());

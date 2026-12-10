@@ -46,7 +46,7 @@ public class ChatAccessGuard {
         }
         Optional<Integer> owner = wishlist.findOwnerId(room.getWishItemId());
         if (owner.isEmpty()) {
-            return false; // the wish item was deleted
+            return false;
         }
         int ownerId = owner.get();
         return policy.canAccess(userId, ownerId, friends.areFriends(userId, ownerId))

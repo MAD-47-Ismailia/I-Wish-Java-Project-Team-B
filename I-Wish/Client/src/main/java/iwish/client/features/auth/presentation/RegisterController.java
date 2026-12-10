@@ -30,12 +30,7 @@ import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
-/**
- * Controller for {@code RegisterView.fxml}. Validates registration fields via {@link AuthValidator}
- * and processes optional avatars off the JavaFX thread via {@link AvatarProcessor}.
- */
 public final class RegisterController {
-
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private final Navigator navigator;
@@ -154,7 +149,6 @@ public final class RegisterController {
         chooseAvatarButton.setDisable(true);
         applyHint(avatarHint, defaultAvatarHint, null);
 
-        // Run file I/O, cropping, and JPEG encoding off the JavaFX Application Thread.
         Task<AvatarProcessor.Result> task = new Task<>() {
             @Override
             protected AvatarProcessor.Result call() {
@@ -234,7 +228,6 @@ public final class RegisterController {
             return;
         }
 
-        // TODO: call AuthService here
         errorLabel.setText("Validation passed (server not connected yet)");
         errorLabel.setVisible(true);
         errorLabel.setManaged(true);

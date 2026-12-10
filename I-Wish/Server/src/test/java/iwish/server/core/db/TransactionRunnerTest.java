@@ -20,7 +20,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TransactionRunnerTest {
-
     private Database database;
     private TransactionRunner runner;
     private ParentRepository parentRepo;
@@ -90,7 +89,7 @@ class TransactionRunnerTest {
                 innerConn.set(runner.withConnection(c -> c));
                 childRepo.insert(pId, "inner");
             });
-            // Throw after inner returns; if inner had committed separately, child/parent would persist.
+
             throw new RuntimeException("outer abort proves inner did not commit");
         }));
 
@@ -111,7 +110,6 @@ class TransactionRunnerTest {
                     throw new IllegalStateException("inner boom");
                 });
             } catch (IllegalStateException ignored) {
-                // Outer catches nested exception; rollback-only flag must still roll back everything.
             }
         });
 

@@ -9,7 +9,6 @@ import iwish.server.features.notification.application.ListNotificationsUseCase;
 import iwish.server.features.notification.domain.NotificationRow;
 import java.util.ArrayList;
 
-/** NOTIFICATION_LIST: no payload, answer ArrayList of Notification (newest first). */
 public class ListNotificationsHandler implements RequestHandler {
     private final ListNotificationsUseCase useCase;
 

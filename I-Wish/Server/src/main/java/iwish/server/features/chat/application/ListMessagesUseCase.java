@@ -17,7 +17,6 @@ public class ListMessagesUseCase {
         this.guard = guard;
     }
 
-    /** Checks access, then loads one page (oldest first), in one transaction. */
     public List<ChatMessage> list(int userId, int roomId, Long beforeId) {
         return tx.inTransaction(() -> {
             guard.requireAccess(userId, roomId);

@@ -32,12 +32,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.scene.control.Alert;
 
-/**
- * JavaFX controller for {@code ServerDashboardView.fxml}.
- * All server start/stop work executes on background threads; UI updates run on {@code Platform.runLater}.
- */
 public class ServerDashboardController {
-
     private static final DateTimeFormatter TIME_FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
@@ -156,9 +151,6 @@ public class ServerDashboardController {
         applyStoppedVisuals(5005, ServerCore.resolveLanIp());
     }
 
-    /**
-     * Connects this dashboard controller to the initialized {@link AppContext}.
-     */
     public void bind(AppContext context) {
         this.appContext = Objects.requireNonNull(context, "context");
         ServerCore serverCore = context.getServerCore();
@@ -234,7 +226,7 @@ private void onCatalogButtonClicked() {
         new Alert(Alert.AlertType.ERROR, "Cannot open Catalog Admin: " + e.getMessage()).show();
     }
 }
-    
+
     @FXML
     private void onClearLogButtonClicked(ActionEvent event) {
         allLogLines.clear();
@@ -346,9 +338,6 @@ private void onCatalogButtonClicked() {
         return true;
     }
 
-    /**
-     * Table row model for connected TCP clients.
-     */
     public static final class ClientRow {
         private final ClientHandler handler;
         private final StringProperty clientId;

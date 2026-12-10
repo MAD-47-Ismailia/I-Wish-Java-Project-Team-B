@@ -2,7 +2,6 @@ package iwish.common.notification;
 
 import java.io.Serializable;
 
-/** One notification, as the client sees it. type is a NotificationType name, such as FRIEND_REQUEST. */
 public final class Notification implements Serializable {
     private static final long serialVersionUID = 1L;
 

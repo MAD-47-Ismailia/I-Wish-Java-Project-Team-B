@@ -32,18 +32,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-rem Windows installer variant (requires WiX Toolset 3.x+ on PATH):
-rem jpackage ^
-rem   --type exe ^
-rem   --name iwish-server ^
-rem   --input "%INPUT_DIR%" ^
-rem   --main-jar iwish-server.jar ^
-rem   --main-class iwish.server.ServerLauncher ^
-rem   --dest "%DIST_DIR%" ^
-rem   --win-dir-chooser ^
-rem   --win-menu ^
-rem   --win-shortcut
-
 echo Built %DIST_DIR%\iwish-server\iwish-server.exe
 popd
 endlocal

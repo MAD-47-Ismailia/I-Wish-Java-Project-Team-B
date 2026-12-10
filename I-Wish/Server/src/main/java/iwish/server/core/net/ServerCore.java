@@ -18,9 +18,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
-
 public final class ServerCore {
-
     private final ServerConfig config;
     private final RequestDispatcher dispatcher;
     private final SessionRegistry sessionRegistry;
@@ -42,7 +40,6 @@ public final class ServerCore {
         this.sessionRegistry = Objects.requireNonNull(sessionRegistry, "sessionRegistry");
     }
 
-   
     public synchronized void start() throws IOException {
         if (running) {
             return;
@@ -77,7 +74,6 @@ public final class ServerCore {
             try {
                 socket.close();
             } catch (IOException ignored) {
-                // Best-effort close.
             }
         }
 
@@ -128,7 +124,6 @@ public final class ServerCore {
     public void setStatusListener(Runnable statusListener) {
         this.statusListener = statusListener != null ? statusListener : () -> {};
     }
-
 
     public static String resolveLanIp() {
         try {
