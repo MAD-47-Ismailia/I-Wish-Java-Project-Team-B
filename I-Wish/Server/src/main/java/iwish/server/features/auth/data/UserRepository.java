@@ -1,7 +1,7 @@
 package iwish.server.features.auth.data;
 
 import iwish.common.auth.User;
-import iwish.server.core.db.Database;
+import iwish.server.core.db.TransactionRunner;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -14,6 +14,7 @@ import java.util.Optional;
 
 /**
  * JDBC repository for the {@code USERS} table.
+ * All connections are obtained through {@link TransactionRunner#withConnection}.
  */
 public final class UserRepository {
 
@@ -29,31 +30,30 @@ public final class UserRepository {
     private static final String INSERT_SQL =
             "INSERT INTO users (username, email, password_hash, full_name) VALUES (?, ?, ?, ?)";
 
-    private final Database database;
+    private final TransactionRunner transactionRunner;
 
-    public UserRepository(Database database) {
-        this.database = Objects.requireNonNull(database, "database");
+    public UserRepository(TransactionRunner transactionRunner) {
+        this.transactionRunner = Objects.requireNonNull(transactionRunner, "transactionRunner");
     }
 
     /**
      * Finds an active user by ID.
      */
     public Optional<User> findById(int id) {
-        try (Connection conn = database.getConnection();
-             PreparedStatement ps = conn.prepareStatement(FIND_BY_ID_SQL)) {
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) {
-                    return Optional.empty();
+        return transactionRunner.withConnection(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(FIND_BY_ID_SQL)) {
+                ps.setInt(1, id);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        return Optional.empty();
+                    }
+                    return Optional.of(new User(
+                            rs.getInt("user_id"),
+                            rs.getString("full_name"),
+                            rs.getString("email")));
                 }
-                return Optional.of(new User(
-                        rs.getInt("user_id"),
-                        rs.getString("full_name"),
-                        rs.getString("email")));
             }
-        } catch (SQLException ex) {
-            throw new IllegalStateException("Failed to find user by id " + id, ex);
-        }
+        });
     }
 
     /**
@@ -61,22 +61,21 @@ public final class UserRepository {
      */
     public Optional<StoredUser> findByEmail(String email) {
         String normalized = normalizeEmail(email);
-        try (Connection conn = database.getConnection();
-             PreparedStatement ps = conn.prepareStatement(FIND_BY_EMAIL_SQL)) {
-            ps.setString(1, normalized);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) {
-                    return Optional.empty();
+        return transactionRunner.withConnection(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(FIND_BY_EMAIL_SQL)) {
+                ps.setString(1, normalized);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        return Optional.empty();
+                    }
+                    User user = new User(
+                            rs.getInt("user_id"),
+                            rs.getString("full_name"),
+                            rs.getString("email"));
+                    return Optional.of(new StoredUser(user, rs.getString("password_hash")));
                 }
-                User user = new User(
-                        rs.getInt("user_id"),
-                        rs.getString("full_name"),
-                        rs.getString("email"));
-                return Optional.of(new StoredUser(user, rs.getString("password_hash")));
             }
-        } catch (SQLException ex) {
-            throw new IllegalStateException("Failed to find user by email", ex);
-        }
+        });
     }
 
     /**
@@ -84,15 +83,14 @@ public final class UserRepository {
      */
     public boolean existsByEmail(String email) {
         String normalized = normalizeEmail(email);
-        try (Connection conn = database.getConnection();
-             PreparedStatement ps = conn.prepareStatement(EXISTS_BY_EMAIL_SQL)) {
-            ps.setString(1, normalized);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next();
+        return transactionRunner.withConnection(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(EXISTS_BY_EMAIL_SQL)) {
+                ps.setString(1, normalized);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next();
+                }
             }
-        } catch (SQLException ex) {
-            throw new IllegalStateException("Failed to check email existence", ex);
-        }
+        });
     }
 
     /**
@@ -104,7 +102,7 @@ public final class UserRepository {
         String normalizedEmail = normalizeEmail(email);
         String trimmedName = fullName.trim();
 
-        try (Connection conn = database.getConnection()) {
+        return transactionRunner.withConnection(conn -> {
             String username = resolveUniqueUsername(conn, normalizedEmail);
             try (PreparedStatement ps = conn.prepareStatement(INSERT_SQL, Statement.RETURN_GENERATED_KEYS)) {
                 ps.setString(1, username);
@@ -118,15 +116,15 @@ public final class UserRepository {
                     }
                     return new User(keys.getInt(1), trimmedName, normalizedEmail);
                 }
-            }
-        } catch (SQLIntegrityConstraintViolationException ex) {
-            throw new DuplicateEmailException("Email already exists", ex);
-        } catch (SQLException ex) {
-            if ("23505".equals(ex.getSQLState())) {
+            } catch (SQLIntegrityConstraintViolationException ex) {
                 throw new DuplicateEmailException("Email already exists", ex);
+            } catch (SQLException ex) {
+                if ("23505".equals(ex.getSQLState())) {
+                    throw new DuplicateEmailException("Email already exists", ex);
+                }
+                throw ex;
             }
-            throw new IllegalStateException("Failed to insert user", ex);
-        }
+        });
     }
 
     private static String normalizeEmail(String email) {

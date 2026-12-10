@@ -1,7 +1,7 @@
 ----------------------------------------------------------------
-Thu Dec 10 04:35:46 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance a816c00e-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit460827402381471779\persist-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:36 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance a816c00e-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit16189615215672146643\persist-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -12,12 +12,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:35:50 EET 2026:
-Shutting down instance a816c00e-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit460827402381471779\persist-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:42 EET 2026:
+Shutting down instance a816c00e-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit16189615215672146643\persist-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:35:50 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 5927c366-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit460827402381471779\persist-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:42 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 5927c366-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit16189615215672146643\persist-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -28,12 +28,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:35:50 EET 2026:
-Shutting down instance 5927c366-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit460827402381471779\persist-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:42 EET 2026:
+Shutting down instance 5927c366-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit16189615215672146643\persist-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:35:50 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance fa8e0371-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit10202801288469980971\constraint-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:42 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance fa8e0371-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit12606390341384930612\constraint-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -44,12 +44,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:35:53 EET 2026:
-Shutting down instance fa8e0371-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit10202801288469980971\constraint-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:45 EET 2026:
+Shutting down instance fa8e0371-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit12606390341384930612\constraint-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:35:53 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 3c8846c2-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit5694939825636089174\dispatch-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:45 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 3c8846c2-01a2-5ec7-6888-00000f023a80 
+on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-8c986ef7-19f2-4339-b7ad-bc8d981a56e2 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -60,12 +60,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:35:56 EET 2026:
-Shutting down instance 3c8846c2-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit5694939825636089174\dispatch-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:46 EET 2026:
+Shutting down instance 3c8846c2-01a2-5ec7-6888-00000f023a80 on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-8c986ef7-19f2-4339-b7ad-bc8d981a56e2 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:35:56 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance f22cca1e-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit9518482935311796887\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:47 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 0b21ca2b-01a2-5ec7-6888-00000f023a80 
+on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-069da58e-350e-4fe2-a800-c532b39bd4ff with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -76,12 +76,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:35:58 EET 2026:
-Shutting down instance f22cca1e-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit9518482935311796887\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:48 EET 2026:
+Shutting down instance 0b21ca2b-01a2-5ec7-6888-00000f023a80 on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-069da58e-350e-4fe2-a800-c532b39bd4ff with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:35:58 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 56e7cd66-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit1962537908186702440\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:49 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance bdf54d87-01a2-5ec7-6888-00000f023a80 
+on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-24e3bb1d-06c0-463b-8821-9c23ea1e8e2f with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -92,12 +92,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:36:00 EET 2026:
-Shutting down instance 56e7cd66-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit1962537908186702440\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:50 EET 2026:
+Shutting down instance bdf54d87-01a2-5ec7-6888-00000f023a80 on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-24e3bb1d-06c0-463b-8821-9c23ea1e8e2f with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:36:00 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance a04850c2-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit10989565095195800719\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:50 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance ea7a50f2-01a2-5ec7-6888-00000f023a80 
+on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-611dd37d-bb26-4c51-ba22-77bbe742bfd4 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -108,12 +108,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:36:03 EET 2026:
-Shutting down instance a04850c2-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit10989565095195800719\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:51 EET 2026:
+Shutting down instance ea7a50f2-01a2-5ec7-6888-00000f023a80 on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-611dd37d-bb26-4c51-ba22-77bbe742bfd4 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:36:03 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 73a61431-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit4981372795429615573\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:52 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 2e6ed44e-01a2-5ec7-6888-00000f023a80 
+on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-71fde99a-f286-4d53-826d-eb67f2640b0b with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -124,12 +124,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:36:04 EET 2026:
-Shutting down instance 73a61431-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit4981372795429615573\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:53 EET 2026:
+Shutting down instance 2e6ed44e-01a2-5ec7-6888-00000f023a80 on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-71fde99a-f286-4d53-826d-eb67f2640b0b with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:36:04 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance dbf71779-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit9695167957775288671\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:53 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 29a357b7-01a2-5ec7-6888-00000f023a80 
+on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-7edaf5db-1970-4358-ba76-32c408434fe9 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -140,12 +140,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:36:06 EET 2026:
-Shutting down instance dbf71779-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit9695167957775288671\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:54 EET 2026:
+Shutting down instance 29a357b7-01a2-5ec7-6888-00000f023a80 on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-7edaf5db-1970-4358-ba76-32c408434fe9 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:36:06 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance f5581ac1-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit282687653528675305\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:55 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 6d1c1b20-01a2-5ec7-6888-00000f023a80 
+on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-27f4a47a-763e-42a2-8f0d-0ee6aef5cbd9 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -156,12 +156,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:36:07 EET 2026:
-Shutting down instance f5581ac1-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit282687653528675305\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:55 EET 2026:
+Shutting down instance 6d1c1b20-01a2-5ec7-6888-00000f023a80 on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-27f4a47a-763e-42a2-8f0d-0ee6aef5cbd9 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:36:07 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 07915e1a-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit278089624630759027\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:56 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance b81dde8b-01a2-5ec7-6888-00000f023a80 
+on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-43bd10b5-1682-4ad8-90a7-62f6cbaa2108 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -172,12 +172,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:36:09 EET 2026:
-Shutting down instance 07915e1a-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit278089624630759027\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:57 EET 2026:
+Shutting down instance b81dde8b-01a2-5ec7-6888-00000f023a80 on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-43bd10b5-1682-4ad8-90a7-62f6cbaa2108 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:36:09 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance d1046162-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit16215153423086280995\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:57 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 8aeae1ee-01a2-5ec7-6888-00000f023a80 
+on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-4a874629-f7e1-451f-880e-4e7ef1641c5c with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -188,12 +188,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:36:10 EET 2026:
-Shutting down instance d1046162-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit16215153423086280995\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:58 EET 2026:
+Shutting down instance 8aeae1ee-01a2-5ec7-6888-00000f023a80 on database directory memory:C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server\tx-test-4a874629-f7e1-451f-880e-4e7ef1641c5c with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:36:10 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance e308e4be-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit2478173991654405552\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:07:59 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 1283654a-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit11853669382321210613\dispatch-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -204,12 +204,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:36:12 EET 2026:
-Shutting down instance e308e4be-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit2478173991654405552\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:08:02 EET 2026:
+Shutting down instance 1283654a-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit11853669382321210613\dispatch-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:36:12 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance f54b2819-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit18035277747208212574\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:08:02 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 6c5fe8a6-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit10999207213463085254\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -220,12 +220,12 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:36:13 EET 2026:
-Shutting down instance f54b2819-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit18035277747208212574\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:08:04 EET 2026:
+Shutting down instance 6c5fe8a6-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit10999207213463085254\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 ----------------------------------------------------------------
-Thu Dec 10 04:36:14 EET 2026:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance b1ec2b61-01a2-5dce-89be-00000f1a2a00 
-on database directory C:\Users\PC\AppData\Local\Temp\junit15565278471703279218\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:08:05 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance dcaaebee-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit10067722827019278754\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
 Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
 java.runtime.version=17.0.12+8-LTS-286
@@ -236,5 +236,149 @@ os.version=10.0
 derby.system.home=null
 Database Class Loader started - derby.database.classpath=''
 ----------------------------------------------------------------
-Thu Dec 10 04:36:15 EET 2026:
-Shutting down instance b1ec2b61-01a2-5dce-89be-00000f1a2a00 on database directory C:\Users\PC\AppData\Local\Temp\junit15565278471703279218\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Thu Dec 10 09:08:07 EET 2026:
+Shutting down instance dcaaebee-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit10067722827019278754\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+----------------------------------------------------------------
+Thu Dec 10 09:08:08 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance ca436f4a-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit16778280523945117993\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
+java.vendor=Oracle Corporation
+java.runtime.version=17.0.12+8-LTS-286
+user.dir=C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server
+os.name=Windows 11
+os.arch=amd64
+os.version=10.0
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Thu Dec 10 09:08:10 EET 2026:
+Shutting down instance ca436f4a-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit16778280523945117993\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+----------------------------------------------------------------
+Thu Dec 10 09:08:10 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 92df32b9-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit9925321590729272698\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
+java.vendor=Oracle Corporation
+java.runtime.version=17.0.12+8-LTS-286
+user.dir=C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server
+os.name=Windows 11
+os.arch=amd64
+os.version=10.0
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Thu Dec 10 09:08:12 EET 2026:
+Shutting down instance 92df32b9-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit9925321590729272698\data\iwish-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+----------------------------------------------------------------
+Thu Dec 10 09:08:12 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 06c03601-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit15816038433084443679\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
+java.vendor=Oracle Corporation
+java.runtime.version=17.0.12+8-LTS-286
+user.dir=C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server
+os.name=Windows 11
+os.arch=amd64
+os.version=10.0
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Thu Dec 10 09:08:14 EET 2026:
+Shutting down instance 06c03601-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit15816038433084443679\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+----------------------------------------------------------------
+Thu Dec 10 09:08:14 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 2bb13949-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit10387581935952278649\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
+java.vendor=Oracle Corporation
+java.runtime.version=17.0.12+8-LTS-286
+user.dir=C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server
+os.name=Windows 11
+os.arch=amd64
+os.version=10.0
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Thu Dec 10 09:08:16 EET 2026:
+Shutting down instance 2bb13949-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit10387581935952278649\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+----------------------------------------------------------------
+Thu Dec 10 09:08:16 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 0b3c7ca2-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit144622767274634958\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
+java.vendor=Oracle Corporation
+java.runtime.version=17.0.12+8-LTS-286
+user.dir=C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server
+os.name=Windows 11
+os.arch=amd64
+os.version=10.0
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Thu Dec 10 09:08:18 EET 2026:
+Shutting down instance 0b3c7ca2-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit144622767274634958\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+----------------------------------------------------------------
+Thu Dec 10 09:08:18 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance e03f7fea-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit7821400788836006374\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
+java.vendor=Oracle Corporation
+java.runtime.version=17.0.12+8-LTS-286
+user.dir=C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server
+os.name=Windows 11
+os.arch=amd64
+os.version=10.0
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Thu Dec 10 09:08:20 EET 2026:
+Shutting down instance e03f7fea-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit7821400788836006374\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+----------------------------------------------------------------
+Thu Dec 10 09:08:21 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 967c0346-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit4374888126908562959\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
+java.vendor=Oracle Corporation
+java.runtime.version=17.0.12+8-LTS-286
+user.dir=C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server
+os.name=Windows 11
+os.arch=amd64
+os.version=10.0
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Thu Dec 10 09:08:23 EET 2026:
+Shutting down instance 967c0346-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit4374888126908562959\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+----------------------------------------------------------------
+Thu Dec 10 09:08:24 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance 055446a1-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit17113703431135364714\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
+java.vendor=Oracle Corporation
+java.runtime.version=17.0.12+8-LTS-286
+user.dir=C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server
+os.name=Windows 11
+os.arch=amd64
+os.version=10.0
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Thu Dec 10 09:08:26 EET 2026:
+Shutting down instance 055446a1-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit17113703431135364714\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+----------------------------------------------------------------
+Thu Dec 10 09:08:26 EET 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance cd8549e9-01a2-5ec7-6888-00000f023a80 
+on database directory C:\Users\PC\AppData\Local\Temp\junit238503433187230782\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 
+Loaded from file:/C:/Users/PC/.m2/repository/org/apache/derby/derby/10.16.1.1/derby-10.16.1.1.jar
+java.vendor=Oracle Corporation
+java.runtime.version=17.0.12+8-LTS-286
+user.dir=C:\Users\PC\Downloads\I-Wish-Java-Project-Team-B\I-Wish\Server
+os.name=Windows 11
+os.arch=amd64
+os.version=10.0
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Thu Dec 10 09:08:28 EET 2026:
+Shutting down instance cd8549e9-01a2-5ec7-6888-00000f023a80 on database directory C:\Users\PC\AppData\Local\Temp\junit238503433187230782\auth-test-db with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@2a139a55 

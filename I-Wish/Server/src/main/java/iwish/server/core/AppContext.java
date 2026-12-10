@@ -39,7 +39,7 @@ public final class AppContext {
         this.transactionRunner = new TransactionRunner(database);
         this.sessionRegistry = new SessionRegistry();
         this.passwordHasher = new PasswordHasher();
-        this.userRepository = new UserRepository(database);
+        this.userRepository = new UserRepository(transactionRunner);
         this.authService = new AuthService(userRepository, passwordHasher);
         this.requestDispatcher = new RequestDispatcher();
         this.serverCore = new ServerCore(config, requestDispatcher, sessionRegistry);

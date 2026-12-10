@@ -10,6 +10,7 @@ import iwish.common.protocol.MessageType;
 import iwish.common.protocol.Request;
 import iwish.common.protocol.Response;
 import iwish.server.core.db.Database;
+import iwish.server.core.db.TransactionRunner;
 import iwish.server.features.auth.application.AuthService;
 import iwish.server.features.auth.application.PasswordHasher;
 import iwish.server.features.auth.data.UserRepository;
@@ -105,7 +106,8 @@ class RequestDispatcherTest {
         Database database = new Database(tempDir.resolve("dispatch-db"));
         database.initialize();
         try {
-            AuthService authService = new AuthService(new UserRepository(database), new PasswordHasher());
+            AuthService authService = new AuthService(
+                    new UserRepository(new TransactionRunner(database)), new PasswordHasher());
             User registered = authService.register("Session User", "session@example.com", "Password123");
 
             SessionRegistry registry = new SessionRegistry();

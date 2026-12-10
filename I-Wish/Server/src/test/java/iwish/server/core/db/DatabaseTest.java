@@ -23,7 +23,7 @@ class DatabaseTest {
         Database first = new Database(dbPath);
         first.initialize();
 
-        UserRepository firstRepo = new UserRepository(first);
+        UserRepository firstRepo = new UserRepository(new TransactionRunner(first));
         assertTrue(firstRepo.existsByEmail("mariam@iwish.com"));
         User inserted = firstRepo.insert(
                 "Persisted User",
@@ -34,7 +34,7 @@ class DatabaseTest {
         Database second = new Database(dbPath);
         second.initialize();
         try {
-            UserRepository secondRepo = new UserRepository(second);
+            UserRepository secondRepo = new UserRepository(new TransactionRunner(second));
             assertTrue(secondRepo.existsByEmail("mariam@iwish.com"));
             User loaded = secondRepo.findById(inserted.getId()).orElseThrow();
             assertEquals("persisted@example.com", loaded.getEmail());
@@ -49,7 +49,7 @@ class DatabaseTest {
         Path dbPath = tempDir.resolve("constraint-db");
         Database db = new Database(dbPath);
         db.initialize();
-        try (Connection conn = db.getConnection();
+        try (Connection conn = db.openConnection();
              PreparedStatement ps = conn.prepareStatement(
                      "INSERT INTO users (username, email, password_hash, full_name) VALUES (?, ?, ?, ?)")) {
             ps.setString(1, "upper_user");

@@ -7,6 +7,7 @@ import iwish.common.auth.RegisterRequest;
 import iwish.common.auth.User;
 import iwish.common.protocol.ErrorCode;
 import iwish.server.core.db.Database;
+import iwish.server.core.db.TransactionRunner;
 import iwish.server.features.auth.application.AuthService;
 import iwish.server.features.auth.data.UserRepository;
 import java.io.ByteArrayInputStream;
@@ -33,7 +34,7 @@ class AuthServiceTest {
     void setUp() {
         database = new Database(tempDir.resolve("auth-test-db"));
         database.initialize();
-        userRepository = new UserRepository(database);
+        userRepository = new UserRepository(new TransactionRunner(database));
         authService = new AuthService(userRepository, new PasswordHasher());
     }
 
