@@ -3,6 +3,7 @@ package iwish.server.core.ui;
 import iwish.server.core.AppContext;
 import iwish.server.core.net.ClientHandler;
 import iwish.server.core.net.ServerCore;
+import iwish.server.features.wishlist.domain.CatalogRepository.ProductRow;
 import java.io.IOException;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -16,6 +17,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -26,11 +30,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
-import javafx.scene.control.Alert;
 
 /**
  * JavaFX controller for {@code ServerDashboardView.fxml}.
@@ -132,6 +132,7 @@ public class ServerDashboardController {
     private final List<String> allLogLines = new ArrayList<>();
 
     private AppContext appContext;
+    private Stage catalogStage;
     private volatile boolean transitionInProgress;
 
     @FXML
@@ -169,6 +170,7 @@ public class ServerDashboardController {
         dbMetaLabel.setText("12 Tables • Derby Embedded");
         appendLog("[INFO] Derby database ready at " + context.getConfig().getDatabasePath());
         refreshStatus();
+        refreshCatalogCount();
     }
 
     @FXML
@@ -219,21 +221,57 @@ public class ServerDashboardController {
         stopper.setDaemon(true);
         stopper.start();
     }
-@FXML
-private void onCatalogButtonClicked() {
-    try {
-        FXMLLoader loader = new FXMLLoader(
-            getClass().getResource("/iwish/server/core/ui/CatalogAdminView.fxml"));
-        Parent root = loader.load();
-        Stage stage = new Stage();
-        stage.setTitle("Catalog Admin");
-        stage.setScene(new Scene(root));
-        stage.show();
-    } catch (Exception e) {
-        e.printStackTrace();
-        new Alert(Alert.AlertType.ERROR, "Cannot open Catalog Admin: " + e.getMessage()).show();
+    @FXML
+    private void onCatalogButtonClicked(ActionEvent event) {
+        if (catalogStage != null && catalogStage.isShowing()) {
+            catalogStage.toFront();
+            catalogStage.requestFocus();
+            return;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/iwish/server/core/ui/CatalogAdminView.fxml"));
+            Parent root = loader.load();
+            CatalogAdminController controller = loader.getController();
+            if (appContext != null) {
+                controller.setManageCatalogUseCase(appContext.getManageCatalogUseCase());
+            }
+
+            Stage stage = new Stage();
+            stage.setTitle("Catalog Admin");
+            stage.setMinWidth(920);
+            stage.setMinHeight(620);
+            if (catalogButton.getScene() != null) {
+                stage.initOwner(catalogButton.getScene().getWindow());
+            }
+            stage.setScene(new Scene(root));
+            stage.setOnHidden(e -> {
+                catalogStage = null;
+                refreshCatalogCount();
+            });
+            controller.setOnBack(stage::close);
+
+            this.catalogStage = stage;
+            stage.show();
+        } catch (Exception e) {
+            appendLog("[ERR] Cannot open Catalog Admin: " + e.getMessage());
+            new Alert(Alert.AlertType.ERROR, "Cannot open Catalog Admin: " + e.getMessage()).show();
+        }
     }
-}
+
+    private void refreshCatalogCount() {
+        if (appContext == null || catalogCountLabel == null) {
+            return;
+        }
+        try {
+            long activeCount = appContext.getManageCatalogUseCase().listAll().stream()
+                    .filter(ProductRow::active)
+                    .count();
+            catalogCountLabel.setText(activeCount + " Active");
+        } catch (RuntimeException ex) {
+            appendLog("[WARN] Could not refresh catalog count: " + ex.getMessage());
+        }
+    }
     
     @FXML
     private void onClearLogButtonClicked(ActionEvent event) {
