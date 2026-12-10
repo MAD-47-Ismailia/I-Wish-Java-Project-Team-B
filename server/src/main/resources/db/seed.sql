@@ -1,4 +1,3 @@
--- Demo catalog data for i-Wish (Apache Derby 10.16).
 INSERT INTO users (username, email, password_hash, full_name, birth_date, role) VALUES
   ('admin',  'admin@iwish.com',  'REPLACE_WITH_BCRYPT_HASH', 'Admin',          DATE('1995-01-01'), 'ADMIN'),
   ('abdelrahman',  'abdelrahman@iwish.com',  'REPLACE_WITH_BCRYPT_HASH', 'Abdelrahman Alfawakhry',   DATE('2000-03-15'), 'USER'),
@@ -6,7 +5,6 @@ INSERT INTO users (username, email, password_hash, full_name, birth_date, role) 
   ('eslam',   'eslam@iwish.com',   'REPLACE_WITH_BCRYPT_HASH', 'Eslam Fathi',    DATE('2001-11-05'), 'USER'),
   ('mariam',   'mariam@iwish.com',   'REPLACE_WITH_BCRYPT_HASH', 'Mariam Farouk',   DATE('2000-09-30'), 'USER');
 
--- Demo data for CATEGORIES and PRODUCTS (JAV-5).
 INSERT INTO CATEGORIES (NAME, DESCRIPTION) VALUES ('Electronics', 'Audio, wearables, and accessories');
 INSERT INTO CATEGORIES (NAME, DESCRIPTION) VALUES ('Sports', 'Fitness and outdoor gear');
 INSERT INTO CATEGORIES (NAME, DESCRIPTION) VALUES ('Fashion', 'Bags, eyewear, and everyday essentials');
@@ -57,19 +55,16 @@ INSERT INTO wish_items (owner_id, product_id, target_price, priority, note)
   SELECT u.user_id, p.product_id, p.price, 3, CAST(NULL AS VARCHAR(255))
   FROM users u, products p WHERE u.username = 'mariam' AND p.name = 'Power Bank 20000mAh';
 
--- Demo data for GIFT_COMPLETIONS, GIFT_VIDEOS, and NOTIFICATIONS (JAV-5).
--- FRIEND_REQUEST / FRIEND_ACCEPTED sample notifications wait on FRIENDSHIPS alignment.
 INSERT INTO GIFT_COMPLETIONS (WISH_ITEM_ID)
   SELECT w.wish_item_id
   FROM wish_items w
   JOIN users u ON u.user_id = w.owner_id
   JOIN PRODUCTS p ON p.PRODUCT_ID = w.product_id
   WHERE u.username = 'mariam' AND p.NAME = 'Coffee Maker';
-  
+
  UPDATE wish_items SET status = 'BOUGHT'
   WHERE owner_id = (SELECT user_id FROM users WHERE username = 'mariam')
   AND product_id = (SELECT PRODUCT_ID FROM PRODUCTS WHERE NAME = 'Coffee Maker');
-
 
 INSERT INTO GIFT_VIDEOS (COMPLETION_ID, UPLOADED_BY, FILE_PATH, SIZE_BYTES)
   SELECT gc.COMPLETION_ID, u.user_id, 'uploads/mariam-coffee-maker.mp4', 5242880
@@ -97,11 +92,6 @@ INSERT INTO NOTIFICATIONS (RECIPIENT_ID, TYPE, COMPLETION_ID, MESSAGE)
   JOIN PRODUCTS p ON p.PRODUCT_ID = w.product_id
   WHERE owner_u.username = 'mariam' AND p.NAME = 'Coffee Maker';
 
-
--- Demo data for FRIENDSHIPS and CONTRIBUTIONS (JAV-3), using the team members.
--- Needs the users, products and wish_items rows above.
--- Mariam's Coffee Maker is fully paid (2600), Abdelrahman's Wireless Headphones and Nada's Smart Watch are partly paid.
-
 INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(user_id), MAX(user_id), (SELECT user_id FROM users WHERE username = 'mariam'), 'ACCEPTED' FROM users WHERE username IN ('mariam', 'abdelrahman');
 INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(user_id), MAX(user_id), (SELECT user_id FROM users WHERE username = 'nada'), 'ACCEPTED' FROM users WHERE username IN ('mariam', 'nada');
 INSERT INTO FRIENDSHIPS (USER_LOW_ID, USER_HIGH_ID, REQUESTER_ID, STATUS) SELECT MIN(user_id), MAX(user_id), (SELECT user_id FROM users WHERE username = 'abdelrahman'), 'ACCEPTED' FROM users WHERE username IN ('abdelrahman', 'nada');
@@ -113,11 +103,6 @@ INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) SELECT w.wish_i
 INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) SELECT w.wish_item_id, c.user_id, 1200.00 FROM wish_items w JOIN users o ON o.user_id = w.owner_id JOIN products p ON p.product_id = w.product_id JOIN users c ON c.username = 'mariam' WHERE o.username = 'abdelrahman' AND p.name = 'Wireless Headphones';
 INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) SELECT w.wish_item_id, c.user_id, 800.00 FROM wish_items w JOIN users o ON o.user_id = w.owner_id JOIN products p ON p.product_id = w.product_id JOIN users c ON c.username = 'nada' WHERE o.username = 'abdelrahman' AND p.name = 'Wireless Headphones';
 INSERT INTO CONTRIBUTIONS (WISH_ITEM_ID, CONTRIBUTOR_ID, AMOUNT) SELECT w.wish_item_id, c.user_id, 500.00 FROM wish_items w JOIN users o ON o.user_id = w.owner_id JOIN products p ON p.product_id = w.product_id JOIN users c ON c.username = 'abdelrahman' WHERE o.username = 'nada' AND p.name = 'Smart Watch';
-
--- Demo data for CHAT_ROOMS, CHAT_ROOM_MEMBERS and MESSAGES (JAV-6).
--- Needs the users and wish_items rows above and ACCEPTED friendships for these pairs: abdelrahman and mariam, abdelrahman and nada.
--- Two DIRECT rooms (abdelrahman and mariam, abdelrahman and nada) and the secret chat of the first wish item of abdelrahman (the Wireless Headphones).
--- The wish owner abdelrahman is not a member of his own secret chat. Its members are his friends mariam and nada.
 
 INSERT INTO chat_rooms (type, user_low_id, user_high_id, created_by) SELECT 'DIRECT', MIN(user_id), MAX(user_id), (SELECT user_id FROM users WHERE username = 'abdelrahman') FROM users WHERE username IN ('abdelrahman', 'mariam');
 INSERT INTO chat_rooms (type, user_low_id, user_high_id, created_by) SELECT 'DIRECT', MIN(user_id), MAX(user_id), (SELECT user_id FROM users WHERE username = 'abdelrahman') FROM users WHERE username IN ('abdelrahman', 'nada');
