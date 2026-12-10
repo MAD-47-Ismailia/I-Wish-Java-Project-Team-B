@@ -16,6 +16,7 @@ nb-configuration.xml
 .project
 
 derby.log
+dependency-reduced-pom.xml
 *.log
 iwishdb/
 *-db/
