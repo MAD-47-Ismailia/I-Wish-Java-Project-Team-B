@@ -1,5 +1,6 @@
 package iwish.server.features.wishlist.application;
 
+import iwish.server.core.db.TransactionRunner;
 import iwish.server.features.wishlist.domain.CatalogRepository;
 import iwish.server.features.wishlist.domain.CatalogRepository.CategoryRow;
 import iwish.server.features.wishlist.domain.CatalogRepository.ProductRow;
@@ -9,22 +10,30 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 
 public final class ManageCatalogUseCase {
     private static final Set<String> VALID_SOURCES = Set.of("ADMIN", "API", "CRAWLER");
 
+    private final TransactionRunner transactionRunner;
     private final CatalogRepository catalogRepository;
 
     public ManageCatalogUseCase(CatalogRepository catalogRepository) {
+        this.transactionRunner = null;
+        this.catalogRepository = Objects.requireNonNull(catalogRepository, "catalogRepository");
+    }
+
+    public ManageCatalogUseCase(TransactionRunner transactionRunner, CatalogRepository catalogRepository) {
+        this.transactionRunner = Objects.requireNonNull(transactionRunner, "transactionRunner");
         this.catalogRepository = Objects.requireNonNull(catalogRepository, "catalogRepository");
     }
 
     public List<ProductRow> listAll() {
-        return catalogRepository.findAll();
+        return inTx(catalogRepository::findAll);
     }
 
     public List<CategoryRow> listCategories() {
-        return catalogRepository.findAllCategories();
+        return inTx(catalogRepository::findAllCategories);
     }
 
     public int addProduct(int categoryId, String name, String description, BigDecimal price, String imageUrl) {
@@ -36,13 +45,15 @@ public final class ManageCatalogUseCase {
         String cleanName = validateName(name);
         BigDecimal cleanPrice = validatePrice(price);
         String cleanSource = validateSource(source);
-        int createdId = catalogRepository.insertProduct(
-                categoryId, cleanName, trimOrNull(description), cleanPrice,
-                trimOrNull(imageUrl), cleanSource, trimOrNull(externalId));
-        if (!active) {
-            catalogRepository.setActive(createdId, false);
-        }
-        return createdId;
+        return inTx(() -> {
+            int createdId = catalogRepository.insertProduct(
+                    categoryId, cleanName, trimOrNull(description), cleanPrice,
+                    trimOrNull(imageUrl), cleanSource, trimOrNull(externalId));
+            if (!active) {
+                catalogRepository.setActive(createdId, false);
+            }
+            return createdId;
+        });
     }
 
     public void updateProduct(int productId, int categoryId, String name, String description,
@@ -55,18 +66,33 @@ public final class ManageCatalogUseCase {
         String cleanName = validateName(name);
         BigDecimal cleanPrice = validatePrice(price);
         String cleanSource = validateSource(source);
-        boolean updated = catalogRepository.updateProduct(
-                productId, categoryId, cleanName, trimOrNull(description),
-                cleanPrice, trimOrNull(imageUrl), cleanSource, trimOrNull(externalId));
-        if (!updated) {
-            throw new WishlistException(WishlistError.PRODUCT_NOT_FOUND);
-        }
+        inTxVoid(() -> {
+            boolean updated = catalogRepository.updateProduct(
+                    productId, categoryId, cleanName, trimOrNull(description),
+                    cleanPrice, trimOrNull(imageUrl), cleanSource, trimOrNull(externalId));
+            if (!updated) {
+                throw new WishlistException(WishlistError.PRODUCT_NOT_FOUND);
+            }
+        });
     }
 
     public void setActive(int productId, boolean active) {
-        if (!catalogRepository.setActive(productId, active)) {
-            throw new WishlistException(WishlistError.PRODUCT_NOT_FOUND);
-        }
+        inTxVoid(() -> {
+            if (!catalogRepository.setActive(productId, active)) {
+                throw new WishlistException(WishlistError.PRODUCT_NOT_FOUND);
+            }
+        });
+    }
+
+    private <T> T inTx(Supplier<T> work) {
+        return transactionRunner != null ? transactionRunner.inTransaction(work) : work.get();
+    }
+
+    private void inTxVoid(Runnable work) {
+        inTx(() -> {
+            work.run();
+            return null;
+        });
     }
 
     private static String validateName(String name) {
