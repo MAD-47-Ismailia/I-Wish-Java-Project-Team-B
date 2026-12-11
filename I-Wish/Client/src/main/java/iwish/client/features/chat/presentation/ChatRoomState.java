@@ -1,0 +1,84 @@
+package iwish.client.features.chat.presentation;
+
+import iwish.common.chat.ChatMessage;
+import iwish.common.chat.ChatRoom;
+import java.util.HashMap;
+import java.util.Map;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
+public final class ChatRoomState {
+
+    private final ObjectProperty<ChatRoom> room = new SimpleObjectProperty<>();
+    private final IntegerProperty currentUserId = new SimpleIntegerProperty();
+    private final Map<Integer, String> memberNames = new HashMap<>();
+    private final StringProperty title = new SimpleStringProperty("");
+    private final BooleanProperty online = new SimpleBooleanProperty(false);
+    private final ObservableList<ChatMessage> messages = FXCollections.observableArrayList();
+    private final StringProperty draft = new SimpleStringProperty("");
+    private final StringProperty error = new SimpleStringProperty("");
+    private final BooleanProperty busy = new SimpleBooleanProperty(false);
+
+    public boolean addMessage(ChatMessage message) {
+        ChatRoom current = room.get();
+        if (message == null || current == null || message.getRoomId() != current.getRoomId()) {
+            return false;
+        }
+        for (ChatMessage existing : messages) {
+            if (existing.getMessageId() == message.getMessageId()) {
+                return false;
+            }
+        }
+        messages.add(message);
+        return true;
+    }
+
+    public String nameOf(int userId) {
+        return memberNames.getOrDefault(userId, "Friend");
+    }
+
+    public void setMemberNames(Map<Integer, String> names) {
+        memberNames.clear();
+        memberNames.putAll(names);
+    }
+
+    public ObjectProperty<ChatRoom> roomProperty() {
+        return room;
+    }
+
+    public IntegerProperty currentUserIdProperty() {
+        return currentUserId;
+    }
+
+    public StringProperty titleProperty() {
+        return title;
+    }
+
+    public BooleanProperty onlineProperty() {
+        return online;
+    }
+
+    public ObservableList<ChatMessage> getMessages() {
+        return messages;
+    }
+
+    public StringProperty draftProperty() {
+        return draft;
+    }
+
+    public StringProperty errorProperty() {
+        return error;
+    }
+
+    public BooleanProperty busyProperty() {
+        return busy;
+    }
+}

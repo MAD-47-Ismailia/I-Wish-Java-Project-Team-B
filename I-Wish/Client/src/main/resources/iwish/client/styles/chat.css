@@ -1,0 +1,168 @@
+/*
+ * Chat screens (Nada). Matches the Figma frames "Direct Chat", "Secret Gift Coordination Chat"
+ * and the conversation list panel. Colors are the variables in theme.css (.root).
+ */
+
+/* ----- Chat list (Figma "Left Panel: Conversation List") ----- */
+.conversation-panel {
+    -fx-background-color: -color-navigation;
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+    -fx-spacing: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.05), 2, 0, 0, 1);
+}
+
+.conversation-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.online-count {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-online;
+}
+
+.contact-row {
+    -fx-padding: 8;
+    -fx-spacing: 16;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.plain-list .list-cell:filled:hover .contact-row {
+    -fx-background-color: rgba(255, 255, 255, 0.6);
+}
+
+.plain-list .list-cell:filled:selected .contact-row {
+    -fx-background-color: -color-surface;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.10), 6, 0, 0, 2);
+}
+
+.contact-avatar {
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-max-width: 40;
+    -fx-max-height: 40;
+    -fx-alignment: center;
+    -fx-background-color: -color-primary-soft;
+    -fx-background-radius: 999;
+    -fx-text-fill: -color-unread;
+    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+}
+
+.presence-dot-online,
+.presence-dot-offline {
+    -fx-min-width: 12;
+    -fx-min-height: 12;
+    -fx-max-width: 12;
+    -fx-max-height: 12;
+    -fx-background-radius: 999;
+    -fx-border-color: -color-navigation;
+    -fx-border-width: 2;
+    -fx-border-radius: 999;
+}
+
+.presence-dot-online {
+    -fx-background-color: -color-online;
+}
+
+.presence-dot-offline {
+    -fx-background-color: -color-offline;
+}
+
+.contact-name {
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-text;
+}
+
+.contact-presence {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text-secondary;
+}
+
+/* ----- Chat room (Figma "Direct Chat") ----- */
+.presence-line {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-online;
+}
+
+.presence-line-offline {
+    -fx-text-fill: -color-offline;
+}
+
+/* "Direct message • Only you and ... can see this conversation." */
+.chat-notice {
+    -fx-background-color: -color-raised;
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+    -fx-spacing: 4;
+}
+
+/* Secret chat banner (Figma "Secret Visual Banner") */
+.chat-notice-secret {
+    -fx-background-color: linear-gradient(to right, rgba(255, 218, 220, 0.90), rgba(255, 218, 220, 0.70));
+    -fx-background-radius: 8;
+    -fx-padding: 8 16 8 16;
+}
+
+.chat-notice-title {
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-text;
+}
+
+.chat-notice-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text;
+}
+
+.secret-pill {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 8;
+    -fx-padding: 4 8 4 8;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-info;
+}
+
+/* Message cards: incoming on raised, mine on input color */
+.message-card {
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+    -fx-spacing: 12;
+}
+
+.message-card-theirs {
+    -fx-background-color: -color-raised;
+}
+
+.message-card-mine {
+    -fx-background-color: -color-input;
+}
+
+.message-meta {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.message-body {
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-text;
+}
+
+.message-body-deleted {
+    -fx-font-style: italic;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.chat-counter {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.chat-counter-error {
+    -fx-text-fill: -color-error;
+}
