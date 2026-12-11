@@ -3,7 +3,7 @@ package iwish.common.wishlist;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
-/** Owner's wish item returned by WISHLIST_LIST_MINE (omits collected amount). */
+
 public final class MyWishItem implements Serializable {
     private static final long serialVersionUID = 1L;
 

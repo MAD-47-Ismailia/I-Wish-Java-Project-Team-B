@@ -3,7 +3,7 @@ package iwish.common.wishlist;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
-/** Friend's wish item returned by WISHLIST_LIST_FRIEND (includes collected progress). */
+
 public final class FriendWishItem implements Serializable {
     private static final long serialVersionUID = 1L;
 

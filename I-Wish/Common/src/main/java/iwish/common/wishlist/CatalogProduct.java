@@ -3,7 +3,6 @@ package iwish.common.wishlist;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
-/** Active catalog item returned by WISHLIST_LIST_CATALOG. */
 public final class CatalogProduct implements Serializable {
     private static final long serialVersionUID = 1L;
 

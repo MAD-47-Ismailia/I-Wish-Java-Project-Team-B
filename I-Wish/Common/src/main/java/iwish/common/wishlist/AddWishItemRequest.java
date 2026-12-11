@@ -2,7 +2,7 @@ package iwish.common.wishlist;
 
 import java.io.Serializable;
 
-/** Payload of WISHLIST_ADD_ITEM. The response payload is the new wishItemId (Integer). */
+
 public final class AddWishItemRequest implements Serializable {
     private static final long serialVersionUID = 1L;
 
