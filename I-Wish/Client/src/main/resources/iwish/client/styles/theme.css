@@ -3,26 +3,39 @@
  */
 
 .root {
-    -color-primary: #FF6B81;
-    -color-primary-hover: #F2556D;
-    -color-primary-pressed: #E0445C;
+    /* Palette from the i-Wish Figma file (Light theme). Names match the Figma variables. */
+    -color-primary: #FF6B81;          /* action/primary */
+    -color-primary-hover: #FF8295;    /* action/hover */
+    -color-primary-pressed: #F95370;  /* action/pressed */
     -color-primary-soft: #FFE8EC;
+    -color-on-primary: #000000;       /* action/primary-text */
+    -color-disabled: #E1E4EB;         /* action/disabled */
+    -color-focus: #6F3EB2;            /* focus/ring */
 
-    -color-background: #F4F5F7;
-    -color-surface: #FFFFFF;
-    -color-input: #F0F1F4;
-    -color-input-border: #D9DCE3;
+    -color-background: #F8F9FA;       /* background/canvas */
+    -color-navigation: #F0F1F4;       /* surface/navigation */
+    -color-surface: #FFFFFF;          /* surface/card */
+    -color-raised: #EDEFF3;           /* surface/raised */
+    -color-input: #F0F2F6;            /* surface/input */
+    -color-input-border: #8D96A7;     /* border/default */
     -color-border: #E4E6EC;
 
-    -color-text: #191C24;
-    -color-text-secondary: #4B4E57;
-    -color-muted: #6F7176;
+    -color-text: #191C24;             /* text/primary */
+    -color-text-secondary: #4C5263;   /* text/secondary */
+    -color-muted: #5D6574;            /* text/disabled */
     -color-muted-light: #8C8D91;
 
-    -color-success: #006C49;
-    -color-success-soft: #E6F4EF;
-    -color-error: #D9384F;
-    -color-error-soft: #FDECEF;
+    -color-online: #006C49;           /* presence/online */
+    -color-offline: #626B7B;          /* presence/offline */
+    -color-unread: #B32247;           /* unread/indicator */
+    -color-info: #634394;             /* status/info */
+
+    -color-success: #006C49;          /* status/success */
+    -color-success-soft: #DCF6EA;
+    -color-warning: #805200;          /* status/warning */
+    -color-warning-soft: #FFF2D8;
+    -color-error: #B42335;            /* status/error */
+    -color-error-soft: #FFE9EE;
 
     -fx-font-family: "Segoe UI";
     -fx-font-size: 13px;
@@ -444,4 +457,154 @@
     -fx-font-size: 10.5px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-error;
+}
+
+/* ===== Shared app pages (every screen after login, from the Figma "Primary panel") ===== */
+
+.page {
+    -fx-background-color: -color-background;
+    -fx-padding: 32 48 32 48;
+    -fx-spacing: 20;
+}
+
+.page-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.page-breadcrumb {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.primary-panel {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 12;
+    -fx-padding: 28;
+    -fx-spacing: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.06), 4, 0, 0, 1);
+}
+
+.panel-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.panel-subtitle,
+.help-text {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.help-text {
+    -fx-font-size: 12px;
+}
+
+.section-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.form-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.empty-state-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.error-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-error;
+}
+
+/* Buttons: 44px high, radius 8 (Figma "Button") */
+.action-primary,
+.action-secondary {
+    -fx-min-height: 44;
+    -fx-pref-height: 44;
+    -fx-background-radius: 8;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 16 0 16;
+    -fx-cursor: hand;
+}
+
+.action-primary {
+    -fx-background-color: -color-primary;
+    -fx-text-fill: -color-on-primary;
+}
+
+.action-primary:hover {
+    -fx-background-color: -color-primary-hover;
+}
+
+.action-primary:pressed {
+    -fx-background-color: -color-primary-pressed;
+}
+
+.action-secondary {
+    -fx-background-color: -color-raised;
+    -fx-text-fill: -color-text;
+}
+
+.action-secondary:hover {
+    -fx-background-color: -color-navigation;
+}
+
+.action-secondary:selected {
+    -fx-background-color: -color-primary-soft;
+}
+
+.action-primary:disabled,
+.action-secondary:disabled {
+    -fx-background-color: -color-disabled;
+    -fx-text-fill: -color-muted;
+    -fx-opacity: 1;
+}
+
+.action-primary:focused,
+.action-secondary:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
+}
+
+/* Text field / text area (Figma "Input") */
+.field-input,
+.field-input .content {
+    -fx-background-color: -color-input;
+    -fx-background-radius: 8;
+}
+
+.field-input {
+    -fx-border-color: -color-input-border;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-text;
+    -fx-prompt-text-fill: -color-text-secondary;
+}
+
+.field-input:focused {
+    -fx-border-color: -color-focus;
+}
+
+/* A ListView without its own background or borders */
+.plain-list,
+.plain-list > .virtual-flow > .clipped-container > .sheet {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.plain-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 12 0;
 }
