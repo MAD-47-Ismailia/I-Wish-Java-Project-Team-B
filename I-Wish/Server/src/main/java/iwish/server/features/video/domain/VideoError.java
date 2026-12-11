@@ -7,6 +7,7 @@ public enum VideoError {
     VIDEO_NOT_FOUND("No gift video was found for this wish item."),
     NOT_ALLOWED("You are not allowed to access this gift video."),
     UPLOAD_NOT_FOUND("Upload session was not found."),
+    VIDEO_TOO_LARGE("Video size must not exceed 20 MB."),
     UPLOAD_INVALID("Invalid MP4 video upload."),
     INVALID_CHUNK("Invalid or out-of-order video chunk.");
 
