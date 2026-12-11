@@ -15,6 +15,8 @@ import iwish.common.wishlist.FriendWishItem;
 import iwish.common.wishlist.ListFriendWishlistRequest;
 import iwish.common.wishlist.MyWishItem;
 import iwish.common.wishlist.UpdateWishItemRequest;
+import iwish.server.ServerConfig;
+import iwish.server.core.AppContext;
 import iwish.server.core.db.Database;
 import iwish.server.core.db.TransactionConnection;
 import iwish.server.core.db.TransactionRunner;
@@ -156,6 +158,25 @@ class WishlistFeatureTest {
                 call(4, MessageType.WISHLIST_DELETE_ITEM, "bad").getError());
         assertEquals(ErrorCode.VALIDATION_FAILED,
                 call(4, MessageType.WISHLIST_LIST_FRIEND, "bad").getError());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void appContext_registersAllWishlistHandlers() {
+        AppContext context = new AppContext(new ServerConfig(0, tempDir.resolve("appctx")));
+        context.initialize();
+        try {
+            SessionRegistry appSessions = context.getSessionRegistry();
+            RequestDispatcher appDispatcher = context.getRequestDispatcher();
+            Response response = appDispatcher.dispatch(
+                    Request.of(MessageType.WISHLIST_LIST_CATALOG, null),
+                    TestSessions.signedIn(4, appDispatcher, appSessions));
+            assertTrue(response.isSuccess(), String.valueOf(response));
+            List<CatalogProduct> catalog = (List<CatalogProduct>) response.getPayload();
+            assertEquals(17, catalog.size());
+        } finally {
+            context.shutdown();
+        }
     }
 
     private Response call(int userId, MessageType type, Serializable payload) {
