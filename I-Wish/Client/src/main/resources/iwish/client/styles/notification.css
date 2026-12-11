@@ -1,0 +1,53 @@
+/*
+ * Notifications screen (Nada). Matches the Figma frame "Notifications — All Types".
+ * Colors are the variables in theme.css (.root).
+ */
+
+.notification-card {
+    -fx-background-color: -color-raised;
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+    -fx-spacing: 12;
+}
+
+.notification-card-read {
+    -fx-background-color: -color-navigation;
+}
+
+.notification-type {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-unread;
+}
+
+.notification-type-warning {
+    -fx-text-fill: -color-warning;
+}
+
+.notification-message {
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-text;
+}
+
+.notification-meta {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.notification-info {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-info;
+}
+
+/* Buttons on a card use the white surface so they stand out from the raised card */
+.notification-card .action-secondary {
+    -fx-background-color: -color-surface;
+}
+
+.notification-card .action-secondary:hover {
+    -fx-background-color: -color-primary-soft;
+}
+
+.notification-card .action-secondary:disabled {
+    -fx-background-color: -color-disabled;
+}
