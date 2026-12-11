@@ -16,10 +16,14 @@ import iwish.server.features.auth.handler.LoginHandler;
 import iwish.server.features.auth.handler.LogoutHandler;
 import iwish.server.features.auth.handler.RegisterHandler;
 import iwish.server.features.chat.ChatModule;
+import iwish.server.features.contribution.api.ContributionApi;
+import iwish.server.features.contribution.application.ContributionApiImpl;
+import iwish.server.features.contribution.data.JdbcContributionRepository;
 import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.friends.application.FriendsApiImpl;
 import iwish.server.features.friends.data.JdbcFriendshipRepository;
 import iwish.server.features.notification.NotificationModule;
+import iwish.server.features.video.VideoModule;
 import iwish.server.features.wishlist.api.WishlistApi;
 import iwish.server.features.wishlist.application.ManageCatalogUseCase;
 import iwish.server.features.wishlist.application.WishlistApiImpl;
@@ -43,8 +47,10 @@ public final class AppContext {
     private final CatalogRepository catalogRepository;
     private final ManageCatalogUseCase manageCatalogUseCase;
     private final WishlistApi wishlistApi;
+    private final ContributionApi contributionApi;
     private final NotificationModule notificationModule;
     private final ChatModule chatModule;
+    private final VideoModule videoModule;
     private final RequestDispatcher requestDispatcher;
     private final ServerCore serverCore;
 
@@ -65,8 +71,15 @@ public final class AppContext {
         this.catalogRepository = new JdbcCatalogRepository(connections);
         this.manageCatalogUseCase = new ManageCatalogUseCase(transactionRunner, catalogRepository);
         this.wishlistApi = new WishlistApiImpl(new JdbcWishItemRepository(connections));
+        this.contributionApi = new ContributionApiImpl(new JdbcContributionRepository(connections));
         this.notificationModule = new NotificationModule(transactionRunner);
         this.chatModule = new ChatModule(transactionRunner, sessionRegistry, friendsApi, wishlistApi);
+        this.videoModule = new VideoModule(
+                transactionRunner,
+                wishlistApi,
+                contributionApi,
+                notificationModule.getApi(),
+                config.getUploadsDirectory());
         this.requestDispatcher = new RequestDispatcher();
         this.serverCore = new ServerCore(config, requestDispatcher, sessionRegistry);
         registerHandlers();
@@ -85,6 +98,7 @@ public final class AppContext {
 
         notificationModule.register(requestDispatcher);
         chatModule.register(requestDispatcher);
+        videoModule.register(requestDispatcher);
 
       
     }
