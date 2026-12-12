@@ -13,11 +13,7 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 
-/**
- * State of the notifications screen: the list, the "Unread Only" filter and how many are still unread.
- */
 public final class NotificationsState {
-
     private final ObservableList<Notification> notifications = FXCollections.observableArrayList();
     private final FilteredList<Notification> visibleNotifications = new FilteredList<>(notifications);
     private final BooleanProperty unreadOnly = new SimpleBooleanProperty(false);
@@ -34,7 +30,6 @@ public final class NotificationsState {
         notifications.setAll(items);
     }
 
-    /** Shows one notification as read (after NOTIFICATION_MARK_READ succeeds). */
     public void markRead(long notificationId) {
         for (int i = 0; i < notifications.size(); i++) {
             Notification item = notifications.get(i);
@@ -44,7 +39,7 @@ public final class NotificationsState {
             }
         }
     }
-    
+
     public void markAllRead() {
         for (int i = 0; i < notifications.size(); i++) {
             Notification item = notifications.get(i);

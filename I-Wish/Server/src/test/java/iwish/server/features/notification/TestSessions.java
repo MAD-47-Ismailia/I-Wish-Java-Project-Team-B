@@ -6,9 +6,7 @@ import iwish.server.core.net.SessionRegistry;
 import java.net.Socket;
 import java.util.function.Consumer;
 
-/** Builds a signed-in ClientHandler without a real network connection (for tests). */
 final class TestSessions {
-
     private TestSessions() {
     }
 

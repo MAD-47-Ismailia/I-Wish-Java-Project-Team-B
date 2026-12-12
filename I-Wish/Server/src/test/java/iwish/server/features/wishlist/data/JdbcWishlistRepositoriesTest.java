@@ -120,7 +120,7 @@ class JdbcWishlistRepositoriesTest {
     private static void applySchema(Connection conn) throws IOException, SQLException {
         Path schemaPath = findSchemaPath();
         String raw = Files.readString(schemaPath);
-        // Strip stray empty ");" on line 121 of shared schema.sql so Derby executes cleanly
+
         String cleaned = raw.replace(");\r\n);", ");").replace(");\n);", ");");
         for (String part : cleaned.split(";")) {
             String sql = part.trim();

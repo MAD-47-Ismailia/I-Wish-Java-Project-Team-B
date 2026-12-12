@@ -11,6 +11,6 @@ public interface ChatRoomRepository {
     int createSecret(int wishItemId, int createdBy);
     boolean isMember(int roomId, int userId);
     void addMember(int roomId, int userId);
-    /** Users who joined the room and did not leave (used for the secret chat push). */
+
     List<Integer> findMemberIds(int roomId);
 }

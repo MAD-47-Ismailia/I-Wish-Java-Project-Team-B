@@ -10,7 +10,6 @@ import iwish.server.features.chat.domain.ChatException;
 import iwish.server.features.chat.domain.ChatRoomRecord;
 
 final class ChatResponses {
-
     private ChatResponses() {
     }
 
@@ -38,7 +37,6 @@ final class ChatResponses {
         }
     }
 
-    /** The room as this user sees it: for DIRECT, the other user instead of low/high. */
     static ChatRoom toDto(ChatRoomRecord room, int userId) {
         if (room.getType() == ChatRoomType.DIRECT) {
             int other = (userId == room.getUserLowId()) ? room.getUserHighId() : room.getUserLowId();

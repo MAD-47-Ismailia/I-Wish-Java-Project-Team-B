@@ -1,0 +1,44 @@
+.contribution-hint {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.contribution-scroll,
+.contribution-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.contribution-item {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 12;
+    -fx-padding: 16;
+}
+
+.contribution-item-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.contribution-item-money {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.contribution-progress > .bar {
+    -fx-background-color: -color-primary;
+    -fx-background-radius: 999;
+}
+
+.contribution-progress > .track {
+    -fx-background-color: -color-navigation;
+    -fx-background-radius: 999;
+}
+
+.success-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-success;
+}

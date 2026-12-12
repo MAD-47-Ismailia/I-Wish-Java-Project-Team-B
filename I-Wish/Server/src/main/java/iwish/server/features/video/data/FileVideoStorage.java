@@ -106,7 +106,7 @@ public class FileVideoStorage implements VideoStorage {
                 return false;
             }
         }
-        // Bytes 4..7 must be ASCII "ftyp" for ISO Base Media / MP4 containers
+
         return headerBytes[4] == 'f'
                 && headerBytes[5] == 't'
                 && headerBytes[6] == 'y'

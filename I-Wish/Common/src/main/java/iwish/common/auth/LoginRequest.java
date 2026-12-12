@@ -3,11 +3,7 @@ package iwish.common.auth;
 import java.io.Serializable;
 import java.util.Objects;
 
-/**
- * Request payload for {@code AUTH_LOGIN}.
- */
 public final class LoginRequest implements Serializable {
-
     private static final long serialVersionUID = 1L;
 
     private final String email;

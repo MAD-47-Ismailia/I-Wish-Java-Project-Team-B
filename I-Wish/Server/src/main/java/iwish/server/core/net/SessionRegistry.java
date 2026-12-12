@@ -6,12 +6,9 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
-
 public final class SessionRegistry {
-
     private final ConcurrentHashMap<Integer, ClientHandler> sessions = new ConcurrentHashMap<>();
 
-   
     public void register(int userId, ClientHandler handler) {
         Objects.requireNonNull(handler, "handler");
         ClientHandler previous = sessions.put(userId, handler);
@@ -21,7 +18,6 @@ public final class SessionRegistry {
         }
     }
 
-   
     public boolean remove(int userId, ClientHandler handler) {
         if (handler == null) {
             return false;
@@ -29,19 +25,14 @@ public final class SessionRegistry {
         return sessions.remove(userId, handler);
     }
 
- 
     public void remove(int userId) {
         sessions.remove(userId);
     }
 
-  
     public boolean isOnline(int userId) {
         return sessions.containsKey(userId);
     }
 
-    /**
-     * Pushes an event to {@code userId} if that user is currently online.
-     */
     public boolean pushTo(int userId, Event event) {
         Objects.requireNonNull(event, "event");
         ClientHandler handler = sessions.get(userId);
@@ -51,7 +42,6 @@ public final class SessionRegistry {
         return handler.sendQuietly(event);
     }
 
-   
     public boolean pushTo(int userId, MessageType type, Serializable payload) {
         return pushTo(userId, Event.of(type, payload));
     }
@@ -60,7 +50,6 @@ public final class SessionRegistry {
         return sessions.size();
     }
 
-   
     public void clear() {
         sessions.clear();
     }

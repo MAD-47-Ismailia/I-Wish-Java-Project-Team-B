@@ -1,8 +1,3 @@
-/*
- * Notifications screen (Nada). Matches the Figma frame "Notifications — All Types".
- * Colors are the variables in theme.css (.root).
- */
-
 .notification-card {
     -fx-background-color: -color-raised;
     -fx-background-radius: 12;
@@ -39,7 +34,6 @@
     -fx-text-fill: -color-info;
 }
 
-/* Buttons on a card use the white surface so they stand out from the raised card */
 .notification-card .action-secondary {
     -fx-background-color: -color-surface;
 }

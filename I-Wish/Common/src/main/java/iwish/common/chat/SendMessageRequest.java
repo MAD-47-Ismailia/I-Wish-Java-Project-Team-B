@@ -2,10 +2,6 @@ package iwish.common.chat;
 
 import java.io.Serializable;
 
-/**
- * Payload of CHAT_SEND_MESSAGE. The response payload is the saved ChatMessage.
- * Online room members also get EVENT_CHAT_MESSAGE_RECEIVED with the same ChatMessage.
- */
 public final class SendMessageRequest implements Serializable {
     private static final long serialVersionUID = 1L;
 

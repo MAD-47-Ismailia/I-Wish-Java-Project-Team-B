@@ -3,12 +3,7 @@ package iwish.common.protocol;
 import java.io.Serializable;
 import java.util.Objects;
 
-/**
- * Server-to-client response envelope echoing the originating {@code requestId}.
- * A {@code null} {@code error} indicates success.
- */
 public final class Response implements Message {
-
     private static final long serialVersionUID = 1L;
 
     private final MessageType type;
@@ -33,9 +28,6 @@ public final class Response implements Message {
         this.payload = payload;
     }
 
-    /**
-     * Creates a successful response with a payload.
-     */
     public static Response ok(MessageType type, String requestId, Serializable payload) {
         return new Response(
                 Objects.requireNonNull(type, "type"),
@@ -45,16 +37,10 @@ public final class Response implements Message {
                 payload);
     }
 
-    /**
-     * Creates a successful response without a payload.
-     */
     public static Response ok(MessageType type, String requestId) {
         return ok(type, requestId, null);
     }
 
-    /**
-     * Creates an error response echoing {@code requestId}.
-     */
     public static Response error(MessageType type, String requestId, ErrorCode error, String message) {
         return new Response(
                 type,
@@ -85,9 +71,6 @@ public final class Response implements Message {
         return payload;
     }
 
-    /**
-     * Returns {@code true} when this response represents a successful result.
-     */
     public boolean isSuccess() {
         return error == null;
     }

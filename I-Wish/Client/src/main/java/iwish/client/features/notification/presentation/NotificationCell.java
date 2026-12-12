@@ -10,9 +10,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-
 public final class NotificationCell extends ListCell<Notification> {
-
     private static final double ACTIONS_WIDTH = 170;
 
     private final Label typeLabel = new Label();
@@ -84,7 +82,6 @@ public final class NotificationCell extends ListCell<Notification> {
         setGraphic(card);
     }
 
-    /** "GIFT_COMPLETED" becomes "GIFT COMPLETED". */
     static String typeText(String type) {
         return type == null ? "NOTIFICATION" : type.replace('_', ' ');
     }

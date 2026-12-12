@@ -5,11 +5,6 @@ import iwish.server.features.notification.api.NotificationApi;
 import iwish.server.features.notification.domain.NotificationRepository;
 import iwish.server.features.notification.domain.NotificationType;
 
-/**
- * Other features call this from inside their own tx.inTransaction(...).
- * Because TransactionRunner joins the caller's transaction, the notification
- * is saved on the same connection and commits or rolls back with the caller.
- */
 public class NotificationApiImpl implements NotificationApi {
     private final TransactionRunner tx;
     private final NotificationRepository repo;
@@ -47,10 +42,6 @@ public class NotificationApiImpl implements NotificationApi {
                 "You received \"" + itemName + "\" 🎁"));
     }
 
-    /**
-     * The schema (CK_NOTIF_REF) requires COMPLETION_ID to be NULL for
-     * CONTRIBUTION_REFUNDED, so completionId is not stored and there is no dedupe.
-     */
     @Override
     public void saveContributionRefunded(int recipientId, int completionId, String itemName) {
         tx.inTransaction(() -> {

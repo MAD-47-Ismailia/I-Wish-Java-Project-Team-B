@@ -5,11 +5,7 @@ import iwish.client.core.navigation.Screen;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
-/**
- * JavaFX application entry point for the i-Wish desktop client.
- */
 public final class ClientApp extends Application {
-
     @Override
     public void start(Stage stage) {
         Navigator navigator = new Navigator(stage);

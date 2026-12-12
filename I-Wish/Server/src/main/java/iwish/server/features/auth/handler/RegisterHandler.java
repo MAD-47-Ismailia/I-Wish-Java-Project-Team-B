@@ -11,11 +11,7 @@ import iwish.server.core.net.RequestHandler;
 import iwish.server.features.auth.application.AuthService;
 import java.util.Objects;
 
-/**
- * Handles {@link MessageType#AUTH_REGISTER} requests.
- */
 public final class RegisterHandler implements RequestHandler {
-
     private final AuthService authService;
 
     public RegisterHandler(AuthService authService) {

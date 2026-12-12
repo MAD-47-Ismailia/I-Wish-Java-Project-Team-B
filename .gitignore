@@ -6,7 +6,6 @@ out/
 *.class
 hs_err_pid*
 
-# IDEs
 .vscode/
 .idea/
 *.iml
@@ -16,7 +15,6 @@ nb-configuration.xml
 .classpath
 .project
 
-# Derby & local runtime
 derby.log
 *.log
 iwishdb/
@@ -24,7 +22,7 @@ iwishdb/
 uploads/
 chats/
 
-# OS
 .DS_Store
 Thumbs.db
 desktop.ini
+dependency-reduced-pom.xml

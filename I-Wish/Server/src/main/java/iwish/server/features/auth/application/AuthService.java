@@ -8,11 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-/**
- * Business rules for user registration, authentication, and sign-out.
- */
 public final class AuthService {
-
     public static final String INVALID_CREDENTIALS_MESSAGE = "Invalid email or password.";
     private static final int MIN_PASSWORD_LENGTH = 8;
     private static final int MAX_NAME_LENGTH = 100;
@@ -28,9 +24,6 @@ public final class AuthService {
         this.passwordHasher = Objects.requireNonNull(passwordHasher, "passwordHasher");
     }
 
-    /**
-     * Registers a new user with a unique lower-cased email and a PBKDF2-hashed password.
-     */
     public User register(String fullName, String email, String password) {
         String trimmedName = fullName == null ? "" : fullName.trim();
         if (trimmedName.isEmpty() || trimmedName.length() > MAX_NAME_LENGTH) {
@@ -61,9 +54,6 @@ public final class AuthService {
         }
     }
 
-    /**
-     * Authenticates a user by email and password, returning a single generic error for any failure.
-     */
     public User login(String email, String password) {
         if (email == null || password == null) {
             throw new AuthException(ErrorCode.INVALID_CREDENTIALS, INVALID_CREDENTIALS_MESSAGE);
@@ -80,18 +70,12 @@ public final class AuthService {
         return found.get().user();
     }
 
-    /**
-     * Performs domain cleanup when an authenticated user signs out.
-     */
     public void logout(int userId) {
         if (userId <= 0) {
             throw new AuthException(ErrorCode.NOT_AUTHENTICATED, "Authentication required.");
         }
     }
 
-    /**
-     * Domain exception carrying the protocol {@link ErrorCode} for auth failures.
-     */
     public static final class AuthException extends RuntimeException {
         private final ErrorCode errorCode;
 

@@ -15,12 +15,7 @@ import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageOutputStream;
 
-/**
- * Center-crops, scales (128x128), and JPEG-compresses optional profile pictures
- * so they always fit within the protocol's 65,536-byte array limit.
- */
 public final class AvatarProcessor {
-
     public static final int TARGET_SIZE = 128;
     public static final int MAX_OUTPUT_BYTES = 60_000;
     private static final float INITIAL_QUALITY = 0.8f;
@@ -60,7 +55,6 @@ public final class AvatarProcessor {
             int y = (source.getHeight() - cropSize) / 2;
             BufferedImage square = source.getSubimage(x, y, cropSize, cropSize);
 
-            // Paint onto an opaque RGB canvas so transparent PNG pixels do not turn black in JPEG.
             BufferedImage scaled = new BufferedImage(TARGET_SIZE, TARGET_SIZE, BufferedImage.TYPE_INT_RGB);
             Graphics2D g2d = scaled.createGraphics();
             try {
@@ -73,7 +67,6 @@ public final class AvatarProcessor {
                 g2d.dispose();
             }
 
-            // Protocol allows maxarray=65536; step JPEG quality down until the image fits under 60,000 bytes.
             for (float quality = INITIAL_QUALITY; quality >= MIN_QUALITY - 0.001f; quality -= QUALITY_STEP) {
                 byte[] encoded = encodeJpeg(scaled, Math.max(quality, MIN_QUALITY));
                 if (encoded.length <= MAX_OUTPUT_BYTES) {

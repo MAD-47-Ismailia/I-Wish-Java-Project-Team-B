@@ -15,7 +15,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public final class ChatListController {
-
     private final Navigator navigator;
     private final ChatListState state = new ChatListState();
 
@@ -62,7 +61,6 @@ public final class ChatListController {
             }
         });
 
-        // TODO: replace with FriendsService.listFriends() when the client core is ready.
         state.setContacts(ChatMockData.contacts());
         onlineCountLabel.setText(state.onlineCount() + " Online");
     }
@@ -72,14 +70,11 @@ public final class ChatListController {
         if (contact == null || navigator == null) {
             return;
         }
-        // TODO: when Navigator can pass an argument:
-        // navigator.show(Screen.CHAT_ROOM, new OpenDirectChatRequest(contact.friendId()));
+
         navigator.show(Screen.CHAT_ROOM);
     }
 
-
     private static final class ContactCell extends ListCell<ChatContact> {
-
         @Override
         protected void updateItem(ChatContact contact, boolean empty) {
             super.updateItem(contact, empty);

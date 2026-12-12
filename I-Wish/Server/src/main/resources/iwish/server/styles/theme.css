@@ -34,7 +34,6 @@
     -fx-background-color: -fx-bg;
 }
 
-/* Main Shell & Header */
 .app-shell {
     -fx-background-color: -fx-bg;
 }
@@ -80,7 +79,6 @@
     -fx-text-fill: -fx-muted;
 }
 
-/* Badges & Pills */
 .status-pill,
 .status-pill-online {
     -fx-background-color: -fx-success;
@@ -127,7 +125,6 @@
     -fx-text-fill: -fx-muted;
 }
 
-/* Cards & KPI Tiles */
 .surface-card {
     -fx-background-color: -fx-surface;
     -fx-background-radius: 14;
@@ -185,7 +182,6 @@
     -fx-text-fill: -fx-muted;
 }
 
-/* Buttons */
 .btn-success {
     -fx-background-color: -fx-success;
     -fx-text-fill: -fx-on-success;
@@ -306,7 +302,6 @@
     -fx-effect: dropshadow(gaussian, rgba(25, 28, 36, 0.08), 4, 0, 0, 1);
 }
 
-/* Form Controls */
 .form-label {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
@@ -427,7 +422,6 @@
     -fx-font-weight: bold;
 }
 
-/* TableView */
 .data-table {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
@@ -483,7 +477,6 @@
     -fx-font-size: 12px;
 }
 
-/* Live Server Log */
 .log-container {
     -fx-background-color: -fx-log-bg;
     -fx-background-radius: 10;
@@ -520,7 +513,6 @@
     -fx-background-color: transparent;
 }
 
-/* ScrollPane */
 .clean-scroll {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
@@ -530,7 +522,6 @@
     -fx-background-color: transparent;
 }
 
-/* Vector Icons (no hardcoded colors in FXML) */
 .icon-dark {
     -fx-fill: -fx-text;
 }

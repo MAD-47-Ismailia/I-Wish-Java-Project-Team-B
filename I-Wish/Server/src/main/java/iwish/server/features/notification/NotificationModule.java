@@ -13,10 +13,6 @@ import iwish.server.features.notification.domain.NotificationRepository;
 import iwish.server.features.notification.handler.ListNotificationsHandler;
 import iwish.server.features.notification.handler.MarkReadHandler;
 
-/**
- * Builds the notification feature. AppContext calls register(...) once and
- * passes getApi() to the features that save notifications.
- */
 public class NotificationModule {
     private final NotificationApi api;
     private final ListNotificationsUseCase listNotifications;

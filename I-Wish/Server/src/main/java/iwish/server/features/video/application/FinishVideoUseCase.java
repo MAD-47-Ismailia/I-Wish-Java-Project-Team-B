@@ -78,7 +78,6 @@ public final class FinishVideoUseCase {
         try {
             videoStorage.deleteTemp(uploadId);
         } catch (IOException ignored) {
-            // Best-effort cleanup of temp upload file
         }
     }
 

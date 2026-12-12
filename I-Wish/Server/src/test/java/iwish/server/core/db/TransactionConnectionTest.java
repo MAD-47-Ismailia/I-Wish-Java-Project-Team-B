@@ -12,7 +12,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TransactionConnectionTest {
-
     private Database database;
     private TransactionRunner tx;
     private TransactionConnection connections;
@@ -41,7 +40,6 @@ class TransactionConnectionTest {
             connections.get();
             fail("expected an error outside tx.inTransaction(...)");
         } catch (IllegalStateException expected) {
-            // repositories must be used inside a transaction
         }
     }
 

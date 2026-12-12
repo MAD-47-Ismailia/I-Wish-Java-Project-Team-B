@@ -1,9 +1,3 @@
-/*
- * Chat screens (Nada). Matches the Figma frames "Direct Chat", "Secret Gift Coordination Chat"
- * and the conversation list panel. Colors are the variables in theme.css (.root).
- */
-
-/* ----- Chat list (Figma "Left Panel: Conversation List") ----- */
 .conversation-panel {
     -fx-background-color: -color-navigation;
     -fx-background-radius: 12;
@@ -84,7 +78,6 @@
     -fx-text-fill: -color-text-secondary;
 }
 
-/* ----- Chat room (Figma "Direct Chat") ----- */
 .presence-line {
     -fx-font-size: 13px;
     -fx-text-fill: -color-online;
@@ -94,7 +87,6 @@
     -fx-text-fill: -color-offline;
 }
 
-/* "Direct message • Only you and ... can see this conversation." */
 .chat-notice {
     -fx-background-color: -color-raised;
     -fx-background-radius: 12;
@@ -102,7 +94,6 @@
     -fx-spacing: 4;
 }
 
-/* Secret chat banner (Figma "Secret Visual Banner") */
 .chat-notice-secret {
     -fx-background-color: linear-gradient(to right, rgba(255, 218, 220, 0.90), rgba(255, 218, 220, 0.70));
     -fx-background-radius: 8;
@@ -128,7 +119,6 @@
     -fx-text-fill: -color-info;
 }
 
-/* Message cards: incoming on raised, mine on input color */
 .message-card {
     -fx-background-radius: 12;
     -fx-padding: 16;

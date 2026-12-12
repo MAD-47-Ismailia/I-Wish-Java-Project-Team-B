@@ -8,11 +8,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ToggleButton;
 
-/**
- * Controller for {@code NotificationsView.fxml}: list, "Unread Only" filter, mark one or all as read.
- */
 public final class NotificationsController {
-
     private final Navigator navigator;
     private final NotificationsState state = new NotificationsState();
 
@@ -55,26 +51,20 @@ public final class NotificationsController {
 
         state.unreadCountProperty().addListener((obs, oldCount, newCount) -> showUnread(newCount.intValue()));
 
-        // TODO: replace with notificationService.listNotifications() when the client core is ready.
         state.setNotifications(NotificationMockData.notifications());
         showUnread(state.unreadCountProperty().get());
     }
 
     private void markRead(Notification notification) {
-        // TODO: notificationService.markNotificationRead(new MarkReadRequest(id, false)), then update the state.
         state.markRead(notification.getNotificationId());
     }
 
     @FXML
     private void onMarkAllButtonClicked() {
-        // TODO: notificationService.markNotificationRead(new MarkReadRequest(0, true)), then update the state.
         state.markAllRead();
     }
 
     private void openAction(Notification notification) {
-        // TODO: open the right screen with navigator.show(...) once those screens exist:
-        // FRIEND_REQUEST -> FRIEND_REQUESTS, FRIEND_ACCEPTED -> FRIENDS,
-        // GIFT_COMPLETED -> SEND_VIDEO, GIFT_RECEIVED -> VIDEO_PLAYER (needs completionId in Notification).
         infoLabel.setText(NotificationCell.actionFor(notification.getType()) + " opens when that screen is ready.");
         infoLabel.setVisible(true);
         infoLabel.setManaged(true);

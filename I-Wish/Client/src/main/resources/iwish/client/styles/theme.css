@@ -1,40 +1,35 @@
-/*
- * i-Wish Light Theme (JavaFX CSS)
- */
-
 .root {
-    /* Palette from the i-Wish Figma file (Light theme). Names match the Figma variables. */
-    -color-primary: #FF6B81;          /* action/primary */
-    -color-primary-hover: #FF8295;    /* action/hover */
-    -color-primary-pressed: #F95370;  /* action/pressed */
+    -color-primary: #FF6B81;
+    -color-primary-hover: #FF8295;
+    -color-primary-pressed: #F95370;
     -color-primary-soft: #FFE8EC;
-    -color-on-primary: #000000;       /* action/primary-text */
-    -color-disabled: #E1E4EB;         /* action/disabled */
-    -color-focus: #6F3EB2;            /* focus/ring */
+    -color-on-primary: #000000;
+    -color-disabled: #E1E4EB;
+    -color-focus: #6F3EB2;
 
-    -color-background: #F8F9FA;       /* background/canvas */
-    -color-navigation: #F0F1F4;       /* surface/navigation */
-    -color-surface: #FFFFFF;          /* surface/card */
-    -color-raised: #EDEFF3;           /* surface/raised */
-    -color-input: #F0F2F6;            /* surface/input */
-    -color-input-border: #8D96A7;     /* border/default */
+    -color-background: #F8F9FA;
+    -color-navigation: #F0F1F4;
+    -color-surface: #FFFFFF;
+    -color-raised: #EDEFF3;
+    -color-input: #F0F2F6;
+    -color-input-border: #8D96A7;
     -color-border: #E4E6EC;
 
-    -color-text: #191C24;             /* text/primary */
-    -color-text-secondary: #4C5263;   /* text/secondary */
-    -color-muted: #5D6574;            /* text/disabled */
+    -color-text: #191C24;
+    -color-text-secondary: #4C5263;
+    -color-muted: #5D6574;
     -color-muted-light: #8C8D91;
 
-    -color-online: #006C49;           /* presence/online */
-    -color-offline: #626B7B;          /* presence/offline */
-    -color-unread: #B32247;           /* unread/indicator */
-    -color-info: #634394;             /* status/info */
+    -color-online: #006C49;
+    -color-offline: #626B7B;
+    -color-unread: #B32247;
+    -color-info: #634394;
 
-    -color-success: #006C49;          /* status/success */
+    -color-success: #006C49;
     -color-success-soft: #DCF6EA;
-    -color-warning: #805200;          /* status/warning */
+    -color-warning: #805200;
     -color-warning-soft: #FFF2D8;
-    -color-error: #B42335;            /* status/error */
+    -color-error: #B42335;
     -color-error-soft: #FFE9EE;
 
     -fx-font-family: "Segoe UI";
@@ -58,7 +53,6 @@
     -fx-padding: 32 24 32 24;
 }
 
-/* Cards */
 .auth-card {
     -fx-background-color: -color-surface;
     -fx-background-radius: 16;
@@ -78,7 +72,6 @@
     -fx-effect: dropshadow(gaussian, rgba(25, 28, 36, 0.08), 24, 0, 0, 8);
 }
 
-/* Login left hero panel */
 .hero-panel {
     -fx-background-color: linear-gradient(to bottom right, #F2556D 0%, #D13D6A 55%, #7E2468 100%);
     -fx-background-radius: 15 0 0 15;
@@ -141,14 +134,12 @@
     -fx-text-fill: -color-text;
 }
 
-/* Login right form panel */
 .form-panel {
     -fx-background-color: -color-surface;
     -fx-background-radius: 0 15 15 0;
     -fx-padding: 28 32 28 32;
 }
 
-/* Segmented tabs */
 .tab-bar {
     -fx-background-color: -color-input;
     -fx-background-radius: 10;
@@ -180,7 +171,6 @@
     -fx-text-fill: -color-text;
 }
 
-/* Typography */
 .card-title {
     -fx-font-size: 22px;
     -fx-font-weight: bold;
@@ -226,7 +216,6 @@
     -fx-text-fill: -color-error;
 }
 
-/* Inputs */
 .text-input-box {
     -fx-background-color: -color-input;
     -fx-background-radius: 10;
@@ -279,7 +268,6 @@
     -fx-border-width: 1.5;
 }
 
-/* DatePicker */
 .flat-date-picker {
     -fx-background-color: -color-input;
     -fx-background-radius: 10;
@@ -313,7 +301,6 @@
     -fx-background-color: -color-muted;
 }
 
-/* CheckBox */
 .show-password-check {
     -fx-font-size: 11.5px;
     -fx-text-fill: -color-text-secondary;
@@ -337,7 +324,6 @@
     -fx-background-color: #FFFFFF;
 }
 
-/* Icons */
 .input-icon {
     -fx-background-color: -color-muted;
     -fx-min-width: 14;
@@ -354,7 +340,6 @@
     -fx-shape: "M5 7V5a5 5 0 0 1 10 0v2h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1zm2 0h6V5a3 3 0 0 0-6 0v2z";
 }
 
-/* Avatar picker */
 .avatar-container {
     -fx-background-color: -color-input;
     -fx-border-color: -color-input-border;
@@ -376,7 +361,6 @@
     -fx-shape: "M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z";
 }
 
-/* Buttons & Links */
 .primary-button {
     -fx-background-color: -color-primary;
     -fx-text-fill: #FFFFFF;
@@ -429,7 +413,6 @@
     -fx-padding: 2 4 2 4;
 }
 
-/* Bottom status box on login */
 .connection-box {
     -fx-background-color: -color-background;
     -fx-border-color: -color-border;
@@ -458,8 +441,6 @@
     -fx-font-weight: bold;
     -fx-text-fill: -color-error;
 }
-
-/* ===== Shared app pages (every screen after login, from the Figma "Primary panel") ===== */
 
 .page {
     -fx-background-color: -color-background;
@@ -524,7 +505,6 @@
     -fx-text-fill: -color-error;
 }
 
-/* Buttons: 44px high, radius 8 (Figma "Button") */
 .action-primary,
 .action-secondary {
     -fx-min-height: 44;
@@ -576,7 +556,6 @@
     -fx-border-radius: 8;
 }
 
-/* Text field / text area (Figma "Input") */
 .field-input,
 .field-input .content {
     -fx-background-color: -color-input;
@@ -596,7 +575,6 @@
     -fx-border-color: -color-focus;
 }
 
-/* A ListView without its own background or borders */
 .plain-list,
 .plain-list > .virtual-flow > .clipped-container > .sheet {
     -fx-background-color: transparent;

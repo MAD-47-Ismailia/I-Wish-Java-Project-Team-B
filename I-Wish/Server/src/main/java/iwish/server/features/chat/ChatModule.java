@@ -21,7 +21,6 @@ import iwish.server.features.chat.handler.SendMessageHandler;
 import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.wishlist.api.WishlistApi;
 
-/** Builds the chat feature and registers its 4 handlers. AppContext calls register(...) once. */
 public class ChatModule {
     private final OpenDirectChatUseCase openDirect;
     private final JoinSecretChatUseCase joinSecret;

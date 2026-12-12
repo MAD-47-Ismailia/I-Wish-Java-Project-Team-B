@@ -26,7 +26,6 @@ public class OpenDirectChatUseCase {
         return tx.inTransaction(() -> findOrCreate(userId, friendId));
     }
 
-    /** Runs inside the transaction: finds the room of the two users, or creates it. */
     private ChatRoomRecord findOrCreate(int userId, int friendId) {
         if (!friends.areFriends(userId, friendId)) {
             throw new ChatException(ChatError.NOT_FRIENDS);

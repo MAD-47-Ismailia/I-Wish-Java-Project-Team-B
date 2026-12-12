@@ -2,6 +2,13 @@ package iwish.client.core.navigation;
 
 import iwish.client.features.auth.presentation.LoginController;
 import iwish.client.features.auth.presentation.RegisterController;
+import iwish.client.features.contribution.application.ContributionService;
+import iwish.client.features.contribution.presentation.ContributeController;
+import iwish.client.features.friends.application.FriendsService;
+import iwish.client.features.friends.presentation.AddFriendController;
+import iwish.client.features.friends.presentation.FriendRequestsController;
+import iwish.client.features.friends.presentation.FriendsController;
+import iwish.client.features.friends.presentation.HomeController;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Objects;
@@ -10,25 +17,20 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-/**
- * Loads FXML screens, injects {@link Navigator} into controllers, and applies the shared stylesheet.
- */
 public final class Navigator {
-
     private static final String THEME_CSS = "/iwish/client/styles/theme.css";
     private static final double MIN_WIDTH = 900.0;
     private static final double MIN_HEIGHT = 700.0;
 
     private final Stage stage;
+    private final FriendsService friendsService = new FriendsService();
+    private final ContributionService contributionService = new ContributionService();
     private Scene scene;
 
     public Navigator(Stage stage) {
         this.stage = Objects.requireNonNull(stage, "stage");
     }
 
-    /**
-     * Loads and displays the given {@link Screen} on the primary stage.
-     */
     public void show(Screen screen) {
         Objects.requireNonNull(screen, "screen");
         URL fxmlUrl = Navigator.class.getResource(screen.getFxmlPath());
@@ -80,6 +82,21 @@ public final class Navigator {
         }
         if (controllerClass == RegisterController.class) {
             return new RegisterController(this);
+        }
+        if (controllerClass == HomeController.class) {
+            return new HomeController(this, friendsService);
+        }
+        if (controllerClass == FriendsController.class) {
+            return new FriendsController(this, friendsService);
+        }
+        if (controllerClass == AddFriendController.class) {
+            return new AddFriendController(this, friendsService);
+        }
+        if (controllerClass == FriendRequestsController.class) {
+            return new FriendRequestsController(this, friendsService);
+        }
+        if (controllerClass == ContributeController.class) {
+            return new ContributeController(this, contributionService);
         }
         try {
             return controllerClass.getDeclaredConstructor().newInstance();

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox styleClass="page" stylesheets="@../../../styles/chat.css, @../../../styles/friends.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.friends.presentation.AddFriendController">
+   <children>
+      <HBox alignment="CENTER_LEFT">
+         <children>
+            <VBox spacing="4.0">
+               <children>
+                  <Label styleClass="page-title" text="Add Friend" />
+                  <Label styleClass="page-breadcrumb" text="i-Wish Desktop / Friends / Add" />
+               </children>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" />
+         </children>
+      </HBox>
+      <VBox styleClass="conversation-panel" maxWidth="520.0">
+         <children>
+            <Label styleClass="conversation-title" text="Send a friend request" />
+            <Label styleClass="field-label" text="Friend's email" />
+            <TextField fx:id="emailField" onAction="#onSendButtonClicked" promptText="name@example.com" styleClass="field-input" />
+            <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
+            <Label fx:id="infoLabel" styleClass="success-text" wrapText="true" />
+            <Button fx:id="sendButton" onAction="#onSendButtonClicked" styleClass="primary-button" text="Send request" />
+         </children>
+      </VBox>
+   </children>
+</VBox>

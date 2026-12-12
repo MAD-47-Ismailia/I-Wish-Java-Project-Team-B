@@ -31,14 +31,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/**
- * Chat end to end on a real Derby database, wired the same way as AppContext,
- * with the real FriendsApi and WishlistApi.
- * Seed users: 1 admin, 2 abdelrahman, 3 nada, 4 eslam, 5 mariam.
- * Seed friends (ACCEPTED): 2-3, 2-4, 2-5, 3-5. Wish item 3 belongs to nada (3).
- */
 class ChatFeatureTest {
-
     @TempDir
     Path tempDir;
 
