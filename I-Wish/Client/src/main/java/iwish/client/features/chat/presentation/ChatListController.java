@@ -1,9 +1,14 @@
 package iwish.client.features.chat.presentation;
 
+import iwish.client.core.navigation.ChatRoomArgs;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.presentation.AvatarView;
+import iwish.client.core.presentation.ResponsiveLayout;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -33,6 +38,9 @@ public final class ChatListController {
     @FXML
     private Label statusLabel;
 
+    @FXML
+    private Button openChatButton;
+
     public ChatListController() {
         this(null);
     }
@@ -50,6 +58,10 @@ public final class ChatListController {
         contactList.setCellFactory(list -> new ContactCell());
         contactList.setPlaceholder(emptyLabel);
 
+        if (openChatButton != null) {
+            openChatButton.disableProperty().bind(contactList.getSelectionModel().selectedItemProperty().isNull());
+        }
+
         contactList.setOnMouseClicked(event -> {
             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
                 openSelectedChat();
@@ -61,8 +73,14 @@ public final class ChatListController {
             }
         });
 
+        // TODO(server): load friend chat contacts from server ChatService / FriendsService.
         state.setContacts(ChatMockData.contacts());
         onlineCountLabel.setText(state.onlineCount() + " Online");
+    }
+
+    @FXML
+    private void onOpenChatButtonClicked(ActionEvent event) {
+        openSelectedChat();
     }
 
     private void openSelectedChat() {
@@ -70,8 +88,8 @@ public final class ChatListController {
         if (contact == null || navigator == null) {
             return;
         }
-
-        navigator.show(Screen.CHAT_ROOM);
+        navigator.navigateTo(Screen.CHAT_ROOM, ChatRoomArgs.direct(
+                contact.friendId(), contact.displayName(), contact.avatar()));
     }
 
     private static final class ContactCell extends ListCell<ChatContact> {
@@ -83,8 +101,8 @@ public final class ChatListController {
                 setGraphic(null);
                 return;
             }
-            Label avatar = new Label(contact.displayName().substring(0, 1).toUpperCase());
-            avatar.getStyleClass().add("contact-avatar");
+            AvatarView avatar = new AvatarView(ResponsiveLayout.AVATAR_MEDIUM);
+            avatar.setAvatar(contact.avatar(), contact.displayName());
             Label dot = new Label();
             dot.getStyleClass().add(contact.online() ? "presence-dot-online" : "presence-dot-offline");
             StackPane avatarWithDot = new StackPane(avatar, dot);

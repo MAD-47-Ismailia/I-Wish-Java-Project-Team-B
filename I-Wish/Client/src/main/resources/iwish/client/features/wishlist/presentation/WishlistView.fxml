@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import org.controlsfx.control.GridView?>
+
+<VBox fx:id="pageRoot" styleClass="page" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.wishlist.presentation.WishlistController">
+   <children>
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
+         <children>
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="page-title" text="My Wish List" />
+                  <Label styleClass="page-breadcrumb" text="i-Wish Desktop / My Wish List" />
+               </children>
+            </VBox>
+            <Button onAction="#onClearUnpaidButtonClicked" styleClass="secondary-button" text="Clear unpaid" />
+            <Button onAction="#onBrowseCatalogButtonClicked" styleClass="primary-button" text="Browse catalog" />
+         </children>
+      </HBox>
+      <VBox styleClass="conversation-panel" VBox.vgrow="ALWAYS">
+         <children>
+            <Label styleClass="help-text" text="Your wishes stay visible to accepted friends. Funded totals stay a surprise until delivery." wrapText="true" />
+            <GridView fx:id="wishlistGridView" styleClass="card-grid-view" VBox.vgrow="ALWAYS" />
+            <Label fx:id="infoLabel" styleClass="success-text" wrapText="true" />
+         </children>
+      </VBox>
+   </children>
+</VBox>

@@ -95,7 +95,9 @@ public final class FriendRequestsController {
 
     @FXML
     private void onBackButtonClicked(ActionEvent event) {
-        navigator.show(Screen.HOME);
+        if (!navigator.back()) {
+            navigator.show(Screen.HOME);
+        }
     }
 
     private static final class RequestCell extends ListCell<FriendRequest> {

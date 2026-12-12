@@ -26,7 +26,7 @@
 }
 
 .plain-list .list-cell:filled:hover .contact-row {
-    -fx-background-color: rgba(255, 255, 255, 0.6);
+    -fx-background-color: -color-hover-surface;
 }
 
 .plain-list .list-cell:filled:selected .contact-row {
@@ -95,7 +95,7 @@
 }
 
 .chat-notice-secret {
-    -fx-background-color: linear-gradient(to right, rgba(255, 218, 220, 0.90), rgba(255, 218, 220, 0.70));
+    -fx-background-color: linear-gradient(to right, -color-secret-start, -color-secret-end);
     -fx-background-radius: 8;
     -fx-padding: 8 16 8 16;
 }
@@ -126,11 +126,11 @@
 }
 
 .message-card-theirs {
-    -fx-background-color: -color-raised;
+    -fx-background-color: -color-bubble-theirs;
 }
 
 .message-card-mine {
-    -fx-background-color: -color-input;
+    -fx-background-color: -color-bubble-mine;
 }
 
 .message-meta {
