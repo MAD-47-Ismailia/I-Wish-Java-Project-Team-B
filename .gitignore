@@ -25,3 +25,4 @@ chats/
 .DS_Store
 Thumbs.db
 desktop.ini
+dependency-reduced-pom.xml
