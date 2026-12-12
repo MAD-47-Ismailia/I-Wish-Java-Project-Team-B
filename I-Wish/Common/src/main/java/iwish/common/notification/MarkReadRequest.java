@@ -2,11 +2,6 @@ package iwish.common.notification;
 
 import java.io.Serializable;
 
-/**
- * Payload of NOTIFICATION_MARK_READ.
- * all = true marks every notification read and ignores notificationId.
- * The response payload is an Integer: how many notifications changed.
- */
 public final class MarkReadRequest implements Serializable {
     private static final long serialVersionUID = 1L;
 

@@ -1,6 +1,3 @@
--- Demo seed data for i-Wish (Apache Derby 10.16).
--- Demo account password for all seeded users: Password123!
-
 INSERT INTO users (username, email, password_hash, full_name, birth_date, role) VALUES
   ('admin',       'admin@iwish.com',       'pbkdf2-sha256:120000:sY7kp8XSrhS4O0887p5lxw==:Gi7DKFnq3Eu1O18BtgV8kDXqxDhEMABVu8XvgXg5vcA=', 'Admin',                  DATE('1995-01-01'), 'ADMIN'),
   ('abdelrahman', 'abdelrahman@iwish.com', 'pbkdf2-sha256:120000:sY7kp8XSrhS4O0887p5lxw==:Gi7DKFnq3Eu1O18BtgV8kDXqxDhEMABVu8XvgXg5vcA=', 'Abdelrahman Alfawakhry', DATE('2000-03-15'), 'USER'),

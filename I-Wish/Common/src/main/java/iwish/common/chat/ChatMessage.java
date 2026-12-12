@@ -3,7 +3,6 @@ package iwish.common.chat;
 import java.io.Serializable;
 import java.time.Instant;
 
-/** One chat message, as the client sees it. */
 public final class ChatMessage implements Serializable {
     private static final long serialVersionUID = 1L;
 

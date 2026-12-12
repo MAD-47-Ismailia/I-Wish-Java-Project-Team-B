@@ -33,7 +33,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ServerCoreTest {
-
     @TempDir
     Path tempDir;
 
@@ -133,7 +132,6 @@ class ServerCoreTest {
         context.getServerCore().start();
         int port = context.getServerCore().getPort();
 
-        // Bad client sends oversized frame and drops
         try (Socket badClient = new Socket("127.0.0.1", port)) {
             badClient.setSoTimeout(2000);
             DataOutputStream out = new DataOutputStream(badClient.getOutputStream());

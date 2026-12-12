@@ -32,12 +32,7 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.stage.Stage;
 
-/**
- * JavaFX controller for {@code ServerDashboardView.fxml}.
- * All server start/stop work executes on background threads; UI updates run on {@code Platform.runLater}.
- */
 public class ServerDashboardController {
-
     private static final DateTimeFormatter TIME_FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
@@ -157,9 +152,6 @@ public class ServerDashboardController {
         applyStoppedVisuals(5005, ServerCore.resolveLanIp());
     }
 
-    /**
-     * Connects this dashboard controller to the initialized {@link AppContext}.
-     */
     public void bind(AppContext context) {
         this.appContext = Objects.requireNonNull(context, "context");
         ServerCore serverCore = context.getServerCore();
@@ -272,7 +264,7 @@ public class ServerDashboardController {
             appendLog("[WARN] Could not refresh catalog count: " + ex.getMessage());
         }
     }
-    
+
     @FXML
     private void onClearLogButtonClicked(ActionEvent event) {
         allLogLines.clear();
@@ -384,9 +376,6 @@ public class ServerDashboardController {
         return true;
     }
 
-    /**
-     * Table row model for connected TCP clients.
-     */
     public static final class ClientRow {
         private final ClientHandler handler;
         private final StringProperty clientId;

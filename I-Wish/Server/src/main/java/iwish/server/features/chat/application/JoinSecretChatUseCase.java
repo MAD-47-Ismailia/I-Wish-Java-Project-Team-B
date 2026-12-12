@@ -29,11 +29,10 @@ public class JoinSecretChatUseCase {
         return tx.inTransaction(() -> joinRoom(userId, wishItemId));
     }
 
-    /** Runs inside the transaction: checks access, finds or creates the room, adds the user. */
     private ChatRoomRecord joinRoom(int userId, int wishItemId) {
         Optional<Integer> owner = wishlist.findOwnerId(wishItemId);
         if (owner.isEmpty()) {
-            throw new ChatException(ChatError.NOT_FOUND); // the wish item does not exist
+            throw new ChatException(ChatError.NOT_FOUND);
         }
         int ownerId = owner.get();
         if (!policy.canAccess(userId, ownerId, friends.areFriends(userId, ownerId))) {

@@ -18,7 +18,6 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 
 public final class ChatRoomController {
-
     private final Navigator navigator;
     private final ChatValidator validator = new ChatValidator();
     private final ChatRoomState state = new ChatRoomState();
@@ -87,7 +86,6 @@ public final class ChatRoomController {
         });
         updateCounter("");
 
-        // Enter sends, Shift+Enter adds a new line.
         messageInput.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ENTER && !event.isShiftDown()) {
                 event.consume();
@@ -95,8 +93,6 @@ public final class ChatRoomController {
             }
         });
 
-        // TODO: remove when the screen is opened with a real room by ChatService.
-        // Run the preview with -Diwish.preview.secret=true to see the secret chat.
         if (Boolean.getBoolean("iwish.preview.secret")) {
             open(ChatMockData.secretRoom(), "Fujifilm Instax Mini Evo", false,
                     ChatMockData.CURRENT_USER_ID, ChatMockData.names(), ChatMockData.secretHistory());
@@ -106,13 +102,6 @@ public final class ChatRoomController {
         }
     }
 
-    /**
-     * Shows a room that ChatService opened (openDirectChat or joinSecretChat) with its first page of messages.
-     *
-     * @param title       the friend's name for a direct chat, or the wish item's name for a secret chat
-     * @param online      whether the friend is online (direct chat only)
-     * @param memberNames names of the people in the room by user id
-     */
     public void open(ChatRoom room, String title, boolean online, int currentUserId,
                      Map<Integer, String> memberNames, List<ChatMessage> history) {
         state.currentUserIdProperty().set(currentUserId);
@@ -147,10 +136,6 @@ public final class ChatRoomController {
         scrollToBottom();
     }
 
-    /**
-     * Called for EVENT_CHAT_MESSAGE_RECEIVED. The EventBus must call it on the JavaFX thread
-     * (wrap it in Platform.runLater if the bus does not).
-     */
     public void onMessageReceived(ChatMessage message) {
         if (state.addMessage(message)) {
             scrollToBottom();
@@ -167,8 +152,6 @@ public final class ChatRoomController {
         String body = validator.normalize(state.draftProperty().get());
         ChatRoom room = state.roomProperty().get();
 
-        // TODO: replace with chatService.sendMessage(new SendMessageRequest(room.getRoomId(), body))
-        // and add the ChatMessage the server returns.
         ChatMessage sent = new ChatMessage(System.nanoTime(), room.getRoomId(),
                 state.currentUserIdProperty().get(), body, Instant.now(), false);
         state.addMessage(sent);

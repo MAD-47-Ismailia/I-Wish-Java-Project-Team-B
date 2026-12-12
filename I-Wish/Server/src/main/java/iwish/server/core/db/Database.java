@@ -14,12 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Embedded Apache Derby database lifecycle and raw connection opener.
- * Repositories obtain connections through {@link TransactionRunner} rather than calling this directly.
- */
 public final class Database {
-
     private static final String SCHEMA_RESOURCE = "/db/schema.sql";
     private static final String SEED_RESOURCE = "/db/seed.sql";
 
@@ -27,9 +22,6 @@ public final class Database {
     private final String jdbcUrl;
     private final boolean inMemory;
 
-    /**
-     * Creates a database handle for the given filesystem path.
-     */
     public Database(Path databasePath) {
         this.databasePath = Objects.requireNonNull(databasePath, "databasePath").toAbsolutePath().normalize();
         this.jdbcUrl = "jdbc:derby:" + this.databasePath.toString().replace('\\', '/');
@@ -42,9 +34,6 @@ public final class Database {
         this.inMemory = inMemory;
     }
 
-    /**
-     * Creates an in-memory Derby database handle (primarily for isolated tests).
-     */
     public static Database inMemory(String name) {
         Objects.requireNonNull(name, "name");
         if (name.isBlank()) {
@@ -53,9 +42,6 @@ public final class Database {
         return new Database("jdbc:derby:memory:" + name, true);
     }
 
-    /**
-     * Creates the database if absent and applies schema and seed scripts only on first creation.
-     */
     public synchronized void initialize() {
         try (Connection conn = DriverManager.getConnection(jdbcUrl + ";create=true")) {
             if (!hasUsersTable(conn)) {
@@ -77,22 +63,15 @@ public final class Database {
         }
     }
 
-    /**
-     * Opens a new JDBC connection. Package-private so only {@link TransactionRunner} manages connections.
-     */
     Connection openConnection() throws SQLException {
         return DriverManager.getConnection(jdbcUrl);
     }
 
-    /**
-     * Shuts down this embedded Derby database cleanly (and drops it when in-memory).
-     */
     public synchronized void shutdown() {
         String suffix = inMemory ? ";drop=true" : ";shutdown=true";
         try {
             DriverManager.getConnection(jdbcUrl + suffix);
         } catch (SQLException ex) {
-            // Derby throws SQLState 08006 on normal single-database shutdown or drop.
             if (!"08006".equals(ex.getSQLState()) && !"XJ015".equals(ex.getSQLState())) {
                 throw new IllegalStateException("Failed to shut down Derby database", ex);
             }

@@ -37,14 +37,12 @@ public class SendMessageUseCase {
         String text = body.trim();
         SentMessage sent = tx.inTransaction(() -> save(userId, roomId, text));
 
-        // after the commit: push to the other members who are online
         for (Integer recipientId : sent.recipientIds) {
             sessions.pushTo(recipientId, MessageType.EVENT_CHAT_MESSAGE_RECEIVED, sent.message);
         }
         return sent.message;
     }
 
-    /** The saved message and who should get the push. */
     private static class SentMessage {
         private final ChatMessage message;
         private final List<Integer> recipientIds;
@@ -55,7 +53,6 @@ public class SendMessageUseCase {
         }
     }
 
-    /** Runs inside the transaction: checks access, saves the message, collects the other members. */
     private SentMessage save(int userId, int roomId, String body) {
         ChatRoomRecord room = guard.requireAccess(userId, roomId);
         ChatMessage message = messages.insert(roomId, userId, body);

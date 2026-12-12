@@ -12,11 +12,7 @@ import iwish.server.core.net.SessionRegistry;
 import iwish.server.features.auth.application.AuthService;
 import java.util.Objects;
 
-/**
- * Handles {@link MessageType#AUTH_LOGIN} requests and binds the authenticated session.
- */
 public final class LoginHandler implements RequestHandler {
-
     private final AuthService authService;
     private final SessionRegistry sessionRegistry;
 

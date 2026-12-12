@@ -19,9 +19,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-
 public final class ClientHandler implements Runnable {
-
     private final long connectionId;
     private final Socket socket;
     private final RequestDispatcher dispatcher;
@@ -39,7 +37,6 @@ public final class ClientHandler implements Runnable {
     private volatile String userDisplay = "Guest";
     private volatile boolean closed;
 
-   
     public ClientHandler(long connectionId,
                          Socket socket,
                          RequestDispatcher dispatcher,
@@ -92,7 +89,6 @@ public final class ClientHandler implements Runnable {
                 sendMessage(response);
             }
         } catch (EOFException ignored) {
-            // Normal client disconnect.
         } catch (IOException ex) {
             if (!closed) {
                 logger.accept("[INFO] Client #" + connectionId + " disconnected: " + ex.getMessage());
@@ -102,7 +98,6 @@ public final class ClientHandler implements Runnable {
         }
     }
 
-   
     public void sendMessage(Message message) throws IOException {
         Objects.requireNonNull(message, "message");
         byte[] bytes = serializeFrame(message);
@@ -125,14 +120,12 @@ public final class ClientHandler implements Runnable {
         }
     }
 
-  
     public void setAuthenticatedUser(int userId, String displayLabel) {
         this.userId = userId;
         this.userDisplay = displayLabel != null && !displayLabel.isBlank() ? displayLabel : ("User #" + userId);
         onSessionChanged.run();
     }
 
-  
     public void clearAuthenticatedUser() {
         this.userId = null;
         this.userDisplay = "Guest";
@@ -188,7 +181,6 @@ public final class ClientHandler implements Runnable {
         try {
             socket.close();
         } catch (IOException ignored) {
-            // Best-effort close.
         } finally {
             onDisconnect.accept(this);
         }

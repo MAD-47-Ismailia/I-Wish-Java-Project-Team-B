@@ -28,7 +28,7 @@
                   <RowConstraints vgrow="ALWAYS" />
                </rowConstraints>
                <children>
-                  <!-- Left decorative hero panel -->
+
                   <VBox spacing="18.0" styleClass="hero-panel" GridPane.columnIndex="0">
                      <children>
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
@@ -68,7 +68,6 @@
                      </children>
                   </VBox>
 
-                  <!-- Right Sign-In form panel -->
                   <VBox spacing="14.0" styleClass="form-panel" GridPane.columnIndex="1">
                      <children>
                         <HBox spacing="4.0" styleClass="tab-bar">

@@ -2,11 +2,6 @@ package iwish.common.chat;
 
 import java.io.Serializable;
 
-/**
- * A chat room as the client sees it.
- * DIRECT: otherUserId is the friend, wishItemId is null.
- * GIFT_SECRET: wishItemId is the gift, otherUserId is null.
- */
 public final class ChatRoom implements Serializable {
     private static final long serialVersionUID = 1L;
 

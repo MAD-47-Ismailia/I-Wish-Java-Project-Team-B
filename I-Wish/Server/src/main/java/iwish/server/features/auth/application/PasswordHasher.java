@@ -9,12 +9,7 @@ import java.util.Objects;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
-/**
- * Hashes and verifies passwords using salted PBKDF2-HMAC-SHA256 in the format
- * {@code pbkdf2-sha256:<iterations>:<saltBase64>:<hashBase64>}.
- */
 public final class PasswordHasher {
-
     public static final String PREFIX = "pbkdf2-sha256";
     public static final int DEFAULT_ITERATIONS = 120_000;
     private static final int SALT_BYTES = 16;
@@ -35,9 +30,6 @@ public final class PasswordHasher {
         this.iterations = iterations;
     }
 
-    /**
-     * Generates a random salt and returns the encoded PBKDF2-HMAC-SHA256 hash string.
-     */
     public String hash(String password) {
         Objects.requireNonNull(password, "password");
         if (password.isEmpty()) {
@@ -50,9 +42,6 @@ public final class PasswordHasher {
         return PREFIX + ":" + iterations + ":" + encoder.encodeToString(salt) + ":" + encoder.encodeToString(derived);
     }
 
-    /**
-     * Constant-time verification of a plaintext password against a stored PBKDF2 hash string.
-     */
     public boolean verify(String password, String storedHash) {
         if (password == null || storedHash == null || storedHash.isBlank()) {
             return false;

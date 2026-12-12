@@ -14,11 +14,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-/**
- * Controller for {@code LoginView.fxml}. Validates credentials locally using {@link AuthValidator}.
- */
 public final class LoginController {
-
     private final Navigator navigator;
     private final AuthValidator validator = new AuthValidator();
 
@@ -126,7 +122,6 @@ public final class LoginController {
             return;
         }
 
-        // TODO: call AuthService here
         connectionStatusLabel.setText("Validation passed (server not connected yet)");
     }
 

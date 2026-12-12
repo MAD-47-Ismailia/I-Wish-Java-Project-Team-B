@@ -9,7 +9,6 @@ import iwish.server.core.net.RequestHandler;
 import iwish.server.features.notification.application.MarkReadUseCase;
 import iwish.server.features.notification.domain.InvalidNotificationIdException;
 
-/** NOTIFICATION_MARK_READ: payload MarkReadRequest, answer Integer (how many changed). */
 public class MarkReadHandler implements RequestHandler {
     private final MarkReadUseCase useCase;
 

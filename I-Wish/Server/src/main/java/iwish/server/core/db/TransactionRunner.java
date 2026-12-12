@@ -5,15 +5,7 @@ import java.sql.SQLException;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-/**
- * Coordinates JDBC transactions across services and repositories.
- *
- * <p>Implements Decision D25 (DECISIONS.md): binds the active transaction's {@link Connection}
- * to the current thread via a {@link ThreadLocal} so services never touch {@code java.sql} and
- * nested or cross-service repository calls share the same atomic transaction without deadlocking.
- */
 public final class TransactionRunner {
-
     private final Database database;
     private final ThreadLocal<TransactionState> currentTransaction = new ThreadLocal<>();
 
@@ -21,10 +13,6 @@ public final class TransactionRunner {
         this.database = Objects.requireNonNull(database, "database");
     }
 
-    /**
-     * Runs {@code work} inside a transaction bound to the current thread.
-     * Nested calls join the active transaction and mark it rollback-only if they fail.
-     */
     public <T> T inTransaction(Supplier<T> work) {
         Objects.requireNonNull(work, "work");
         TransactionState existing = currentTransaction.get();
@@ -72,12 +60,6 @@ public final class TransactionRunner {
         }
     }
 
-    /**
-     * Returns the connection bound to this thread by {@link #inTransaction}. It stays open until
-     * the transaction ends, so callers must not close it.
-     *
-     * @throws IllegalStateException when no transaction is active on this thread
-     */
     public Connection currentConnection() {
         TransactionState active = currentTransaction.get();
         if (active == null) {
@@ -86,9 +68,6 @@ public final class TransactionRunner {
         return active.connection;
     }
 
-    /**
-     * Runs void {@code work} inside a transaction bound to the current thread.
-     */
     public void inTransaction(Runnable work) {
         Objects.requireNonNull(work, "work");
         inTransaction(() -> {
@@ -97,10 +76,6 @@ public final class TransactionRunner {
         });
     }
 
-    /**
-     * Runs {@code work} against the thread's active transaction connection (without closing it),
-     * or opens a short-lived autocommit connection and closes it on completion.
-     */
     public <T> T withConnection(SqlWork<T> work) {
         Objects.requireNonNull(work, "work");
         TransactionState active = currentTransaction.get();
@@ -122,9 +97,6 @@ public final class TransactionRunner {
         }
     }
 
-    /**
-     * Runs void {@code work} against the thread's transaction connection or a short-lived autocommit connection.
-     */
     public void withConnectionVoid(SqlAction work) {
         Objects.requireNonNull(work, "work");
         withConnection(conn -> {
@@ -133,9 +105,6 @@ public final class TransactionRunner {
         });
     }
 
-    /**
-     * Package-private inspection helper for tests verifying ThreadLocal cleanup.
-     */
     boolean hasActiveTransaction() {
         return currentTransaction.get() != null;
     }
@@ -154,12 +123,10 @@ public final class TransactionRunner {
                 conn.setAutoCommit(originalAutoCommit);
             }
         } catch (SQLException ignored) {
-            // Best-effort restore before closing.
         } finally {
             try {
                 conn.close();
             } catch (SQLException ignored) {
-                // Best-effort close.
             }
         }
     }
@@ -175,25 +142,16 @@ public final class TransactionRunner {
         }
     }
 
-    /**
-     * Repository unit of SQL work returning a value.
-     */
     @FunctionalInterface
     public interface SqlWork<T> {
         T execute(Connection connection) throws SQLException;
     }
 
-    /**
-     * Repository unit of SQL work without a return value.
-     */
     @FunctionalInterface
     public interface SqlAction {
         void execute(Connection connection) throws SQLException;
     }
 
-    /**
-     * Unchecked exception wrapping checked {@link SQLException} failures from database operations.
-     */
     public static class TransactionException extends IllegalStateException {
         public TransactionException(String message, Throwable cause) {
             super(message, cause);

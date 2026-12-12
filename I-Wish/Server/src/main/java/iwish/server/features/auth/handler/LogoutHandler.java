@@ -10,11 +10,7 @@ import iwish.server.core.net.SessionRegistry;
 import iwish.server.features.auth.application.AuthService;
 import java.util.Objects;
 
-/**
- * Handles {@link MessageType#AUTH_LOGOUT} requests using the session's user ID.
- */
 public final class LogoutHandler implements RequestHandler {
-
     private final AuthService authService;
     private final SessionRegistry sessionRegistry;
 
