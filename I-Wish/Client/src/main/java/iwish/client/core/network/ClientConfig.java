@@ -4,13 +4,33 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.CodeSource;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 public final class ClientConfig {
+
+    public enum ThemePreference {
+        LIGHT("light"),
+        DARK("dark"),
+        SYSTEM("system");
+
+        private final String propertyValue;
+
+        ThemePreference(String propertyValue) {
+            this.propertyValue = propertyValue;
+        }
+
+        public String getPropertyValue() {
+            return propertyValue;
+        }
+    }
 
     public static final String DEFAULT_HOST = "localhost";
     public static final int DEFAULT_PORT = 5005;
@@ -23,25 +43,47 @@ public final class ClientConfig {
     private static final String PROPERTIES_FILE = "client.properties";
 
     private final Path propertiesPath;
+    private final BooleanSupplier systemDarkDetector;
     private volatile String host;
     private volatile int port;
     private volatile boolean animationsEnabled;
-    private volatile boolean darkTheme;
+    private volatile ThemePreference themePreference;
 
-    private ClientConfig(Path propertiesPath, String host, int port, boolean animationsEnabled, boolean darkTheme) {
+    private ClientConfig(Path propertiesPath,
+                         String host,
+                         int port,
+                         boolean animationsEnabled,
+                         ThemePreference themePreference,
+                         BooleanSupplier systemDarkDetector) {
         this.propertiesPath = Objects.requireNonNull(propertiesPath, "propertiesPath");
         this.host = host;
         this.port = port;
         this.animationsEnabled = animationsEnabled;
-        this.darkTheme = darkTheme;
+        this.themePreference = Objects.requireNonNull(themePreference, "themePreference");
+        this.systemDarkDetector = Objects.requireNonNull(systemDarkDetector, "systemDarkDetector");
     }
 
-  
+    public static ThemePreference parseTheme(String raw) {
+        if (raw == null) {
+            return ThemePreference.SYSTEM;
+        }
+        String normalized = raw.trim().toLowerCase(Locale.ROOT);
+        return switch (normalized) {
+            case "light" -> ThemePreference.LIGHT;
+            case "dark" -> ThemePreference.DARK;
+            default -> ThemePreference.SYSTEM;
+        };
+    }
+
     public static ClientConfig load(String[] args) {
         return loadFrom(resolveDefaultPropertiesPath(), args);
     }
 
     public static ClientConfig loadFrom(Path propertiesPath, String[] args) {
+        return loadFrom(propertiesPath, args, ClientConfig::detectSystemDarkTheme);
+    }
+
+    static ClientConfig loadFrom(Path propertiesPath, String[] args, BooleanSupplier systemDarkDetector) {
         Properties props = new Properties();
         if (Files.isRegularFile(propertiesPath)) {
             try (InputStream in = Files.newInputStream(propertiesPath)) {
@@ -52,14 +94,14 @@ public final class ClientConfig {
             props.setProperty("host", DEFAULT_HOST);
             props.setProperty("port", Integer.toString(DEFAULT_PORT));
             props.setProperty("animations", "on");
-            props.setProperty("theme", "light");
+            props.setProperty("theme", ThemePreference.SYSTEM.getPropertyValue());
             writePropertiesQuietly(propertiesPath, props);
         }
 
         String host = cleanHost(props.getProperty("host", DEFAULT_HOST));
         int port = parsePort(props.getProperty("port", Integer.toString(DEFAULT_PORT)), DEFAULT_PORT);
         boolean animations = !"off".equalsIgnoreCase(props.getProperty("animations", "on").trim());
-        boolean darkTheme = "dark".equalsIgnoreCase(props.getProperty("theme", "light").trim());
+        ThemePreference themePreference = parseTheme(props.getProperty("theme", ThemePreference.SYSTEM.getPropertyValue()));
 
         if (args != null) {
             for (String arg : args) {
@@ -78,14 +120,13 @@ public final class ClientConfig {
                 } else if (arg.startsWith("--animations=")) {
                     animations = !"off".equalsIgnoreCase(arg.substring("--animations=".length()).trim());
                 } else if (arg.startsWith("--theme=")) {
-                    darkTheme = "dark".equalsIgnoreCase(arg.substring("--theme=".length()).trim());
+                    themePreference = parseTheme(arg.substring("--theme=".length()));
                 }
             }
         }
 
-        return new ClientConfig(propertiesPath, host, port, animations, darkTheme);
+        return new ClientConfig(propertiesPath, host, port, animations, themePreference, systemDarkDetector);
     }
-
 
     public synchronized void updateServerAddress(String newHost, int newPort) {
         String cleaned = cleanHost(newHost);
@@ -98,18 +139,28 @@ public final class ClientConfig {
         this.host = cleaned;
         this.port = newPort;
 
-        Properties props = new Properties();
-        if (Files.isRegularFile(propertiesPath)) {
-            try (InputStream in = Files.newInputStream(propertiesPath)) {
-                props.load(in);
-            } catch (IOException ignored) {
-            }
-        }
+        Properties props = loadPropertiesSafe();
         props.setProperty("host", cleaned);
         props.setProperty("port", Integer.toString(newPort));
         props.putIfAbsent("animations", animationsEnabled ? "on" : "off");
-        props.putIfAbsent("theme", darkTheme ? "dark" : "light");
+        props.putIfAbsent("theme", themePreference.getPropertyValue());
         writePropertiesQuietly(propertiesPath, props);
+    }
+
+    public synchronized void setThemePreference(ThemePreference preference) {
+        ThemePreference target = preference == null ? ThemePreference.SYSTEM : preference;
+        this.themePreference = target;
+
+        Properties props = loadPropertiesSafe();
+        props.putIfAbsent("host", host);
+        props.putIfAbsent("port", Integer.toString(port));
+        props.putIfAbsent("animations", animationsEnabled ? "on" : "off");
+        props.setProperty("theme", target.getPropertyValue());
+        writePropertiesQuietly(propertiesPath, props);
+    }
+
+    public ThemePreference getThemePreference() {
+        return themePreference;
     }
 
     public String getHost() {
@@ -125,15 +176,63 @@ public final class ClientConfig {
     }
 
     public boolean isDarkTheme() {
-        return darkTheme;
+        return switch (themePreference) {
+            case LIGHT -> false;
+            case DARK -> true;
+            case SYSTEM -> systemDarkDetector.getAsBoolean();
+        };
     }
 
     public void setDarkTheme(boolean darkTheme) {
-        this.darkTheme = darkTheme;
+        setThemePreference(darkTheme ? ThemePreference.DARK : ThemePreference.LIGHT);
     }
 
     public Path getPropertiesPath() {
         return propertiesPath;
+    }
+
+    private Properties loadPropertiesSafe() {
+        Properties props = new Properties();
+        if (Files.isRegularFile(propertiesPath)) {
+            try (InputStream in = Files.newInputStream(propertiesPath)) {
+                props.load(in);
+            } catch (IOException ignored) {
+            }
+        }
+        return props;
+    }
+
+    private static boolean detectSystemDarkTheme() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (!os.contains("win")) {
+            return false;
+        }
+        Process process = null;
+        try {
+            process = new ProcessBuilder(
+                    "reg",
+                    "query",
+                    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+                    "/v",
+                    "AppsUseLightTheme")
+                    .redirectErrorStream(true)
+                    .start();
+            if (!process.waitFor(800, TimeUnit.MILLISECONDS)) {
+                process.destroyForcibly();
+                return false;
+            }
+            String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            return output.contains("0x0");
+        } catch (IOException ex) {
+            return false;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return false;
+        } finally {
+            if (process != null) {
+                process.destroy();
+            }
+        }
     }
 
     private static Path resolveDefaultPropertiesPath() {

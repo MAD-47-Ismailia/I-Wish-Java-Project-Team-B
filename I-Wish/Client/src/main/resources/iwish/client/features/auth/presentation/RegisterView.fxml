@@ -17,9 +17,9 @@
 
 <ScrollPane fitToHeight="true" fitToWidth="true" styleClass="auth-scroll" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.auth.presentation.RegisterController">
    <content>
-      <StackPane minHeight="620.0" minWidth="760.0" styleClass="auth-page">
+      <StackPane styleClass="auth-page">
          <children>
-            <VBox fx:id="registerCard" maxWidth="640.0" prefWidth="620.0" spacing="14.0" styleClass="register-card">
+            <VBox fx:id="registerCard" maxWidth="640.0" minWidth="440.0" prefWidth="600.0" spacing="14.0" styleClass="register-card">
                <children>
                   <VBox spacing="4.0">
                      <children>

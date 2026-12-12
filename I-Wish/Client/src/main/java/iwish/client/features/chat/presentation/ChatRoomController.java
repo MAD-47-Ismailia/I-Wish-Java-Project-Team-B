@@ -1,14 +1,20 @@
 package iwish.client.features.chat.presentation;
 
+import iwish.client.core.navigation.ChatRoomArgs;
+import iwish.client.core.navigation.NavigationAware;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.presentation.AvatarView;
+import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.chat.application.ChatValidator;
 import iwish.common.chat.ChatMessage;
 import iwish.common.chat.ChatRoom;
 import iwish.common.chat.ChatRoomType;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -17,13 +23,16 @@ import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 
-public final class ChatRoomController {
+public final class ChatRoomController implements NavigationAware<ChatRoomArgs> {
     private final Navigator navigator;
     private final ChatValidator validator = new ChatValidator();
     private final ChatRoomState state = new ChatRoomState();
 
     @FXML
     private Label breadcrumbLabel;
+
+    @FXML
+    private AvatarView headerAvatarView;
 
     @FXML
     private Label titleLabel;
@@ -71,6 +80,7 @@ public final class ChatRoomController {
 
     @FXML
     private void initialize() {
+        headerAvatarView.setSize(ResponsiveLayout.AVATAR_MEDIUM);
         titleLabel.textProperty().bind(state.titleProperty());
         errorLabel.textProperty().bind(state.errorProperty());
         messageInput.textProperty().bindBidirectional(state.draftProperty());
@@ -92,13 +102,34 @@ public final class ChatRoomController {
                 onSendButtonClicked();
             }
         });
+    }
 
-        if (Boolean.getBoolean("iwish.preview.secret")) {
-            open(ChatMockData.secretRoom(), "Fujifilm Instax Mini Evo", false,
-                    ChatMockData.CURRENT_USER_ID, ChatMockData.names(), ChatMockData.secretHistory());
+    @Override
+    public void onNavigated(ChatRoomArgs args) {
+        if (args == null) {
+            if (navigator != null) {
+                Platform.runLater(() -> navigator.show(Screen.CHAT_LIST));
+            }
+            return;
+        }
+        headerAvatarView.setAvatar(args.getFriendAvatar(), args.getFriendName());
+
+        if (args.getRoomType() == ChatRoomType.GIFT_SECRET) {
+            int wishId = args.getWishItemId() != null ? args.getWishItemId() : 1;
+            ChatRoom room = new ChatRoom(2000 + wishId, ChatRoomType.GIFT_SECRET, null, wishId);
+            // TODO(server): load secret room membership and history via ChatService.joinSecretChat(wishId).
+            open(room, args.getFriendName(), false, ChatMockData.CURRENT_USER_ID,
+                    ChatMockData.names(), ChatMockData.secretHistory());
         } else {
-            open(ChatMockData.directRoom(), "Mariam", true,
-                    ChatMockData.CURRENT_USER_ID, ChatMockData.names(), ChatMockData.history());
+            int roomId = 1000 + Math.abs(args.getFriendId());
+            ChatRoom room = new ChatRoom(roomId, ChatRoomType.DIRECT, args.getFriendId(), null);
+            // TODO(server): load direct room history via ChatService.openDirectChat(args.getFriendId()).
+            List<ChatMessage> sampleHistory = List.of(
+                    new ChatMessage(roomId * 10L + 1, roomId, args.getFriendId(),
+                            "Hi! Ready to plan the next surprise gift?",
+                            Instant.now().minus(12, ChronoUnit.MINUTES), false));
+            open(room, args.getFriendName(), true, ChatMockData.CURRENT_USER_ID,
+                    Map.of(args.getFriendId(), args.getFriendName()), sampleHistory);
         }
     }
 
@@ -144,14 +175,18 @@ public final class ChatRoomController {
 
     @FXML
     private void onSendButtonClicked() {
+        ChatRoom room = state.roomProperty().get();
+        if (room == null) {
+            return;
+        }
         String error = validator.validateMessage(state.draftProperty().get());
         if (error != null) {
             state.errorProperty().set(error);
             return;
         }
         String body = validator.normalize(state.draftProperty().get());
-        ChatRoom room = state.roomProperty().get();
 
+        // TODO(server): send via ChatService.sendMessage(room.getRoomId(), body).
         ChatMessage sent = new ChatMessage(System.nanoTime(), room.getRoomId(),
                 state.currentUserIdProperty().get(), body, Instant.now(), false);
         state.addMessage(sent);
@@ -161,7 +196,7 @@ public final class ChatRoomController {
 
     @FXML
     private void onBackButtonClicked() {
-        if (navigator != null) {
+        if (navigator != null && !navigator.back()) {
             navigator.show(Screen.CHAT_LIST);
         }
     }

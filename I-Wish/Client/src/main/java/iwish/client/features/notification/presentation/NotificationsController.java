@@ -1,7 +1,10 @@
 package iwish.client.features.notification.presentation;
 
+import iwish.client.core.navigation.ChatRoomArgs;
 import iwish.client.core.navigation.Navigator;
+import iwish.client.core.navigation.Screen;
 import iwish.common.notification.Notification;
+import java.util.Objects;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -51,11 +54,13 @@ public final class NotificationsController {
 
         state.unreadCountProperty().addListener((obs, oldCount, newCount) -> showUnread(newCount.intValue()));
 
+        // TODO(server): load live notifications from server NotificationService.
         state.setNotifications(NotificationMockData.notifications());
         showUnread(state.unreadCountProperty().get());
     }
 
     private void markRead(Notification notification) {
+        // TODO(server): call NotificationService.markRead(notification.getNotificationId()).
         state.markRead(notification.getNotificationId());
     }
 
@@ -65,9 +70,38 @@ public final class NotificationsController {
     }
 
     private void openAction(Notification notification) {
-        infoLabel.setText(NotificationCell.actionFor(notification.getType()) + " opens when that screen is ready.");
-        infoLabel.setVisible(true);
-        infoLabel.setManaged(true);
+        if (notification == null || navigator == null) {
+            return;
+        }
+        String type = notification.getType() == null ? "" : notification.getType();
+        switch (type) {
+            case "FRIEND_REQUEST" -> navigator.navigateTo(Screen.FRIEND_REQUESTS, null);
+            case "FRIEND_ACCEPTED" -> navigator.navigateTo(
+                    Screen.CHAT_ROOM,
+                    ChatRoomArgs.direct(3, extractActorName(notification.getMessage(), "Friend"), null));
+            case "GIFT_RECEIVED" -> navigator.navigateTo(
+                    Screen.CHAT_ROOM,
+                    ChatRoomArgs.direct(2, extractActorName(notification.getMessage(), "Friend"), null));
+            case "GIFT_COMPLETED" -> navigator.navigateTo(
+                    Screen.CHAT_ROOM,
+                    ChatRoomArgs.secret(1, "Gift Celebration", null, (int) notification.getNotificationId()));
+            case "CONTRIBUTION_REFUNDED" -> navigator.navigateTo(Screen.CONTRIBUTE, null);
+            default -> {
+                infoLabel.setText(NotificationCell.actionFor(type) + " opened.");
+                infoLabel.setVisible(true);
+                infoLabel.setManaged(true);
+            }
+        }
+    }
+
+    private static String extractActorName(String message, String fallback) {
+        if (message == null || message.isBlank()) {
+            return fallback;
+        }
+        String firstWord = message.trim().split("\\s+")[0];
+        int apostrophe = firstWord.indexOf('\'');
+        String cleaned = apostrophe > 0 ? firstWord.substring(0, apostrophe) : firstWord;
+        return cleaned.isBlank() ? Objects.requireNonNullElse(fallback, "Friend") : cleaned;
     }
 
     private void showUnread(int count) {

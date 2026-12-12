@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import org.controlsfx.control.GridView?>
+
+<VBox styleClass="page" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.wishlist.presentation.CatalogController">
+   <children>
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
+         <children>
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="page-title" text="Gift Catalog" />
+                  <Label styleClass="page-breadcrumb" text="i-Wish Desktop / Gift Catalog" />
+               </children>
+            </VBox>
+            <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" />
+         </children>
+      </HBox>
+      <VBox styleClass="conversation-panel" VBox.vgrow="ALWAYS">
+         <children>
+            <Label styleClass="help-text" text="Pick items from the catalog to add to your wish list." wrapText="true" />
+            <GridView fx:id="catalogGridView" styleClass="card-grid-view" VBox.vgrow="ALWAYS" />
+            <Label fx:id="statusLabel" styleClass="success-text" wrapText="true" />
+         </children>
+      </VBox>
+   </children>
+</VBox>

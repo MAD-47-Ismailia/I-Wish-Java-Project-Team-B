@@ -2,133 +2,231 @@ package iwish.client.core.navigation;
 
 import iwish.client.core.AppContext;
 import iwish.client.core.network.ClientConfig;
+import iwish.client.core.presentation.AvatarView;
 import iwish.client.core.presentation.Motion;
+import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.core.presentation.background.AnimatedBackground;
 import iwish.client.features.auth.presentation.LoginController;
 import iwish.client.features.auth.presentation.RegisterController;
+import iwish.client.features.auth.presentation.SessionNoticeController;
+import iwish.client.features.chat.presentation.ChatListController;
+import iwish.client.features.chat.presentation.ChatRoomController;
 import iwish.client.features.contribution.presentation.ContributeController;
 import iwish.client.features.friends.presentation.AddFriendController;
 import iwish.client.features.friends.presentation.FriendRequestsController;
 import iwish.client.features.friends.presentation.FriendsController;
 import iwish.client.features.friends.presentation.HomeController;
+import iwish.client.features.notification.presentation.NotificationsController;
+import iwish.client.features.wishlist.presentation.CatalogController;
+import iwish.client.features.wishlist.presentation.WishlistController;
+import iwish.common.auth.User;
+import iwish.common.chat.ChatRoomType;
 import iwish.common.protocol.MessageType;
 import java.io.IOException;
 import java.net.URL;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 public final class Navigator {
 
-    private static final String THEME_CSS = "/iwish/client/styles/theme.css";
-    private static final double MIN_WIDTH = 900.0;
-    private static final double MIN_HEIGHT = 640.0;
+    @FunctionalInterface
+    interface NavigationRenderer {
+        Object render(Screen screen, Object args, boolean animateTransition);
+    }
 
+    private static final String THEME_CSS = "/iwish/client/styles/theme.css";
+
+    private final NavigationHistory history = new NavigationHistory();
     private final Stage stage;
     private final AppContext appContext;
-    private final AnimatedBackground animatedBackground = new AnimatedBackground();
-    private final StackPane contentHost = new StackPane();
-    private final Pane confettiOverlay = new Pane();
-    private final StackPane shellRoot = new StackPane();
+    private final NavigationRenderer customRenderer;
 
+    private AnimatedBackground animatedBackground;
+    private BorderPane appShell;
+    private VBox sidebarPane;
+    private StackPane contentHost;
+    private Pane confettiOverlay;
+    private StackPane shellRoot;
+
+    private final Map<Screen, Button> navButtons = new EnumMap<>(Screen.class);
+    private final Map<Screen, Label> navLabels = new EnumMap<>(Screen.class);
+    private Label brandLabel;
+    private Button collapseButton;
+    private Button themeButton;
+    private Label themeLabel;
+    private AvatarView sidebarAvatarView;
+    private VBox sidebarProfileText;
+    private Label sidebarUserNameLabel;
+    private Label sidebarUserEmailLabel;
+    private Button logoutButton;
+    private Label logoutLabel;
+
+    private boolean sidebarCollapsed;
+    private Boolean manualCollapseOverride;
     private Scene scene;
     private Object activeController;
+    private Screen currentScreen;
     private Runnable giftCompletedUnsub;
     private Runnable itemBoughtUnsub;
+    private Runnable sessionReplacedUnsub;
 
     public Navigator(Stage stage, AppContext appContext) {
         this.stage = Objects.requireNonNull(stage, "stage");
         this.appContext = Objects.requireNonNull(appContext, "appContext");
+        this.customRenderer = null;
+
+        this.animatedBackground = new AnimatedBackground();
+        this.appShell = new BorderPane();
+        this.contentHost = new StackPane();
+        this.confettiOverlay = new Pane();
+        this.shellRoot = new StackPane();
 
         confettiOverlay.setMouseTransparent(true);
         confettiOverlay.setPickOnBounds(false);
 
-        shellRoot.getChildren().addAll(animatedBackground, contentHost, confettiOverlay);
+        this.sidebarPane = buildSidebar();
+        appShell.setCenter(contentHost);
+        shellRoot.getChildren().addAll(animatedBackground, appShell, confettiOverlay);
+
         applyThemeClasses();
-        subscribeToCelebrationEvents();
+        subscribeToEvents();
+    }
+
+    Navigator(NavigationRenderer customRenderer) {
+        this.stage = null;
+        this.appContext = null;
+        this.customRenderer = Objects.requireNonNull(customRenderer, "customRenderer");
     }
 
     public void show(Screen screen) {
+        navigateTo(screen, null);
+    }
+
+    public <T> void navigateTo(Screen screen, T args) {
         Objects.requireNonNull(screen, "screen");
-        URL fxmlUrl = Navigator.class.getResource(screen.getFxmlPath());
-        if (fxmlUrl == null) {
-            throw new IllegalStateException("FXML resource not found on classpath: " + screen.getFxmlPath());
-        }
-        URL cssUrl = Navigator.class.getResource(THEME_CSS);
-        if (cssUrl == null) {
-            throw new IllegalStateException("CSS resource not found on classpath: " + THEME_CSS);
-        }
 
-        if (activeController instanceof ScreenLifecycle lifecycle) {
-            lifecycle.onLeave();
+        Screen effectiveScreen = screen;
+        Object effectiveArgs = args;
+        if (effectiveScreen == Screen.CHAT_ROOM && !(effectiveArgs instanceof ChatRoomArgs)) {
+            effectiveScreen = Screen.CHAT_LIST;
+            effectiveArgs = null;
         }
 
-        FXMLLoader loader = new FXMLLoader(fxmlUrl);
-        loader.setControllerFactory(this::createController);
-
-        Parent viewRoot;
-        try {
-            viewRoot = loader.load();
-        } catch (IOException ex) {
-            throw new IllegalStateException("Failed to load FXML screen: " + screen.getFxmlPath(), ex);
-        }
-        activeController = loader.getController();
-
-        String cssExternal = cssUrl.toExternalForm();
-        applyBackgroundIntensity(screen);
-
-        if (scene == null) {
-            contentHost.getChildren().setAll(viewRoot);
-            scene = new Scene(shellRoot);
-            if (!viewRoot.getStylesheets().contains(cssExternal)) {
-                scene.getStylesheets().add(cssExternal);
-            }
-            stage.setScene(scene);
-            double prefWidth = viewRoot.prefWidth(-1);
-            double prefHeight = viewRoot.prefHeight(-1);
-            stage.setMinWidth(MIN_WIDTH);
-            stage.setMinHeight(MIN_HEIGHT);
-            stage.setWidth(prefWidth > 0 ? Math.max(prefWidth, 1024.0) : 1024.0);
-            stage.setHeight(prefHeight > 0 ? Math.max(prefHeight, 680.0) : 680.0);
-            stage.setResizable(true);
+        if (isResetBoundary(effectiveScreen)) {
+            history.resetTo(effectiveScreen, effectiveArgs);
         } else {
-            contentHost.getChildren().setAll(viewRoot);
-            if (!viewRoot.getStylesheets().contains(cssExternal)
-                    && !scene.getStylesheets().contains(cssExternal)) {
-                scene.getStylesheets().add(cssExternal);
+            Optional<NavigationHistory.Entry> previous = history.getCurrent();
+            if (previous.isPresent() && isResetBoundary(previous.get().screen())) {
+                history.resetTo(effectiveScreen, effectiveArgs);
+            } else {
+                history.navigateTo(effectiveScreen, effectiveArgs);
             }
-            Motion.playScreenTransition(viewRoot);
         }
+
+        renderScreen(effectiveScreen, effectiveArgs, scene != null || customRenderer != null);
+    }
+
+    public boolean back() {
+        Optional<NavigationHistory.Entry> previous = history.back();
+        if (previous.isEmpty()) {
+            return false;
+        }
+        NavigationHistory.Entry entry = previous.get();
+        renderScreen(entry.screen(), entry.args(), true);
+        return true;
+    }
+
+    public boolean canGoBack() {
+        return history.canGoBack();
+    }
+
+    public void clearHistory() {
+        history.clear();
+    }
+
+    public Optional<Screen> getCurrentScreen() {
+        return history.getCurrent().map(NavigationHistory.Entry::screen);
+    }
+
+    public Optional<Object> getCurrentArgs() {
+        return history.getCurrent().map(NavigationHistory.Entry::args);
     }
 
     public void playConfetti() {
-        Motion.confettiBurst(confettiOverlay);
+        if (confettiOverlay != null) {
+            Motion.confettiBurst(confettiOverlay);
+        }
     }
 
     public void setDarkTheme(boolean darkTheme) {
+        if (appContext == null) {
+            return;
+        }
         appContext.getConfig().setDarkTheme(darkTheme);
         applyThemeClasses();
+        updateThemeButtonText();
+    }
+
+    public void cycleTheme() {
+        if (appContext == null) {
+            return;
+        }
+        ClientConfig.ThemePreference current = appContext.getConfig().getThemePreference();
+        ClientConfig.ThemePreference next = switch (current) {
+            case LIGHT -> ClientConfig.ThemePreference.DARK;
+            case DARK -> ClientConfig.ThemePreference.SYSTEM;
+            case SYSTEM -> ClientConfig.ThemePreference.LIGHT;
+        };
+        appContext.getConfig().setThemePreference(next);
+        applyThemeClasses();
+        updateThemeButtonText();
     }
 
     public boolean showServerAddressDialog() {
+        if (stage == null || appContext == null) {
+            return false;
+        }
         ClientConfig config = appContext.getConfig();
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.initOwner(stage);
         dialog.setTitle("Server Address");
         dialog.setHeaderText("Change server host and port");
+        if (scene != null && !scene.getStylesheets().isEmpty()) {
+            dialog.getDialogPane().getStylesheets().addAll(scene.getStylesheets());
+        }
+        if (config.isDarkTheme()) {
+            dialog.getDialogPane().getStyleClass().add("theme-dark");
+        }
 
         ButtonType saveButton = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(saveButton, ButtonType.CANCEL);
@@ -136,7 +234,7 @@ public final class Navigator {
         TextField hostField = new TextField(config.getHost());
         TextField portField = new TextField(Integer.toString(config.getPort()));
         Label validationLabel = new Label();
-        validationLabel.setStyle("-fx-text-fill: #B42335;");
+        validationLabel.getStyleClass().add("field-hint-error");
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
@@ -164,30 +262,399 @@ public final class Navigator {
         return false;
     }
 
+    public void performLogout() {
+        if (customRenderer != null || appContext == null) {
+            clearHistory();
+            if (customRenderer != null) {
+                show(Screen.LOGIN);
+            }
+            return;
+        }
+        if (logoutButton != null) {
+            logoutButton.setDisable(true);
+        }
+        BackgroundTask.run("client-logout",
+                () -> {
+                    try {
+                        appContext.getAuthService().logout();
+                    } catch (RuntimeException ignored) {
+                    }
+                    return null;
+                },
+                done -> finishLogoutUi(),
+                failure -> finishLogoutUi());
+    }
+
+    private void finishLogoutUi() {
+        if (logoutButton != null) {
+            logoutButton.setDisable(false);
+        }
+        clearHistory();
+        show(Screen.LOGIN);
+    }
+
     public void shutdown() {
         if (activeController instanceof ScreenLifecycle lifecycle) {
             lifecycle.onLeave();
         }
-        animatedBackground.stop();
+        if (animatedBackground != null) {
+            animatedBackground.stop();
+        }
         if (giftCompletedUnsub != null) {
             giftCompletedUnsub.run();
         }
         if (itemBoughtUnsub != null) {
             itemBoughtUnsub.run();
         }
+        if (sessionReplacedUnsub != null) {
+            sessionReplacedUnsub.run();
+        }
     }
 
-    private void applyBackgroundIntensity(Screen screen) {
+    @SuppressWarnings("unchecked")
+    static <T> void deliverNavigationArgs(Object controller, T args) {
+        if (controller instanceof NavigationAware<?> aware) {
+            ((NavigationAware<T>) aware).onNavigated(args);
+        }
+    }
+
+    private void renderScreen(Screen screen, Object args, boolean animateTransition) {
+        if (customRenderer != null) {
+            if (activeController instanceof ScreenLifecycle lifecycle) {
+                lifecycle.onLeave();
+            }
+            Object controller = customRenderer.render(screen, args, animateTransition);
+            deliverNavigationArgs(controller, args);
+            activeController = controller;
+            currentScreen = screen;
+            return;
+        }
+
+        URL fxmlUrl = Navigator.class.getResource(screen.getFxmlPath());
+        if (fxmlUrl == null) {
+            throw new IllegalStateException("FXML resource not found on classpath: " + screen.getFxmlPath());
+        }
+        URL cssUrl = Navigator.class.getResource(THEME_CSS);
+        if (cssUrl == null) {
+            throw new IllegalStateException("CSS resource not found on classpath: " + THEME_CSS);
+        }
+
+        if (activeController instanceof ScreenLifecycle lifecycle) {
+            lifecycle.onLeave();
+        }
+
+        FXMLLoader loader = new FXMLLoader(fxmlUrl);
+        loader.setControllerFactory(this::createController);
+
+        Parent viewRoot;
+        try {
+            viewRoot = loader.load();
+        } catch (IOException ex) {
+            throw new IllegalStateException("Failed to load FXML screen: " + screen.getFxmlPath(), ex);
+        }
+
+        Object loadedController = loader.getController();
+        Object effectiveArgs = args;
+        if (effectiveArgs == null && (screen == Screen.SESSION_REPLACED || screen == Screen.CONNECTION_LOST)) {
+            effectiveArgs = screen;
+        }
+        deliverNavigationArgs(loadedController, effectiveArgs);
+
+        activeController = loadedController;
+        currentScreen = screen;
+
+        String cssExternal = cssUrl.toExternalForm();
+        applyBackgroundIntensity(screen, effectiveArgs);
+        updateSidebarVisibilityAndActiveState(screen);
+
+        if (scene == null) {
+            contentHost.getChildren().setAll(viewRoot);
+            scene = new Scene(shellRoot);
+            if (!viewRoot.getStylesheets().contains(cssExternal)) {
+                scene.getStylesheets().add(cssExternal);
+            }
+            ResponsiveLayout.bindToScene(shellRoot);
+            stage.setScene(scene);
+
+            Rectangle2D visualBounds = javafx.stage.Screen.getPrimary().getVisualBounds();
+            ResponsiveLayout.WindowBounds initialBounds = ResponsiveLayout.computeInitialWindowBounds(
+                    visualBounds.getMinX(),
+                    visualBounds.getMinY(),
+                    visualBounds.getWidth(),
+                    visualBounds.getHeight());
+            stage.setMinWidth(Math.min(ResponsiveLayout.MIN_WINDOW_WIDTH, visualBounds.getWidth()));
+            stage.setMinHeight(Math.min(ResponsiveLayout.MIN_WINDOW_HEIGHT, visualBounds.getHeight()));
+            stage.setWidth(initialBounds.width());
+            stage.setHeight(initialBounds.height());
+            stage.setX(initialBounds.x());
+            stage.setY(initialBounds.y());
+            stage.setResizable(true);
+
+            scene.widthProperty().addListener((obs, o, newWidth) -> onSceneWidthChanged(newWidth.doubleValue()));
+            onSceneWidthChanged(initialBounds.width());
+        } else {
+            contentHost.getChildren().setAll(viewRoot);
+            if (!viewRoot.getStylesheets().contains(cssExternal)
+                    && !scene.getStylesheets().contains(cssExternal)) {
+                scene.getStylesheets().add(cssExternal);
+            }
+            if (animateTransition) {
+                Motion.playScreenTransition(viewRoot);
+            }
+        }
+    }
+
+    private void onSceneWidthChanged(double width) {
+        if (manualCollapseOverride != null) {
+            setSidebarCollapsed(manualCollapseOverride, false);
+        } else {
+            setSidebarCollapsed(ResponsiveLayout.shouldCollapseSidebar(width), true);
+        }
+    }
+
+    private VBox buildSidebar() {
+        VBox sidebar = new VBox(8.0);
+        sidebar.getStyleClass().add("app-sidebar");
+        sidebar.setPrefWidth(ResponsiveLayout.SIDEBAR_EXPANDED_WIDTH);
+        sidebar.setMinWidth(ResponsiveLayout.SIDEBAR_COLLAPSED_WIDTH);
+        sidebar.setMaxWidth(ResponsiveLayout.SIDEBAR_EXPANDED_WIDTH);
+
+        brandLabel = new Label("i-Wish");
+        brandLabel.getStyleClass().add("sidebar-brand-title");
+
+        Region brandDot = new Region();
+        brandDot.getStyleClass().add("sidebar-brand-mark");
+
+        Region headerSpacer = new Region();
+        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+
+        Region collapseIcon = new Region();
+        collapseIcon.getStyleClass().addAll("sidebar-icon", "icon-menu");
+        collapseButton = new Button();
+        collapseButton.setGraphic(collapseIcon);
+        collapseButton.getStyleClass().add("sidebar-collapse-btn");
+        collapseButton.setTooltip(new Tooltip("Toggle sidebar"));
+        collapseButton.setOnAction(event -> {
+            boolean target = !sidebarCollapsed;
+            manualCollapseOverride = target;
+            setSidebarCollapsed(target, true);
+        });
+
+        HBox brandRow = new HBox(10.0, brandDot, brandLabel, headerSpacer, collapseButton);
+        brandRow.setAlignment(Pos.CENTER_LEFT);
+        brandRow.getStyleClass().add("sidebar-brand-row");
+
+        VBox navGroup = new VBox(4.0);
+        navGroup.getChildren().addAll(
+                createNavItem(Screen.HOME, "Home", "icon-home"),
+                createNavItem(Screen.WISHLIST, "My Wishes", "icon-gift"),
+                createNavItem(Screen.CATALOG, "Catalog", "icon-catalog"),
+                createNavItem(Screen.FRIENDS, "Friends", "icon-friends"),
+                createNavItem(Screen.CHAT_LIST, "Chats", "icon-chat"),
+                createNavItem(Screen.NOTIFICATIONS, "Notifications", "icon-bell"),
+                createNavItem(Screen.CONTRIBUTE, "Contribute", "icon-contribute"));
+
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        Region themeIcon = new Region();
+        themeIcon.getStyleClass().addAll("sidebar-icon", "icon-theme");
+        themeLabel = new Label();
+        themeLabel.getStyleClass().add("sidebar-nav-label");
+        themeButton = new Button();
+        themeButton.setGraphic(new HBox(10.0, themeIcon, themeLabel));
+        ((HBox) themeButton.getGraphic()).setAlignment(Pos.CENTER_LEFT);
+        themeButton.setMaxWidth(Double.MAX_VALUE);
+        themeButton.getStyleClass().add("sidebar-footer-btn");
+        themeButton.setOnAction(event -> cycleTheme());
+        updateThemeButtonText();
+
+        sidebarAvatarView = new AvatarView(ResponsiveLayout.AVATAR_SMALL);
+        sidebarUserNameLabel = new Label("Guest");
+        sidebarUserNameLabel.getStyleClass().add("sidebar-user-name");
+        sidebarUserEmailLabel = new Label("");
+        sidebarUserEmailLabel.getStyleClass().add("sidebar-user-email");
+        sidebarProfileText = new VBox(2.0, sidebarUserNameLabel, sidebarUserEmailLabel);
+        sidebarProfileText.setMinWidth(0);
+        HBox.setHgrow(sidebarProfileText, Priority.ALWAYS);
+
+        HBox profileChip = new HBox(10.0, sidebarAvatarView, sidebarProfileText);
+        profileChip.setAlignment(Pos.CENTER_LEFT);
+        profileChip.getStyleClass().add("sidebar-profile-chip");
+
+        Region logoutIcon = new Region();
+        logoutIcon.getStyleClass().addAll("sidebar-icon", "icon-logout");
+        logoutLabel = new Label("Sign out");
+        logoutLabel.getStyleClass().add("sidebar-nav-label");
+        HBox logoutContent = new HBox(10.0, logoutIcon, logoutLabel);
+        logoutContent.setAlignment(Pos.CENTER_LEFT);
+        logoutButton = new Button();
+        logoutButton.setGraphic(logoutContent);
+        logoutButton.setMaxWidth(Double.MAX_VALUE);
+        logoutButton.getStyleClass().addAll("sidebar-footer-btn", "sidebar-logout-btn");
+        logoutButton.setTooltip(new Tooltip("Sign out"));
+        logoutButton.setOnAction(event -> performLogout());
+
+        sidebar.getChildren().addAll(brandRow, navGroup, spacer, themeButton, profileChip, logoutButton);
+        return sidebar;
+    }
+
+    private Button createNavItem(Screen targetScreen, String title, String iconStyleClass) {
+        Region icon = new Region();
+        icon.getStyleClass().addAll("sidebar-icon", iconStyleClass);
+        Label label = new Label(title);
+        label.getStyleClass().add("sidebar-nav-label");
+
+        HBox content = new HBox(10.0, icon, label);
+        content.setAlignment(Pos.CENTER_LEFT);
+
+        Button button = new Button();
+        button.setGraphic(content);
+        button.setMaxWidth(Double.MAX_VALUE);
+        button.getStyleClass().add("sidebar-nav-btn");
+        button.setTooltip(new Tooltip(title));
+        button.setOnAction(event -> navigateTo(targetScreen, null));
+
+        navButtons.put(targetScreen, button);
+        navLabels.put(targetScreen, label);
+        return button;
+    }
+
+    private void setSidebarCollapsed(boolean collapsed, boolean animate) {
+        if (sidebarPane == null) {
+            return;
+        }
+        this.sidebarCollapsed = collapsed;
+        double targetWidth = collapsed
+                ? ResponsiveLayout.SIDEBAR_COLLAPSED_WIDTH
+                : ResponsiveLayout.SIDEBAR_EXPANDED_WIDTH;
+
+        if (collapsed) {
+            if (!sidebarPane.getStyleClass().contains("app-sidebar-collapsed")) {
+                sidebarPane.getStyleClass().add("app-sidebar-collapsed");
+            }
+        } else {
+            sidebarPane.getStyleClass().remove("app-sidebar-collapsed");
+        }
+
+        boolean showText = !collapsed;
+        setNodeVisible(brandLabel, showText);
+        setNodeVisible(themeLabel, showText);
+        setNodeVisible(logoutLabel, showText);
+        setNodeVisible(sidebarProfileText, showText);
+        for (Label navLabel : navLabels.values()) {
+            setNodeVisible(navLabel, showText);
+        }
+
+        if (animate && Motion.isEnabled()) {
+            Timeline timeline = new Timeline(
+                    new KeyFrame(Duration.millis(200),
+                            new KeyValue(sidebarPane.prefWidthProperty(), targetWidth),
+                            new KeyValue(sidebarPane.maxWidthProperty(), targetWidth)));
+            timeline.play();
+        } else {
+            sidebarPane.setPrefWidth(targetWidth);
+            sidebarPane.setMaxWidth(targetWidth);
+        }
+    }
+
+    private static void setNodeVisible(Node node, boolean visible) {
+        if (node != null) {
+            node.setVisible(visible);
+            node.setManaged(visible);
+        }
+    }
+
+    private void updateSidebarVisibilityAndActiveState(Screen screen) {
+        if (appShell == null) {
+            return;
+        }
+        boolean showSidebar = !isResetBoundary(screen);
+        if (showSidebar) {
+            if (appShell.getLeft() == null) {
+                appShell.setLeft(sidebarPane);
+            }
+            refreshSidebarProfile();
+            Screen highlighted = mapSidebarSection(screen);
+            for (Map.Entry<Screen, Button> entry : navButtons.entrySet()) {
+                Button btn = entry.getValue();
+                if (entry.getKey() == highlighted) {
+                    if (!btn.getStyleClass().contains("sidebar-nav-btn-active")) {
+                        btn.getStyleClass().add("sidebar-nav-btn-active");
+                    }
+                } else {
+                    btn.getStyleClass().remove("sidebar-nav-btn-active");
+                }
+            }
+        } else {
+            appShell.setLeft(null);
+        }
+    }
+
+    private void refreshSidebarProfile() {
+        if (appContext == null || sidebarAvatarView == null) {
+            return;
+        }
+        Optional<User> current = appContext.getSessionHolder().getCurrentUser();
+        if (current.isPresent()) {
+            User user = current.get();
+            sidebarUserNameLabel.setText(user.getFullName());
+            sidebarUserEmailLabel.setText(user.getEmail());
+            sidebarAvatarView.setAvatar(null, user.getFullName());
+        } else {
+            sidebarUserNameLabel.setText("i-Wish Guest");
+            sidebarUserEmailLabel.setText("");
+            sidebarAvatarView.setAvatar(null, null);
+        }
+    }
+
+    private void updateThemeButtonText() {
+        if (themeLabel == null || appContext == null) {
+            return;
+        }
+        ClientConfig.ThemePreference pref = appContext.getConfig().getThemePreference();
+        String label = switch (pref) {
+            case LIGHT -> "Theme: Light";
+            case DARK -> "Theme: Dark";
+            case SYSTEM -> "Theme: System";
+        };
+        themeLabel.setText(label);
+        themeButton.setTooltip(new Tooltip(label));
+    }
+
+    private static Screen mapSidebarSection(Screen screen) {
+        return switch (screen) {
+            case ADD_FRIEND, FRIEND_REQUESTS -> Screen.FRIENDS;
+            case CHAT_ROOM -> Screen.CHAT_LIST;
+            default -> screen;
+        };
+    }
+
+    private static boolean isResetBoundary(Screen screen) {
+        return screen == Screen.LOGIN
+                || screen == Screen.REGISTER
+                || screen == Screen.SESSION_REPLACED
+                || screen == Screen.CONNECTION_LOST;
+    }
+
+    private void applyBackgroundIntensity(Screen screen, Object args) {
+        if (animatedBackground == null || appContext == null) {
+            return;
+        }
         if (!appContext.getConfig().isAnimationsEnabled()) {
             animatedBackground.setIntensity(AnimatedBackground.Intensity.OFF);
             shellRoot.getStyleClass().remove("has-animated-bg");
             return;
         }
-        AnimatedBackground.Intensity intensity = switch (screen) {
-            case REGISTER -> AnimatedBackground.Intensity.FULL;
-            case CHAT_ROOM -> AnimatedBackground.Intensity.OFF;
-            default -> AnimatedBackground.Intensity.LIGHT;
-        };
+        AnimatedBackground.Intensity intensity;
+        if (screen == Screen.REGISTER) {
+            intensity = AnimatedBackground.Intensity.FULL;
+        } else if (screen == Screen.CHAT_ROOM) {
+            boolean secret = args instanceof ChatRoomArgs chatArgs && chatArgs.getRoomType() == ChatRoomType.GIFT_SECRET;
+            intensity = secret ? AnimatedBackground.Intensity.OFF : AnimatedBackground.Intensity.LIGHT;
+        } else {
+            intensity = AnimatedBackground.Intensity.LIGHT;
+        }
         animatedBackground.setIntensity(intensity);
         if (intensity == AnimatedBackground.Intensity.OFF) {
             shellRoot.getStyleClass().remove("has-animated-bg");
@@ -197,8 +664,13 @@ public final class Navigator {
     }
 
     private void applyThemeClasses() {
+        if (appContext == null || shellRoot == null) {
+            return;
+        }
         boolean dark = appContext.getConfig().isDarkTheme();
-        animatedBackground.setDarkTheme(dark);
+        if (animatedBackground != null) {
+            animatedBackground.setDarkTheme(dark);
+        }
         if (dark) {
             if (!shellRoot.getStyleClass().contains("theme-dark")) {
                 shellRoot.getStyleClass().add("theme-dark");
@@ -208,13 +680,30 @@ public final class Navigator {
         }
     }
 
-    private void subscribeToCelebrationEvents() {
+    private void subscribeToEvents() {
         giftCompletedUnsub = appContext.getEventBus().subscribe(
                 MessageType.EVENT_GIFT_COMPLETED,
-                event -> Platform.runLater(this::playConfetti));
+                event -> Platform.runLater(() -> {
+                    if (appContext.getSessionHolder().isLoggedIn()) {
+                        playConfetti();
+                    }
+                }));
         itemBoughtUnsub = appContext.getEventBus().subscribe(
                 MessageType.EVENT_ITEM_BOUGHT,
-                event -> Platform.runLater(this::playConfetti));
+                event -> Platform.runLater(() -> {
+                    if (appContext.getSessionHolder().isLoggedIn()) {
+                        playConfetti();
+                    }
+                }));
+        sessionReplacedUnsub = appContext.getEventBus().subscribe(
+                MessageType.EVENT_SESSION_REPLACED,
+                event -> Platform.runLater(() -> {
+                    if (appContext.getSessionHolder().isLoggedIn()) {
+                        appContext.getSessionHolder().clear();
+                        clearHistory();
+                        navigateTo(Screen.SESSION_REPLACED, Screen.SESSION_REPLACED);
+                    }
+                }));
     }
 
     private Object createController(Class<?> controllerClass) {
@@ -223,6 +712,9 @@ public final class Navigator {
         }
         if (controllerClass == RegisterController.class) {
             return new RegisterController(this, appContext.getAuthService());
+        }
+        if (controllerClass == SessionNoticeController.class) {
+            return new SessionNoticeController(this);
         }
         if (controllerClass == HomeController.class) {
             return new HomeController(this, appContext.getFriendsService());
@@ -235,6 +727,21 @@ public final class Navigator {
         }
         if (controllerClass == FriendRequestsController.class) {
             return new FriendRequestsController(this, appContext.getFriendsService());
+        }
+        if (controllerClass == WishlistController.class) {
+            return new WishlistController(this);
+        }
+        if (controllerClass == CatalogController.class) {
+            return new CatalogController(this);
+        }
+        if (controllerClass == ChatListController.class) {
+            return new ChatListController(this);
+        }
+        if (controllerClass == ChatRoomController.class) {
+            return new ChatRoomController(this);
+        }
+        if (controllerClass == NotificationsController.class) {
+            return new NotificationsController(this);
         }
         if (controllerClass == ContributeController.class) {
             return new ContributeController(this, appContext.getContributionService());

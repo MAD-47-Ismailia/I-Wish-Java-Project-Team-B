@@ -1,30 +1,45 @@
 package iwish.client.features.friends.presentation;
 
 import iwish.client.core.navigation.BackgroundTask;
+import iwish.client.core.navigation.ChatRoomArgs;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.presentation.AvatarView;
+import iwish.client.core.presentation.Motion;
+import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.friends.application.Friend;
 import iwish.client.features.friends.application.FriendsService;
 import java.util.List;
 import java.util.Objects;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
+import javafx.scene.control.StackPane;
 import javafx.scene.control.TextField;
+import javafx.scene.input.MouseButton;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import org.controlsfx.control.GridCell;
+import org.controlsfx.control.GridView;
 
 public final class FriendsController {
 
     private final Navigator navigator;
     private final FriendsService friendsService;
     private final FriendsState state = new FriendsState();
+    private final ObjectProperty<Friend> selectedFriend = new SimpleObjectProperty<>();
 
     @FXML
     private TextField searchField;
 
     @FXML
-    private ListView<Friend> friendsListView;
+    private GridView<Friend> friendsGridView;
 
     @FXML
     private Label emptyLabel;
@@ -34,6 +49,9 @@ public final class FriendsController {
 
     @FXML
     private Label errorLabel;
+
+    @FXML
+    private Button chatButton;
 
     @FXML
     private Button removeButton;
@@ -47,15 +65,32 @@ public final class FriendsController {
     private void initialize() {
         searchField.textProperty().bindBidirectional(state.searchTextProperty());
         errorLabel.textProperty().bind(state.errorProperty());
-        friendsListView.setItems(state.getVisibleFriends());
-        friendsListView.setCellFactory(list -> new FriendListCell());
-        friendsListView.setPlaceholder(emptyLabel);
-        removeButton.disableProperty().bind(
-                friendsListView.getSelectionModel().selectedItemProperty().isNull().or(state.busyProperty()));
+
+        friendsGridView.setItems(state.getVisibleFriends());
+        friendsGridView.setHorizontalCellSpacing(ResponsiveLayout.GRID_CELL_SPACING);
+        friendsGridView.setVerticalCellSpacing(ResponsiveLayout.GRID_CELL_SPACING);
+        friendsGridView.setCellHeight(ResponsiveLayout.FRIEND_CARD_HEIGHT);
+        friendsGridView.setCellFactory(grid -> new FriendGridCell());
+        friendsGridView.widthProperty().addListener((obs, o, newW) -> updateGridCellWidth(newW.doubleValue()));
+        updateGridCellWidth(ResponsiveLayout.FRIEND_CARD_MIN_WIDTH * 2);
+
+        removeButton.disableProperty().bind(selectedFriend.isNull().or(state.busyProperty()));
+        if (chatButton != null) {
+            chatButton.disableProperty().bind(selectedFriend.isNull().or(state.busyProperty()));
+        }
         load();
     }
 
+    private void updateGridCellWidth(double width) {
+        if (width <= 0) {
+            return;
+        }
+        friendsGridView.setCellWidth(ResponsiveLayout.computeGridCellWidth(
+                width, ResponsiveLayout.FRIEND_CARD_MIN_WIDTH, ResponsiveLayout.GRID_CELL_SPACING));
+    }
+
     private void load() {
+        // TODO(server): load friends from FriendsService connected to server.
         BackgroundTask.run("friends-load", friendsService::listFriends, this::show,
                 error -> state.errorProperty().set("Could not load your friends."));
     }
@@ -63,11 +98,28 @@ public final class FriendsController {
     private void show(List<Friend> friends) {
         state.setFriends(friends);
         onlineCountLabel.setText(state.onlineCount() + " Online");
+        boolean empty = state.getVisibleFriends().isEmpty();
+        emptyLabel.setVisible(empty);
+        emptyLabel.setManaged(empty);
+        selectedFriend.set(null);
+    }
+
+    private void openChatWith(Friend friend) {
+        if (friend == null) {
+            return;
+        }
+        navigator.navigateTo(Screen.CHAT_ROOM, ChatRoomArgs.direct(
+                friend.userId(), friend.displayName(), friend.avatar()));
+    }
+
+    @FXML
+    private void onChatButtonClicked(ActionEvent event) {
+        openChatWith(selectedFriend.get());
     }
 
     @FXML
     private void onRemoveButtonClicked(ActionEvent event) {
-        Friend friend = friendsListView.getSelectionModel().getSelectedItem();
+        Friend friend = selectedFriend.get();
         if (friend == null) {
             return;
         }
@@ -90,11 +142,97 @@ public final class FriendsController {
 
     @FXML
     private void onAddFriendButtonClicked(ActionEvent event) {
-        navigator.show(Screen.ADD_FRIEND);
+        navigator.navigateTo(Screen.ADD_FRIEND, null);
     }
 
     @FXML
     private void onBackButtonClicked(ActionEvent event) {
-        navigator.show(Screen.HOME);
+        if (!navigator.back()) {
+            navigator.show(Screen.HOME);
+        }
+    }
+
+    private final class FriendGridCell extends GridCell<Friend> {
+        private final AvatarView avatar = new AvatarView(ResponsiveLayout.AVATAR_MEDIUM);
+        private final Label dot = new Label();
+        private final Label nameLabel = new Label();
+        private final Label emailLabel = new Label();
+        private final Label statusLabel = new Label();
+        private final Button messageBtn = new Button("Chat");
+        private final HBox card = new HBox(12.0);
+
+        private FriendGridCell() {
+            nameLabel.getStyleClass().add("contact-name");
+            emailLabel.getStyleClass().add("contact-presence");
+            statusLabel.getStyleClass().add("contact-presence");
+            messageBtn.getStyleClass().add("secondary-button");
+            Motion.attachButtonEffects(messageBtn);
+
+            messageBtn.setOnAction(event -> {
+                Friend item = getItem();
+                if (item != null) {
+                    selectedFriend.set(item);
+                    openChatWith(item);
+                }
+            });
+
+            StackPane avatarWithDot = new StackPane(avatar, dot);
+            StackPane.setAlignment(dot, Pos.BOTTOM_RIGHT);
+
+            VBox info = new VBox(2.0, nameLabel, emailLabel, statusLabel);
+            info.setMinWidth(0);
+            HBox.setHgrow(info, Priority.ALWAYS);
+
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.SOMETIMES);
+
+            card.setAlignment(Pos.CENTER_LEFT);
+            card.getStyleClass().addAll("grid-card", "friend-grid-card");
+            card.getChildren().addAll(avatarWithDot, info, spacer, messageBtn);
+            card.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+
+            card.setOnMouseClicked(event -> {
+                Friend item = getItem();
+                if (item == null) {
+                    return;
+                }
+                selectedFriend.set(item);
+                if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
+                    openChatWith(item);
+                }
+            });
+
+            selectedFriend.addListener((obs, oldF, newF) -> updateSelectionStyle(newF));
+        }
+
+        private void updateSelectionStyle(Friend active) {
+            Friend current = getItem();
+            boolean isSelected = current != null && active != null && current.userId() == active.userId();
+            if (isSelected) {
+                if (!card.getStyleClass().contains("grid-card-selected")) {
+                    card.getStyleClass().add("grid-card-selected");
+                }
+            } else {
+                card.getStyleClass().remove("grid-card-selected");
+            }
+        }
+
+        @Override
+        protected void updateItem(Friend friend, boolean empty) {
+            super.updateItem(friend, empty);
+            if (empty || friend == null) {
+                setText(null);
+                setGraphic(null);
+                return;
+            }
+            avatar.setAvatar(friend.avatar(), friend.displayName());
+            dot.getStyleClass().setAll(friend.online() ? "presence-dot-online" : "presence-dot-offline");
+            nameLabel.setText(friend.displayName());
+            emailLabel.setText(friend.email());
+            statusLabel.setText(friend.online() ? "Online" : "Offline");
+            updateSelectionStyle(selectedFriend.get());
+            setText(null);
+            setGraphic(card);
+        }
     }
 }

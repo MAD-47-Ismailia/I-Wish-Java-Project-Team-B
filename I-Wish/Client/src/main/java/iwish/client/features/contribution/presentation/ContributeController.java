@@ -117,6 +117,8 @@ public final class ContributeController {
 
     @FXML
     private void onBackButtonClicked(ActionEvent event) {
-        navigator.show(Screen.HOME);
+        if (!navigator.back()) {
+            navigator.show(Screen.HOME);
+        }
     }
 }

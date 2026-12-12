@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import javafx.animation.AnimationTimer;
+import javafx.animation.PauseTransition;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.Insets;
 import javafx.scene.CacheHint;
@@ -23,7 +24,7 @@ import javafx.scene.shape.Polygon;
 import javafx.scene.shape.QuadCurve;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-
+import javafx.util.Duration;
 
 public final class AnimatedBackground extends StackPane {
 
@@ -43,12 +44,12 @@ public final class AnimatedBackground extends StackPane {
     };
 
     private static final Color[] DARK_BALLOON_PALETTE = {
-            Color.web("#FF6B81"),
-            Color.web("#D94B6E"),
-            Color.web("#9B72CF"),
-            Color.web("#4EA8DE"),
-            Color.web("#52B788"),
-            Color.web("#F4A261")
+            Color.web("#D9536F"),
+            Color.web("#B44B6E"),
+            Color.web("#7B5FB8"),
+            Color.web("#3C7DA6"),
+            Color.web("#3D8B68"),
+            Color.web("#B97B48")
     };
 
     private static final Color[] LIGHT_GRADIENT_A = {
@@ -59,16 +60,19 @@ public final class AnimatedBackground extends StackPane {
     };
 
     private static final Color[] DARK_GRADIENT_A = {
-            Color.web("#141620"), Color.web("#1A1727"), Color.web("#131823")
+            Color.web("#11141C"), Color.web("#161A26"), Color.web("#131823")
     };
     private static final Color[] DARK_GRADIENT_B = {
-            Color.web("#1E1622"), Color.web("#151926"), Color.web("#181523")
+            Color.web("#1A1522"), Color.web("#141925"), Color.web("#171422")
     };
+
+    private static final double RESIZE_DEBOUNCE_MS = 120.0;
 
     private final Random random = new Random();
     private final Pane canvasLayer = new Pane();
     private final List<BalloonSprite> balloons = new ArrayList<>();
     private final List<SparkleSprite> sparkles = new ArrayList<>();
+    private final PauseTransition resizeDebounce = new PauseTransition(Duration.millis(RESIZE_DEBOUNCE_MS));
 
     private Intensity intensity = Intensity.LIGHT;
     private boolean darkTheme;
@@ -115,8 +119,9 @@ public final class AnimatedBackground extends StackPane {
         canvasLayer.setPickOnBounds(false);
         getChildren().add(canvasLayer);
 
-        widthProperty().addListener((obs, o, n) -> seedPositionsIfNeeded());
-        heightProperty().addListener((obs, o, n) -> seedPositionsIfNeeded());
+        resizeDebounce.setOnFinished(event -> handleResizeBounds());
+        widthProperty().addListener((obs, o, n) -> onViewportResized());
+        heightProperty().addListener((obs, o, n) -> onViewportResized());
 
         sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (newScene == null) {
@@ -155,7 +160,7 @@ public final class AnimatedBackground extends StackPane {
             return;
         }
         this.darkTheme = darkTheme;
-        applyPaletteToBalloons();
+        applyThemeToSprites();
         if (intensity == Intensity.OFF || !running) {
             applyStaticBackground();
         }
@@ -176,6 +181,28 @@ public final class AnimatedBackground extends StackPane {
     public void stop() {
         running = false;
         timer.stop();
+        resizeDebounce.stop();
+    }
+
+    private void onViewportResized() {
+        seedPositionsIfNeeded();
+        if (!balloons.isEmpty() || !sparkles.isEmpty()) {
+            resizeDebounce.playFromStart();
+        }
+    }
+
+    private void handleResizeBounds() {
+        double w = getWidth();
+        double h = getHeight();
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        for (BalloonSprite balloon : balloons) {
+            balloon.clampToBounds(w, h, random);
+        }
+        for (SparkleSprite sparkle : sparkles) {
+            sparkle.clampToBounds(w, h, random);
+        }
     }
 
     private void updateTimerState() {
@@ -238,7 +265,7 @@ public final class AnimatedBackground extends StackPane {
         double h = Math.max(getHeight(), 700.0);
 
         for (int i = 0; i < sparkleCount; i++) {
-            SparkleSprite sparkle = new SparkleSprite(w, h, intensity, random);
+            SparkleSprite sparkle = new SparkleSprite(w, h, intensity, darkTheme, random);
             sparkles.add(sparkle);
             canvasLayer.getChildren().add(sparkle.node);
         }
@@ -248,6 +275,7 @@ public final class AnimatedBackground extends StackPane {
             balloons.add(balloon);
             canvasLayer.getChildren().add(balloon.group);
         }
+        applyThemeToSprites();
     }
 
     private void seedPositionsIfNeeded() {
@@ -263,19 +291,24 @@ public final class AnimatedBackground extends StackPane {
         }
         for (SparkleSprite sparkle : sparkles) {
             if (!sparkle.positioned) {
-                sparkle.reset(w, h, true, intensity, random);
+                sparkle.reset(w, h, true, intensity, darkTheme, random);
             }
         }
     }
 
-    private void applyPaletteToBalloons() {
+    private void applyThemeToSprites() {
         Color[] palette = darkTheme ? DARK_BALLOON_PALETTE : LIGHT_BALLOON_PALETTE;
+        int visibleLimit = darkTheme ? Math.max(6, (balloons.size() * 2) / 3) : balloons.size();
         for (int i = 0; i < balloons.size(); i++) {
-            Color c = palette[i % palette.length];
-            balloons.get(i).setColor(c);
+            BalloonSprite balloon = balloons.get(i);
+            balloon.setColor(palette[i % palette.length]);
+            balloon.group.setVisible(i < visibleLimit);
+            balloon.applyThemeOpacity(intensity, darkTheme);
         }
+        Color sparkleColor = darkTheme ? Color.web("#D96B84") : Color.web("#FF6B81");
         for (SparkleSprite sparkle : sparkles) {
-            sparkle.setColor(darkTheme ? Color.web("#FF8FA3") : Color.web("#FF6B81"));
+            sparkle.setColor(sparkleColor);
+            sparkle.applyThemeOpacity(intensity, darkTheme);
         }
     }
 
@@ -288,13 +321,16 @@ public final class AnimatedBackground extends StackPane {
             s.y += s.speedY * dt;
             s.x = s.baseX + Math.sin(s.age * s.swayFreq + s.phase) * 14.0;
             if (s.y > h + 20) {
-                s.reset(w, h, false, intensity, random);
+                s.reset(w, h, false, intensity, darkTheme, random);
             }
             s.node.setTranslateX(s.x);
             s.node.setTranslateY(s.y);
         }
 
         for (BalloonSprite b : balloons) {
+            if (!b.group.isVisible()) {
+                continue;
+            }
             b.age += dt;
             b.y += b.speedY * dt;
             double sway = Math.sin(b.age * b.swayFreq + b.phase) * b.swayAmp;
@@ -340,6 +376,7 @@ public final class AnimatedBackground extends StackPane {
         private final Polygon knot = new Polygon(-3, 22, 3, 22, 0, 26);
         private final QuadCurve string = new QuadCurve(0, 26, 5, 42, -2, 60);
 
+        private double scale = 1.0;
         private double baseX;
         private double y;
         private double speedY;
@@ -351,10 +388,10 @@ public final class AnimatedBackground extends StackPane {
 
         private BalloonSprite(double width, double height, Intensity intensity, boolean dark, Random random) {
             Ellipse highlight = new Ellipse(-6, -7, 4, 7);
-            highlight.setFill(Color.rgb(255, 255, 255, 0.35));
+            highlight.setFill(Color.rgb(255, 255, 255, 0.25));
 
             string.setFill(Color.TRANSPARENT);
-            string.setStroke(Color.rgb(130, 138, 156, 0.45));
+            string.setStroke(Color.rgb(130, 138, 156, 0.35));
             string.setStrokeWidth(1.2);
 
             group.getChildren().addAll(string, knot, body, highlight);
@@ -368,18 +405,33 @@ public final class AnimatedBackground extends StackPane {
             knot.setFill(color.darker());
         }
 
+        private void applyThemeOpacity(Intensity intensity, boolean dark) {
+            double maxOpacity = intensity == Intensity.FULL ? (dark ? 0.26 : 0.44) : (dark ? 0.14 : 0.24);
+            double minOpacity = intensity == Intensity.FULL ? (dark ? 0.10 : 0.16) : (dark ? 0.06 : 0.09);
+            group.setOpacity(minOpacity + (maxOpacity - minOpacity) * scale);
+        }
+
+        private void clampToBounds(double width, double height, Random random) {
+            double usableW = Math.max(width - 48.0, 200.0);
+            if (baseX > 24.0 + usableW) {
+                baseX = 24.0 + random.nextDouble() * usableW;
+            }
+            if (y > height + 110.0) {
+                y = random.nextDouble() * height;
+            }
+            group.setTranslateX(baseX);
+            group.setTranslateY(y);
+        }
+
         private void reset(double width, double height, boolean scatterY,
                            Intensity intensity, boolean dark, Random random) {
-            double scale = 0.45 + random.nextDouble() * 0.55;
+            this.scale = 0.45 + random.nextDouble() * 0.55;
             group.setScaleX(scale);
             group.setScaleY(scale);
 
-            // Smaller balloons move slower and appear fainter to create depth.
             double baseSpeed = intensity == Intensity.FULL ? 24.0 : 16.0;
             this.speedY = (baseSpeed + random.nextDouble() * 14.0) * (0.55 + 0.55 * scale);
-            double maxOpacity = intensity == Intensity.FULL ? 0.44 : 0.24;
-            double minOpacity = intensity == Intensity.FULL ? 0.16 : 0.09;
-            group.setOpacity(minOpacity + (maxOpacity - minOpacity) * scale);
+            applyThemeOpacity(intensity, dark);
 
             Color[] palette = dark ? DARK_BALLOON_PALETTE : LIGHT_BALLOON_PALETTE;
             setColor(palette[random.nextInt(palette.length)]);
@@ -407,19 +459,36 @@ public final class AnimatedBackground extends StackPane {
         private double age;
         private boolean positioned;
 
-        private SparkleSprite(double width, double height, Intensity intensity, Random random) {
+        private SparkleSprite(double width, double height, Intensity intensity, boolean dark, Random random) {
             node.setRadius(2.0 + random.nextDouble() * 2.5);
-            node.setFill(Color.web("#FF6B81"));
+            node.setFill(dark ? Color.web("#D96B84") : Color.web("#FF6B81"));
             node.setCache(true);
             node.setCacheHint(CacheHint.SPEED);
-            reset(width, height, true, intensity, random);
+            reset(width, height, true, intensity, dark, random);
         }
 
         private void setColor(Color color) {
             node.setFill(color);
         }
 
-        private void reset(double width, double height, boolean scatterY, Intensity intensity, Random random) {
+        private void applyThemeOpacity(Intensity intensity, boolean dark) {
+            double base = intensity == Intensity.FULL ? 0.35 : 0.20;
+            node.setOpacity(dark ? base * 0.65 : base);
+        }
+
+        private void clampToBounds(double width, double height, Random random) {
+            if (baseX > width) {
+                baseX = random.nextDouble() * Math.max(width, 300.0);
+                x = baseX;
+            }
+            if (y > height + 20.0) {
+                y = random.nextDouble() * height;
+            }
+            node.setTranslateX(x);
+            node.setTranslateY(y);
+        }
+
+        private void reset(double width, double height, boolean scatterY, Intensity intensity, boolean dark, Random random) {
             this.baseX = random.nextDouble() * Math.max(width, 300.0);
             this.x = baseX;
             this.y = scatterY ? random.nextDouble() * height : -16.0;
@@ -428,7 +497,7 @@ public final class AnimatedBackground extends StackPane {
             this.phase = random.nextDouble() * Math.PI * 2.0;
             this.age = 0.0;
             this.positioned = width > 0 && height > 0;
-            node.setOpacity(intensity == Intensity.FULL ? 0.35 : 0.20);
+            applyThemeOpacity(intensity, dark);
             node.setTranslateX(x);
             node.setTranslateY(y);
         }

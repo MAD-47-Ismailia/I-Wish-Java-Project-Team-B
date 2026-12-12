@@ -1,6 +1,7 @@
 package iwish.client.features.friends.presentation;
 
 import iwish.client.core.navigation.BackgroundTask;
+import iwish.client.core.navigation.ChatRoomArgs;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.presentation.Motion;
@@ -12,6 +13,8 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseButton;
 
 public final class HomeController {
 
@@ -44,12 +47,32 @@ public final class HomeController {
         onlineFriendsListView.setItems(state.getOnlineFriends());
         onlineFriendsListView.setCellFactory(list -> new FriendListCell());
         onlineFriendsListView.setPlaceholder(emptyLabel);
+        onlineFriendsListView.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
+                openSelectedFriendChat();
+            }
+        });
+        onlineFriendsListView.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                openSelectedFriendChat();
+            }
+        });
+
         friendCountLabel.textProperty().bind(state.friendCountProperty().asString());
         pendingRequestsLabel.textProperty().bind(
                 state.pendingRequestCountProperty().map(count -> state.pendingRequestsText()));
         errorLabel.textProperty().bind(state.errorProperty());
         Motion.enterCard(onlineFriendsListView.getParent());
         refresh();
+    }
+
+    private void openSelectedFriendChat() {
+        Friend friend = onlineFriendsListView.getSelectionModel().getSelectedItem();
+        if (friend == null) {
+            return;
+        }
+        navigator.navigateTo(Screen.CHAT_ROOM, ChatRoomArgs.direct(
+                friend.userId(), friend.displayName(), friend.avatar()));
     }
 
     private void refresh() {
@@ -64,31 +87,31 @@ public final class HomeController {
 
     @FXML
     private void onFriendsButtonClicked(ActionEvent event) {
-        navigator.show(Screen.FRIENDS);
+        navigator.navigateTo(Screen.FRIENDS, null);
     }
 
     @FXML
     private void onAddFriendButtonClicked(ActionEvent event) {
-        navigator.show(Screen.ADD_FRIEND);
+        navigator.navigateTo(Screen.ADD_FRIEND, null);
     }
 
     @FXML
     private void onRequestsButtonClicked(ActionEvent event) {
-        navigator.show(Screen.FRIEND_REQUESTS);
+        navigator.navigateTo(Screen.FRIEND_REQUESTS, null);
     }
 
     @FXML
     private void onChatsButtonClicked(ActionEvent event) {
-        navigator.show(Screen.CHAT_LIST);
+        navigator.navigateTo(Screen.CHAT_LIST, null);
     }
 
     @FXML
     private void onNotificationsButtonClicked(ActionEvent event) {
-        navigator.show(Screen.NOTIFICATIONS);
+        navigator.navigateTo(Screen.NOTIFICATIONS, null);
     }
 
     @FXML
     private void onContributeButtonClicked(ActionEvent event) {
-        navigator.show(Screen.CONTRIBUTE);
+        navigator.navigateTo(Screen.CONTRIBUTE, null);
     }
 }

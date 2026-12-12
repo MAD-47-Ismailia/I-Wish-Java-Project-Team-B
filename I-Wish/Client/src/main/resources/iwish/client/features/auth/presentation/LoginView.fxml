@@ -18,9 +18,9 @@
 
 <ScrollPane fitToHeight="true" fitToWidth="true" styleClass="auth-scroll" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.auth.presentation.LoginController">
    <content>
-      <StackPane minHeight="600.0" minWidth="860.0" styleClass="auth-page">
+      <StackPane styleClass="auth-page">
          <children>
-            <GridPane fx:id="authCard" maxHeight="540.0" maxWidth="840.0" prefWidth="820.0" styleClass="auth-card">
+            <GridPane fx:id="authCard" maxWidth="840.0" minWidth="680.0" prefWidth="820.0" styleClass="auth-card">
                <columnConstraints>
                   <ColumnConstraints hgrow="ALWAYS" percentWidth="48.0" />
                   <ColumnConstraints hgrow="ALWAYS" percentWidth="52.0" />

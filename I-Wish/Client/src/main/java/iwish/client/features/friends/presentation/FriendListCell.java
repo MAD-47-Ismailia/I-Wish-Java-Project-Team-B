@@ -1,5 +1,7 @@
 package iwish.client.features.friends.presentation;
 
+import iwish.client.core.presentation.AvatarView;
+import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.friends.application.Friend;
 import java.util.Locale;
 import javafx.geometry.Pos;
@@ -19,8 +21,8 @@ public final class FriendListCell extends ListCell<Friend> {
             setGraphic(null);
             return;
         }
-        Label avatar = new Label(initial(friend.displayName()));
-        avatar.getStyleClass().add("contact-avatar");
+        AvatarView avatar = new AvatarView(ResponsiveLayout.AVATAR_MEDIUM);
+        avatar.setAvatar(friend.avatar(), friend.displayName());
         Label dot = new Label();
         dot.getStyleClass().add(friend.online() ? "presence-dot-online" : "presence-dot-offline");
         StackPane avatarWithDot = new StackPane(avatar, dot);
