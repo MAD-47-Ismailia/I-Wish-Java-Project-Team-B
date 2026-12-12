@@ -28,6 +28,8 @@
     <derby.version>10.16.1.1</derby.version>
             
     <junit.version>5.10.2</junit.version>
+
+    <animatefx.version>1.3.0</animatefx.version>
         
   </properties>
       
@@ -95,6 +97,16 @@
                         
         <scope>test</scope>
                     
+      </dependency>
+
+      <dependency>
+
+        <groupId>io.github.typhon0</groupId>
+
+        <artifactId>AnimateFX</artifactId>
+
+        <version>${animatefx.version}</version>
+
       </dependency>
               
     </dependencies>

@@ -3,6 +3,7 @@ package iwish.client.features.friends.presentation;
 import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.presentation.Motion;
 import iwish.client.features.friends.application.Friend;
 import iwish.client.features.friends.application.FriendsService;
 import java.util.List;
@@ -47,6 +48,7 @@ public final class HomeController {
         pendingRequestsLabel.textProperty().bind(
                 state.pendingRequestCountProperty().map(count -> state.pendingRequestsText()));
         errorLabel.textProperty().bind(state.errorProperty());
+        Motion.enterCard(onlineFriendsListView.getParent());
         refresh();
     }
 

@@ -3,6 +3,7 @@ package iwish.client.features.contribution.presentation;
 import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.presentation.Motion;
 import iwish.client.features.contribution.application.ContributionItem;
 import iwish.client.features.contribution.application.ContributionService;
 import java.math.BigDecimal;
@@ -59,6 +60,7 @@ public final class ContributeController {
         for (ContributeState.Line line : state.getLines()) {
             itemsBox.getChildren().add(lineRow(line));
         }
+        Motion.staggerIn(itemsBox.getChildren(), 45);
     }
 
     private VBox lineRow(ContributeState.Line line) {
@@ -68,9 +70,10 @@ public final class ContributeController {
         Label money = new Label("EGP " + item.collected().toPlainString() + " of " + item.price().toPlainString()
                 + "  ·  EGP " + item.remaining().toPlainString() + " left");
         money.getStyleClass().add("contribution-item-money");
-        ProgressBar progress = new ProgressBar(item.progress());
+        ProgressBar progress = new ProgressBar(0.0);
         progress.getStyleClass().add("contribution-progress");
         progress.setMaxWidth(Double.MAX_VALUE);
+        Motion.animateProgress(progress, item.progress());
 
         TextField amountField = new TextField();
         amountField.setPromptText(item.isFunded() ? "Fully funded" : "Amount (EGP)");

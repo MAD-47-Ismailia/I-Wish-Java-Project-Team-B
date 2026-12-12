@@ -38,6 +38,48 @@
     -fx-text-fill: -color-text;
 }
 
+.root.theme-dark {
+    -color-primary: #FF6B81;
+    -color-primary-hover: #FF8295;
+    -color-primary-pressed: #F95370;
+    -color-primary-soft: rgba(255, 107, 129, 0.20);
+    -color-on-primary: #FFFFFF;
+    -color-disabled: #2F3443;
+    -color-focus: #9B72CF;
+
+    -color-background: #13151C;
+    -color-navigation: #1B1E28;
+    -color-surface: #1F2330;
+    -color-raised: #262B3A;
+    -color-input: #262B3A;
+    -color-input-border: #3E465C;
+    -color-border: #30374A;
+
+    -color-text: #F2F4F8;
+    -color-text-secondary: #B7BDCB;
+    -color-muted: #8F96A8;
+    -color-muted-light: #6B7285;
+
+    -color-online: #2EC486;
+    -color-offline: #8F96A8;
+    -color-unread: #FF8295;
+    -color-info: #B794F4;
+
+    -color-success: #2EC486;
+    -color-success-soft: rgba(46, 196, 134, 0.16);
+    -color-warning: #F6AD55;
+    -color-warning-soft: rgba(246, 173, 85, 0.16);
+    -color-error: #FF758F;
+    -color-error-soft: rgba(255, 117, 143, 0.16);
+}
+
+.has-animated-bg .auth-scroll,
+.has-animated-bg .auth-scroll > .viewport,
+.has-animated-bg .auth-page,
+.has-animated-bg .page {
+    -fx-background-color: transparent;
+}
+
 .auth-scroll {
     -fx-background-color: -color-background;
     -fx-background: -color-background;
@@ -214,6 +256,61 @@
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-error;
+}
+
+.success-banner {
+    -fx-background-color: -color-success-soft;
+    -fx-border-color: -color-success;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12 8 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-success;
+}
+
+.connection-error-box {
+    -fx-background-color: -color-error-soft;
+    -fx-border-color: -color-error;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 10 12 10 12;
+}
+
+.retry-button {
+    -fx-background-color: -color-surface;
+    -fx-text-fill: -color-error;
+    -fx-border-color: -color-error;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12 5 12;
+    -fx-cursor: hand;
+}
+
+.retry-button:hover {
+    -fx-background-color: -color-error;
+    -fx-text-fill: #FFFFFF;
+}
+
+.link-primary {
+    -fx-text-fill: -color-primary-pressed;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent;
+    -fx-padding: 2 4 2 4;
+}
+
+.btn-spinner {
+    -fx-max-width: 16;
+    -fx-max-height: 16;
+    -fx-pref-width: 16;
+    -fx-pref-height: 16;
+    -fx-progress-color: #FFFFFF;
 }
 
 .text-input-box {

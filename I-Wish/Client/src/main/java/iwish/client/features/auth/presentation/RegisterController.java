@@ -1,56 +1,50 @@
 package iwish.client.features.auth.presentation;
 
+import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.navigation.ScreenLifecycle;
+import iwish.client.core.network.ServiceException;
+import iwish.client.core.presentation.Motion;
+import iwish.client.features.auth.application.AuthService;
 import iwish.client.features.auth.application.AuthValidator;
-import iwish.client.features.auth.application.AvatarProcessor;
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
+import iwish.common.protocol.ErrorCode;
+import java.util.List;
 import java.util.Objects;
-import javafx.concurrent.Task;
+import javafx.animation.PauseTransition;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Control;
-import javafx.scene.control.DateCell;
-import javafx.scene.control.DatePicker;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.Region;
-import javafx.scene.shape.Circle;
-import javafx.stage.FileChooser;
-import javafx.stage.Window;
-import javafx.util.StringConverter;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
-public final class RegisterController {
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+public final class RegisterController implements ScreenLifecycle {
 
     private final Navigator navigator;
+    private final AuthService authService;
     private final AuthValidator validator = new AuthValidator();
-    private final AvatarProcessor avatarProcessor = new AvatarProcessor(validator);
+    private final RegisterState state = new RegisterState();
 
     @FXML
-    private Region avatarPlaceholderIcon;
+    private VBox registerCard;
 
     @FXML
-    private ImageView avatarPreview;
+    private VBox fullNameGroup;
 
     @FXML
-    private Button chooseAvatarButton;
+    private VBox emailGroup;
 
     @FXML
-    private Hyperlink removeAvatarLink;
-
-    @FXML
-    private Label avatarHint;
+    private GridPane passwordsGrid;
 
     @FXML
     private TextField fullNameField;
@@ -63,12 +57,6 @@ public final class RegisterController {
 
     @FXML
     private Label emailHint;
-
-    @FXML
-    private DatePicker birthDatePicker;
-
-    @FXML
-    private Label birthDateHint;
 
     @FXML
     private PasswordField passwordField;
@@ -92,7 +80,19 @@ public final class RegisterController {
     private CheckBox showPasswordCheckBox;
 
     @FXML
-    private Label errorLabel;
+    private Label statusLabel;
+
+    @FXML
+    private VBox connectionErrorBox;
+
+    @FXML
+    private Label connectionErrorLabel;
+
+    @FXML
+    private Button retryButton;
+
+    @FXML
+    private Hyperlink changeServerLink;
 
     @FXML
     private Button backLink;
@@ -100,95 +100,73 @@ public final class RegisterController {
     @FXML
     private Button registerButton;
 
-    private String defaultAvatarHint;
     private String defaultFullNameHint;
     private String defaultEmailHint;
-    private String defaultBirthDateHint;
     private String defaultPasswordHint;
     private String defaultConfirmPasswordHint;
+    private String defaultRegisterButtonText;
 
     private boolean fullNameErrorShown;
     private boolean emailErrorShown;
-    private boolean birthDateErrorShown;
     private boolean passwordErrorShown;
     private boolean confirmPasswordErrorShown;
 
-    private byte[] processedAvatarBytes;
+    private ProgressIndicator spinner;
+    private PauseTransition redirectTransition;
 
-    public RegisterController(Navigator navigator) {
+    public RegisterController(Navigator navigator, AuthService authService) {
         this.navigator = Objects.requireNonNull(navigator, "navigator");
+        this.authService = Objects.requireNonNull(authService, "authService");
     }
 
     @FXML
     private void initialize() {
-        defaultAvatarHint = avatarHint.getText();
         defaultFullNameHint = fullNameHint.getText();
         defaultEmailHint = emailHint.getText();
-        defaultBirthDateHint = birthDateHint.getText();
         defaultPasswordHint = passwordHint.getText();
         defaultConfirmPasswordHint = confirmPasswordHint.getText();
+        defaultRegisterButtonText = registerButton.getText();
 
-        avatarPreview.setClip(new Circle(32.0, 32.0, 32.0));
-        configureBirthDatePicker();
-        bindPasswordVisibility();
+        spinner = new ProgressIndicator();
+        spinner.getStyleClass().add("btn-spinner");
+
+        fullNameField.textProperty().bindBidirectional(state.fullNameProperty());
+        emailField.textProperty().bindBidirectional(state.emailProperty());
+        showPasswordCheckBox.selectedProperty().bindBidirectional(state.showPasswordProperty());
+        passwordField.textProperty().bindBidirectional(passwordTextField.textProperty());
+        confirmPasswordField.textProperty().bindBidirectional(confirmPasswordTextField.textProperty());
+
+        state.showPasswordProperty().addListener((obs, wasSelected, isSelected) -> {
+            boolean show = Boolean.TRUE.equals(isSelected);
+            Motion.swapPasswordNodes(show, passwordField, passwordTextField);
+            Motion.swapPasswordNodes(show, confirmPasswordField, confirmPasswordTextField);
+        });
+
+        state.busyProperty().addListener((obs, wasBusy, isBusy) -> updateBusyUi(Boolean.TRUE.equals(isBusy)));
+        state.connectionFailedProperty().addListener((obs, wasFailed, failed) -> {
+            boolean show = Boolean.TRUE.equals(failed);
+            connectionErrorBox.setVisible(show);
+            connectionErrorBox.setManaged(show);
+            if (show) {
+                Motion.fadeIn(connectionErrorBox);
+            }
+        });
+
         attachValidationListeners();
+
+        Motion.attachButtonEffects(registerButton);
+        Motion.attachButtonEffects(backLink);
+        Motion.attachButtonEffects(retryButton);
+        Motion.enterCard(registerCard);
+        Motion.staggerIn(List.of(fullNameGroup, emailGroup, passwordsGrid), 55);
     }
 
-    @FXML
-    private void onChooseAvatarButtonClicked(ActionEvent event) {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Choose Profile Photo");
-        chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Images (PNG, JPG)", "*.png", "*.jpg", "*.jpeg"));
-        Window owner = chooseAvatarButton.getScene() == null ? null : chooseAvatarButton.getScene().getWindow();
-        File selected = chooser.showOpenDialog(owner);
-        if (selected == null) {
-            return;
+    @Override
+    public void onLeave() {
+        if (redirectTransition != null) {
+            redirectTransition.stop();
+            redirectTransition = null;
         }
-
-        chooseAvatarButton.setDisable(true);
-        applyHint(avatarHint, defaultAvatarHint, null);
-
-        Task<AvatarProcessor.Result> task = new Task<>() {
-            @Override
-            protected AvatarProcessor.Result call() {
-                return avatarProcessor.process(selected);
-            }
-        };
-        task.setOnSucceeded(e -> {
-            chooseAvatarButton.setDisable(false);
-            AvatarProcessor.Result result = task.getValue();
-            if (result.isSuccess()) {
-                processedAvatarBytes = result.getBytes();
-                avatarPreview.setImage(new Image(new ByteArrayInputStream(processedAvatarBytes)));
-                avatarPlaceholderIcon.setVisible(false);
-                avatarPlaceholderIcon.setManaged(false);
-                removeAvatarLink.setVisible(true);
-                removeAvatarLink.setManaged(true);
-                applyHint(avatarHint, defaultAvatarHint, null);
-            } else {
-                applyHint(avatarHint, defaultAvatarHint, result.getError());
-            }
-        });
-        task.setOnFailed(e -> {
-            chooseAvatarButton.setDisable(false);
-            applyHint(avatarHint, defaultAvatarHint, AuthValidator.MSG_AVATAR);
-        });
-
-        Thread worker = new Thread(task, "iwish-avatar-processor");
-        worker.setDaemon(true);
-        worker.start();
-    }
-
-    @FXML
-    private void onRemoveAvatarLinkClicked(ActionEvent event) {
-        processedAvatarBytes = null;
-        avatarPreview.setImage(null);
-        avatarPlaceholderIcon.setVisible(true);
-        avatarPlaceholderIcon.setManaged(true);
-        removeAvatarLink.setVisible(false);
-        removeAvatarLink.setManaged(false);
-        applyHint(avatarHint, defaultAvatarHint, null);
     }
 
     @FXML
@@ -198,99 +176,100 @@ public final class RegisterController {
 
     @FXML
     private void onRegisterButtonClicked(ActionEvent event) {
-        hideFormError();
-        commitBirthDateEditor();
+        submitRegister();
+    }
+
+    @FXML
+    private void onRetryButtonClicked(ActionEvent event) {
+        submitRegister();
+    }
+
+    @FXML
+    private void onChangeServerClicked(ActionEvent event) {
+        if (navigator.showServerAddressDialog()) {
+            state.connectionFailedProperty().set(false);
+        }
+    }
+
+    private void submitRegister() {
+        if (state.busyProperty().get()) {
+            return;
+        }
+        hideStatus();
+        state.connectionFailedProperty().set(false);
 
         boolean fullNameValid = validateFullNameField();
         boolean emailValid = validateEmailField();
-        boolean birthDateValid = validateBirthDateField();
         boolean passwordValid = validatePasswordField();
         boolean confirmValid = validateConfirmPasswordField();
 
         if (!fullNameValid) {
             fullNameField.requestFocus();
+            Motion.shake(fullNameField);
             return;
         }
         if (!emailValid) {
             emailField.requestFocus();
-            return;
-        }
-        if (!birthDateValid) {
-            birthDatePicker.requestFocus();
+            Motion.shake(emailField);
             return;
         }
         if (!passwordValid) {
             getActivePasswordControl().requestFocus();
+            Motion.shake(getActivePasswordControl());
             return;
         }
         if (!confirmValid) {
             getActiveConfirmPasswordControl().requestFocus();
+            Motion.shake(getActiveConfirmPasswordControl());
             return;
         }
 
-        errorLabel.setText("Validation passed (server not connected yet)");
-        errorLabel.setVisible(true);
-        errorLabel.setManaged(true);
+        String trimmedName = state.fullNameProperty().get().trim();
+        String normalizedEmail = validator.normalizeEmail(state.emailProperty().get());
+        String rawPassword = passwordField.getText();
+        state.busyProperty().set(true);
+
+        BackgroundTask.run("client-register",
+                () -> authService.register(trimmedName, normalizedEmail, rawPassword),
+                user -> {
+                    state.busyProperty().set(false);
+                    passwordField.clear();
+                    confirmPasswordField.clear();
+                    showSuccess("Account created! Redirecting to Sign In...");
+                    Motion.pulse(registerCard);
+                    navigator.playConfetti();
+
+                    redirectTransition = new PauseTransition(Duration.millis(1200));
+                    redirectTransition.setOnFinished(done -> navigator.show(Screen.LOGIN));
+                    redirectTransition.play();
+                },
+                failure -> {
+                    state.busyProperty().set(false);
+                    handleRegisterFailure(failure);
+                });
     }
 
-    private void configureBirthDatePicker() {
-        birthDatePicker.setEditable(true);
-        birthDatePicker.setDayCellFactory(picker -> new DateCell() {
-            @Override
-            public void updateItem(LocalDate item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null || item.isAfter(LocalDate.now())) {
-                    setDisable(true);
-                }
+    private void handleRegisterFailure(Throwable failure) {
+        if (failure instanceof ServiceException se) {
+            if (se.isConnectionError()) {
+                connectionErrorLabel.setText(se.getMessage());
+                state.connectionFailedProperty().set(true);
+                Motion.shake(registerCard);
+                return;
             }
-        });
-        birthDatePicker.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(LocalDate date) {
-                return date == null ? "" : DATE_FMT.format(date);
+            if (se.getErrorCode() == ErrorCode.EMAIL_TAKEN) {
+                emailErrorShown = true;
+                applyHint(emailHint, defaultEmailHint, se.getMessage(), emailField);
+                emailField.requestFocus();
+                Motion.shake(emailField);
+                return;
             }
-
-            @Override
-            public LocalDate fromString(String text) {
-                if (text == null || text.trim().isEmpty()) {
-                    return null;
-                }
-                try {
-                    return LocalDate.parse(text.trim(), DATE_FMT);
-                } catch (DateTimeParseException ex) {
-                    return null;
-                }
-            }
-        });
-    }
-
-    private void commitBirthDateEditor() {
-        String text = birthDatePicker.getEditor().getText();
-        if (text == null || text.trim().isEmpty()) {
-            birthDatePicker.setValue(null);
-            return;
         }
-        try {
-            birthDatePicker.setValue(LocalDate.parse(text.trim(), DATE_FMT));
-        } catch (DateTimeParseException ex) {
-            birthDatePicker.setValue(null);
-        }
-    }
-
-    private void bindPasswordVisibility() {
-        passwordField.textProperty().bindBidirectional(passwordTextField.textProperty());
-        confirmPasswordField.textProperty().bindBidirectional(confirmPasswordTextField.textProperty());
-        showPasswordCheckBox.selectedProperty().addListener((obs, wasSelected, isSelected) -> {
-            passwordTextField.setVisible(isSelected);
-            passwordTextField.setManaged(isSelected);
-            passwordField.setVisible(!isSelected);
-            passwordField.setManaged(!isSelected);
-
-            confirmPasswordTextField.setVisible(isSelected);
-            confirmPasswordTextField.setManaged(isSelected);
-            confirmPasswordField.setVisible(!isSelected);
-            confirmPasswordField.setManaged(!isSelected);
-        });
+        String message = failure != null && failure.getMessage() != null && !failure.getMessage().isBlank()
+                ? failure.getMessage()
+                : AuthService.MSG_SERVER_ERROR;
+        showError(message);
+        Motion.shake(registerCard);
     }
 
     private void attachValidationListeners() {
@@ -316,25 +295,13 @@ public final class RegisterController {
             }
         });
 
-        birthDatePicker.focusedProperty().addListener((obs, w, focused) -> {
-            if (!focused) {
-                commitBirthDateEditor();
-                validateBirthDateField();
-            }
-        });
-        birthDatePicker.valueProperty().addListener((obs, o, n) -> {
-            if (birthDateErrorShown) {
-                validateBirthDateField();
-            }
-        });
-
         passwordField.focusedProperty().addListener((obs, w, focused) -> {
-            if (!focused && !showPasswordCheckBox.isSelected()) {
+            if (!focused && !state.showPasswordProperty().get()) {
                 validatePasswordField();
             }
         });
         passwordTextField.focusedProperty().addListener((obs, w, focused) -> {
-            if (!focused && showPasswordCheckBox.isSelected()) {
+            if (!focused && state.showPasswordProperty().get()) {
                 validatePasswordField();
             }
         });
@@ -348,12 +315,12 @@ public final class RegisterController {
         });
 
         confirmPasswordField.focusedProperty().addListener((obs, w, focused) -> {
-            if (!focused && !showPasswordCheckBox.isSelected()) {
+            if (!focused && !state.showPasswordProperty().get()) {
                 validateConfirmPasswordField();
             }
         });
         confirmPasswordTextField.focusedProperty().addListener((obs, w, focused) -> {
-            if (!focused && showPasswordCheckBox.isSelected()) {
+            if (!focused && state.showPasswordProperty().get()) {
                 validateConfirmPasswordField();
             }
         });
@@ -367,6 +334,7 @@ public final class RegisterController {
     private boolean validateFullNameField() {
         String error = validator.validateFullName(fullNameField.getText());
         fullNameErrorShown = error != null;
+        state.fullNameErrorProperty().set(error == null ? "" : error);
         applyHint(fullNameHint, defaultFullNameHint, error, fullNameField);
         return error == null;
     }
@@ -374,20 +342,15 @@ public final class RegisterController {
     private boolean validateEmailField() {
         String error = validator.validateEmail(emailField.getText());
         emailErrorShown = error != null;
+        state.emailErrorProperty().set(error == null ? "" : error);
         applyHint(emailHint, defaultEmailHint, error, emailField);
-        return error == null;
-    }
-
-    private boolean validateBirthDateField() {
-        String error = validator.validateBirthDate(birthDatePicker.getValue());
-        birthDateErrorShown = error != null;
-        applyHint(birthDateHint, defaultBirthDateHint, error, birthDatePicker);
         return error == null;
     }
 
     private boolean validatePasswordField() {
         String error = validator.validateRegistrationPassword(passwordField.getText());
         passwordErrorShown = error != null;
+        state.passwordErrorProperty().set(error == null ? "" : error);
         applyHint(passwordHint, defaultPasswordHint, error, passwordField, passwordTextField);
         return error == null;
     }
@@ -395,22 +358,59 @@ public final class RegisterController {
     private boolean validateConfirmPasswordField() {
         String error = validator.validateConfirmPassword(passwordField.getText(), confirmPasswordField.getText());
         confirmPasswordErrorShown = error != null;
+        state.confirmPasswordErrorProperty().set(error == null ? "" : error);
         applyHint(confirmPasswordHint, defaultConfirmPasswordHint, error, confirmPasswordField, confirmPasswordTextField);
         return error == null;
     }
 
     private Control getActivePasswordControl() {
-        return showPasswordCheckBox.isSelected() ? passwordTextField : passwordField;
+        return state.showPasswordProperty().get() ? passwordTextField : passwordField;
     }
 
     private Control getActiveConfirmPasswordControl() {
-        return showPasswordCheckBox.isSelected() ? confirmPasswordTextField : confirmPasswordField;
+        return state.showPasswordProperty().get() ? confirmPasswordTextField : confirmPasswordField;
     }
 
-    private void hideFormError() {
-        errorLabel.setText("");
-        errorLabel.setVisible(false);
-        errorLabel.setManaged(false);
+    private void updateBusyUi(boolean busy) {
+        registerButton.setDisable(busy);
+        backLink.setDisable(busy);
+        retryButton.setDisable(busy);
+        if (busy) {
+            registerButton.setGraphic(spinner);
+            registerButton.setText("Creating account...");
+        } else {
+            registerButton.setGraphic(null);
+            registerButton.setText(defaultRegisterButtonText);
+        }
+    }
+
+    private void showError(String message) {
+        state.statusSuccessProperty().set(false);
+        state.statusMessageProperty().set(message);
+        statusLabel.getStyleClass().removeAll("error-banner", "success-banner");
+        statusLabel.getStyleClass().add("error-banner");
+        statusLabel.setText(message);
+        statusLabel.setVisible(true);
+        statusLabel.setManaged(true);
+        Motion.fadeIn(statusLabel);
+    }
+
+    private void showSuccess(String message) {
+        state.statusSuccessProperty().set(true);
+        state.statusMessageProperty().set(message);
+        statusLabel.getStyleClass().removeAll("error-banner", "success-banner");
+        statusLabel.getStyleClass().add("success-banner");
+        statusLabel.setText(message);
+        statusLabel.setVisible(true);
+        statusLabel.setManaged(true);
+        Motion.fadeIn(statusLabel);
+    }
+
+    private void hideStatus() {
+        state.statusMessageProperty().set("");
+        statusLabel.setText("");
+        statusLabel.setVisible(false);
+        statusLabel.setManaged(false);
     }
 
     private static void applyHint(Label hintLabel, String defaultText, String error, Control... controls) {

@@ -23,6 +23,7 @@ import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.friends.application.FriendsApiImpl;
 import iwish.server.features.friends.data.JdbcFriendshipRepository;
 import iwish.server.features.notification.NotificationModule;
+import iwish.server.features.video.VideoModule;
 import iwish.server.features.wishlist.WishlistModule;
 import iwish.server.features.wishlist.api.WishlistApi;
 import iwish.server.features.wishlist.application.ManageCatalogUseCase;
@@ -73,6 +74,7 @@ public final class AppContext {
         this.wishlistApi = wishlistModule.getApi();
         this.notificationModule = new NotificationModule(transactionRunner);
         this.chatModule = new ChatModule(transactionRunner, sessionRegistry, friendsApi, wishlistApi);
+        this.contributionApi = new ContributionApiImpl(new JdbcContributionRepository(connections));   // ← الجديد
         this.videoModule = new VideoModule(
                 transactionRunner,
                 wishlistApi,

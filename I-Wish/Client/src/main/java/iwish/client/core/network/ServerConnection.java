@@ -1,0 +1,190 @@
+package iwish.client.core.network;
+
+import iwish.client.core.event.EventBus;
+import iwish.common.protocol.Event;
+import iwish.common.protocol.Message;
+import iwish.common.protocol.Request;
+import iwish.common.protocol.Response;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.ObjectInputFilter;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+public final class ServerConnection implements ServerTransport, AutoCloseable {
+
+    private static final String CONNECTION_ERROR_MSG = "Cannot reach server. Check that it is running.";
+
+    private final ClientConfig config;
+    private final ResponseRouter responseRouter;
+    private final EventBus eventBus;
+    private final Object writeLock = new Object();
+
+    private Socket socket;
+    private DataInputStream dataIn;
+    private DataOutputStream dataOut;
+    private Thread readerThread;
+    private volatile boolean connected;
+
+    public ServerConnection(ClientConfig config, ResponseRouter responseRouter, EventBus eventBus) {
+        this.config = Objects.requireNonNull(config, "config");
+        this.responseRouter = Objects.requireNonNull(responseRouter, "responseRouter");
+        this.eventBus = Objects.requireNonNull(eventBus, "eventBus");
+    }
+
+    @Override
+    public synchronized void connect() {
+        if (isConnected()) {
+            return;
+        }
+        closeQuietly();
+        try {
+            Socket newSocket = new Socket();
+            newSocket.connect(
+                    new InetSocketAddress(config.getHost(), config.getPort()),
+                    ClientConfig.CONNECT_TIMEOUT_MS);
+            this.socket = newSocket;
+            this.dataOut = new DataOutputStream(newSocket.getOutputStream());
+            this.dataIn = new DataInputStream(newSocket.getInputStream());
+            this.connected = true;
+
+            Thread reader = new Thread(() -> readLoop(newSocket, dataIn), "iwish-client-reader");
+            reader.setDaemon(true);
+            this.readerThread = reader;
+            reader.start();
+        } catch (IOException ex) {
+            closeQuietly();
+            throw new ServiceException(CONNECTION_ERROR_MSG, ex);
+        }
+    }
+
+    @Override
+    public Response send(Request request) {
+        Objects.requireNonNull(request, "request");
+        if (request.getRequestId() == null || request.getRequestId().isBlank()) {
+            throw new IllegalArgumentException("Request must carry a non-blank requestId");
+        }
+        if (!isConnected()) {
+            connect();
+        }
+
+        CompletableFuture<Response> pending = responseRouter.register(request.getRequestId());
+        try {
+            synchronized (writeLock) {
+                if (!connected || dataOut == null) {
+                    throw new IOException("Not connected to server");
+                }
+                writeFrame(dataOut, request);
+            }
+            return pending.get(ClientConfig.REQUEST_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+        } catch (TimeoutException ex) {
+            responseRouter.remove(request.getRequestId());
+            throw new ServiceException("Server took too long to respond. Please try again.", ex);
+        } catch (InterruptedException ex) {
+            responseRouter.remove(request.getRequestId());
+            Thread.currentThread().interrupt();
+            throw new ServiceException("Request interrupted.", ex);
+        } catch (ExecutionException ex) {
+            responseRouter.remove(request.getRequestId());
+            Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+            throw new ServiceException(CONNECTION_ERROR_MSG, cause);
+        } catch (IOException ex) {
+            responseRouter.remove(request.getRequestId());
+            close();
+            throw new ServiceException(CONNECTION_ERROR_MSG, ex);
+        }
+    }
+
+    @Override
+    public synchronized void close() {
+        connected = false;
+        closeQuietly();
+        responseRouter.failAll(new IOException("Connection closed"));
+    }
+
+    @Override
+    public boolean isConnected() {
+        Socket s = this.socket;
+        return connected && s != null && s.isConnected() && !s.isClosed();
+    }
+
+    
+    public static void writeFrame(DataOutputStream out, Message message) throws IOException {
+        Objects.requireNonNull(out, "out");
+        Objects.requireNonNull(message, "message");
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        try (ObjectOutputStream oos = new ObjectOutputStream(baos)) {
+            oos.writeObject(message);
+            oos.flush();
+        }
+        byte[] bytes = baos.toByteArray();
+        if (bytes.length < 1 || bytes.length > ClientConfig.MAX_FRAME_BYTES) {
+            throw new IOException("Frame size out of bounds: " + bytes.length);
+        }
+        out.writeInt(bytes.length);
+        out.write(bytes);
+        out.flush();
+    }
+
+  
+    public static Object readFrame(DataInputStream in) throws IOException, ClassNotFoundException {
+        Objects.requireNonNull(in, "in");
+        int length = in.readInt();
+        if (length < 1 || length > ClientConfig.MAX_FRAME_BYTES) {
+            throw new IOException("Invalid frame length: " + length);
+        }
+        byte[] bytes = new byte[length];
+        in.readFully(bytes);
+        try (ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
+            ois.setObjectInputFilter(ObjectInputFilter.Config.createFilter(ClientConfig.OBJECT_INPUT_FILTER));
+            return ois.readObject();
+        }
+    }
+
+    private void readLoop(Socket activeSocket, DataInputStream in) {
+        try {
+            while (connected && !activeSocket.isClosed()) {
+                Object obj = readFrame(in);
+                if (obj instanceof Response response) {
+                    responseRouter.complete(response);
+                } else if (obj instanceof Event event) {
+                    eventBus.publish(event);
+                }
+            }
+        } catch (EOFException ignored) {
+        } catch (IOException | ClassNotFoundException ex) {
+        } finally {
+            synchronized (this) {
+                if (this.socket == activeSocket) {
+                    connected = false;
+                    closeQuietly();
+                    responseRouter.failAll(new IOException("Disconnected from server"));
+                }
+            }
+        }
+    }
+
+    private void closeQuietly() {
+        Socket s = this.socket;
+        this.socket = null;
+        this.dataIn = null;
+        this.dataOut = null;
+        if (s != null) {
+            try {
+                s.close();
+            } catch (IOException ignored) {
+            }
+        }
+    }
+}
