@@ -16,6 +16,9 @@ import iwish.server.features.auth.handler.LoginHandler;
 import iwish.server.features.auth.handler.LogoutHandler;
 import iwish.server.features.auth.handler.RegisterHandler;
 import iwish.server.features.chat.ChatModule;
+import iwish.server.features.contribution.api.ContributionApi;
+import iwish.server.features.contribution.application.ContributionApiImpl;
+import iwish.server.features.contribution.data.JdbcContributionRepository;
 import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.friends.application.FriendsApiImpl;
 import iwish.server.features.friends.data.JdbcFriendshipRepository;
@@ -43,8 +46,10 @@ public final class AppContext {
     private final ManageCatalogUseCase manageCatalogUseCase;
     private final WishlistModule wishlistModule;
     private final WishlistApi wishlistApi;
+    private final ContributionApi contributionApi;
     private final NotificationModule notificationModule;
     private final ChatModule chatModule;
+    private final VideoModule videoModule;
     private final RequestDispatcher requestDispatcher;
     private final ServerCore serverCore;
 
@@ -68,6 +73,12 @@ public final class AppContext {
         this.wishlistApi = wishlistModule.getApi();
         this.notificationModule = new NotificationModule(transactionRunner);
         this.chatModule = new ChatModule(transactionRunner, sessionRegistry, friendsApi, wishlistApi);
+        this.videoModule = new VideoModule(
+                transactionRunner,
+                wishlistApi,
+                contributionApi,
+                notificationModule.getApi(),
+                config.getUploadsDirectory());
         this.requestDispatcher = new RequestDispatcher();
         this.serverCore = new ServerCore(config, requestDispatcher, sessionRegistry);
         registerHandlers();

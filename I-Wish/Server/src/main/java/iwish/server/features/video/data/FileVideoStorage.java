@@ -54,6 +54,33 @@ public class FileVideoStorage implements VideoStorage {
 
     @Override
     public byte[] readVideo(String filePath) throws IOException {
+        return Files.readAllBytes(resolveExistingVideo(filePath));
+    }
+
+    @Override
+    public byte[] readChunk(String filePath, long offset, int length) throws IOException {
+        if (offset < 0 || length < 0) {
+            throw new IllegalArgumentException("offset and length must be non-negative");
+        }
+        Path resolvedPath = resolveExistingVideo(filePath);
+        long size = Files.size(resolvedPath);
+        if (offset >= size || length == 0) {
+            return new byte[0];
+        }
+        int toRead = (int) Math.min(length, size - offset);
+        ByteBuffer buffer = ByteBuffer.allocate(toRead);
+        try (SeekableByteChannel channel = Files.newByteChannel(resolvedPath, StandardOpenOption.READ)) {
+            channel.position(offset);
+            while (buffer.hasRemaining() && channel.read(buffer) != -1) {
+            }
+        }
+        buffer.flip();
+        byte[] chunk = new byte[buffer.remaining()];
+        buffer.get(chunk);
+        return chunk;
+    }
+
+    private Path resolveExistingVideo(String filePath) throws IOException {
         if (filePath == null || filePath.isBlank()) {
             throw new IllegalArgumentException("filePath must not be empty");
         }
@@ -64,7 +91,7 @@ public class FileVideoStorage implements VideoStorage {
         if (!Files.exists(resolvedPath)) {
             throw new IOException("Video file does not exist");
         }
-        return Files.readAllBytes(resolvedPath);
+        return resolvedPath;
     }
 
     @Override
