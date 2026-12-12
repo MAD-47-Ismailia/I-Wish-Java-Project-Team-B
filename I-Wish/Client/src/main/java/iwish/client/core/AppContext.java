@@ -8,6 +8,8 @@ import iwish.client.features.auth.application.AuthService;
 import iwish.client.features.contribution.application.ContributionService;
 import iwish.client.features.friends.application.FriendsService;
 import java.util.Objects;
+import iwish.client.features.chat.application.ChatService;
+import iwish.client.features.notification.application.NotificationService;
 
 public final class AppContext {
 
@@ -19,6 +21,8 @@ public final class AppContext {
     private final AuthService authService;
     private final FriendsService friendsService;
     private final ContributionService contributionService;
+    private final ChatService chatService;
+    private final NotificationService notificationService;
 
     public AppContext(String[] args) {
         this(ClientConfig.load(args));
@@ -33,6 +37,8 @@ public final class AppContext {
         this.authService = new AuthService(serverConnection, sessionHolder);
         this.friendsService = new FriendsService();
         this.contributionService = new ContributionService();
+        this.chatService = new ChatService(serverConnection, sessionHolder);
+        this.notificationService = new NotificationService(serverConnection);
     }
 
     public void shutdown() {
@@ -66,5 +72,13 @@ public final class AppContext {
 
     public ContributionService getContributionService() {
         return contributionService;
+    }
+    
+        public ChatService getChatService() {
+        return chatService;
+    }
+
+        public NotificationService getNotificationService() {
+        return notificationService;
     }
 }

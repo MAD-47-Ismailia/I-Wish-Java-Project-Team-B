@@ -735,13 +735,13 @@ public final class Navigator {
             return new CatalogController(this);
         }
         if (controllerClass == ChatListController.class) {
-            return new ChatListController(this);
+            return new ChatListController(this, appContext.getFriendsService());
         }
         if (controllerClass == ChatRoomController.class) {
-            return new ChatRoomController(this);
+            return new ChatRoomController(this, appContext.getChatService(), appContext.getEventBus());
         }
         if (controllerClass == NotificationsController.class) {
-            return new NotificationsController(this);
+            return new NotificationsController(this, appContext.getNotificationService());
         }
         if (controllerClass == ContributeController.class) {
             return new ContributeController(this, appContext.getContributionService());

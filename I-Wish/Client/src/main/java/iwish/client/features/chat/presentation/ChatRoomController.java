@@ -1,19 +1,26 @@
 package iwish.client.features.chat.presentation;
 
+import iwish.client.core.event.EventBus;
+import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.ChatRoomArgs;
 import iwish.client.core.navigation.NavigationAware;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.navigation.ScreenLifecycle;
 import iwish.client.core.presentation.AvatarView;
 import iwish.client.core.presentation.ResponsiveLayout;
+import iwish.client.features.chat.application.ChatService;
 import iwish.client.features.chat.application.ChatValidator;
 import iwish.common.chat.ChatMessage;
 import iwish.common.chat.ChatRoom;
 import iwish.common.chat.ChatRoomType;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+import iwish.common.protocol.Event;
+import iwish.common.protocol.MessageType;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -23,10 +30,13 @@ import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 
-public final class ChatRoomController implements NavigationAware<ChatRoomArgs> {
+public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, ScreenLifecycle {
     private final Navigator navigator;
+    private final ChatService chatService;
+    private final EventBus eventBus;
     private final ChatValidator validator = new ChatValidator();
     private final ChatRoomState state = new ChatRoomState();
+    private Runnable messageReceivedUnsub;
 
     @FXML
     private Label breadcrumbLabel;
@@ -70,12 +80,10 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs> {
     @FXML
     private Button sendButton;
 
-    public ChatRoomController() {
-        this(null);
-    }
-
-    public ChatRoomController(Navigator navigator) {
+    public ChatRoomController(Navigator navigator, ChatService chatService, EventBus eventBus) {
         this.navigator = navigator;
+        this.chatService = chatService;
+        this.eventBus = eventBus;
     }
 
     @FXML
@@ -113,33 +121,84 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs> {
             return;
         }
         headerAvatarView.setAvatar(args.getFriendAvatar(), args.getFriendName());
+        state.titleProperty().set(args.getFriendName());
+        subscribeToNewMessages();
+        loadRoom(args);
+    }
 
-        if (args.getRoomType() == ChatRoomType.GIFT_SECRET) {
-            int wishId = args.getWishItemId() != null ? args.getWishItemId() : 1;
-            ChatRoom room = new ChatRoom(2000 + wishId, ChatRoomType.GIFT_SECRET, null, wishId);
-            // TODO(server): load secret room membership and history via ChatService.joinSecretChat(wishId).
-            open(room, args.getFriendName(), false, ChatMockData.CURRENT_USER_ID,
-                    ChatMockData.names(), ChatMockData.secretHistory());
-        } else {
-            int roomId = 1000 + Math.abs(args.getFriendId());
-            ChatRoom room = new ChatRoom(roomId, ChatRoomType.DIRECT, args.getFriendId(), null);
-            // TODO(server): load direct room history via ChatService.openDirectChat(args.getFriendId()).
-            List<ChatMessage> sampleHistory = List.of(
-                    new ChatMessage(roomId * 10L + 1, roomId, args.getFriendId(),
-                            "Hi! Ready to plan the next surprise gift?",
-                            Instant.now().minus(12, ChronoUnit.MINUTES), false));
-            open(room, args.getFriendName(), true, ChatMockData.CURRENT_USER_ID,
-                    Map.of(args.getFriendId(), args.getFriendName()), sampleHistory);
+    @Override
+    public void onLeave() {
+        if (messageReceivedUnsub != null) {
+            messageReceivedUnsub.run();
+            messageReceivedUnsub = null;
         }
     }
 
-    public void open(ChatRoom room, String title, boolean online, int currentUserId,
+    private void loadRoom(ChatRoomArgs args) {
+        final ChatRoomArgs roomArgs = args;
+        final int currentUserId = chatService.currentUserId();
+        state.busyProperty().set(true);
+        state.errorProperty().set("");
+
+        BackgroundTask.run("chat-open-room",
+                new Callable<LoadedRoom>() {
+                    @Override
+                    public LoadedRoom call() {
+                        ChatRoom room;
+                        if (roomArgs.getRoomType() == ChatRoomType.GIFT_SECRET && roomArgs.getWishItemId() != null) {
+                            room = chatService.joinSecretChat(roomArgs.getWishItemId());
+                        } else {
+                            room = chatService.openDirectChat(roomArgs.getFriendId());
+                        }
+                        List<ChatMessage> history = chatService.listMessages(room.getRoomId(), null);
+                        return new LoadedRoom(room, history);
+                    }
+                },
+                new Consumer<LoadedRoom>() {
+                    @Override
+                    public void accept(LoadedRoom loaded) {
+                        state.busyProperty().set(false);
+                        Map<Integer, String> names = new HashMap<>();
+                        names.put(currentUserId, "You");
+                        if (loaded.room.getType() == ChatRoomType.DIRECT) {
+                            names.put(roomArgs.getFriendId(), roomArgs.getFriendName());
+                        }
+                        open(loaded.room, roomArgs.getFriendName(), currentUserId, names, loaded.history);
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        state.busyProperty().set(false);
+                        state.errorProperty().set(messageOf(failure));
+                    }
+                });
+    }
+
+    private void subscribeToNewMessages() {
+        onLeave();
+        messageReceivedUnsub = eventBus.subscribe(MessageType.EVENT_CHAT_MESSAGE_RECEIVED, new Consumer<Event>() {
+            @Override
+            public void accept(Event event) {
+                if (!(event.getPayload() instanceof ChatMessage message)) {
+                    return;
+                }
+                Platform.runLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        onMessageReceived(message);
+                    }
+                });
+            }
+        });
+    }
+
+    public void open(ChatRoom room, String title, int currentUserId,
                      Map<Integer, String> memberNames, List<ChatMessage> history) {
         state.currentUserIdProperty().set(currentUserId);
         state.setMemberNames(memberNames);
         state.roomProperty().set(room);
         state.titleProperty().set(title);
-        state.onlineProperty().set(online);
         useCellsFor(currentUserId);
 
         boolean secret = room.getType() == ChatRoomType.GIFT_SECRET;
@@ -149,14 +208,11 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs> {
         noticeBox.getStyleClass().setAll(secret ? "chat-notice-secret" : "chat-notice");
         presenceLabel.getStyleClass().setAll("presence-line");
         if (secret) {
-            presenceLabel.setText("Secret Gift Chat • " + memberNames.size() + " contributors");
+            presenceLabel.setText("Secret Gift Chat • Contributors only");
             noticeTitleLabel.setText("Secret Gift Chat – Hidden from the wish owner");
             noticeTextLabel.setText("Messages here are completely invisible to the wish owner.");
         } else {
-            presenceLabel.setText(online ? "● Online" : "● Offline");
-            if (!online) {
-                presenceLabel.getStyleClass().add("presence-line-offline");
-            }
+            presenceLabel.setText("Direct message");
             noticeTitleLabel.setText("Direct message • Only you and " + title + " can see this conversation.");
             noticeTextLabel.setText("");
         }
@@ -184,14 +240,34 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs> {
             state.errorProperty().set(error);
             return;
         }
-        String body = validator.normalize(state.draftProperty().get());
+        final String body = validator.normalize(state.draftProperty().get());
+        final int roomId = room.getRoomId();
+        state.busyProperty().set(true);
 
-        // TODO(server): send via ChatService.sendMessage(room.getRoomId(), body).
-        ChatMessage sent = new ChatMessage(System.nanoTime(), room.getRoomId(),
-                state.currentUserIdProperty().get(), body, Instant.now(), false);
-        state.addMessage(sent);
-        state.draftProperty().set("");
-        scrollToBottom();
+        BackgroundTask.run("chat-send-message",
+                new Callable<ChatMessage>() {
+                    @Override
+                    public ChatMessage call() {
+                        return chatService.sendMessage(roomId, body);
+                    }
+                },
+                new Consumer<ChatMessage>() {
+                    @Override
+                    public void accept(ChatMessage sent) {
+                        state.busyProperty().set(false);
+                        state.draftProperty().set("");
+                        if (state.addMessage(sent)) {
+                            scrollToBottom();
+                        }
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        state.busyProperty().set(false);
+                        state.errorProperty().set(messageOf(failure));
+                    }
+                });
     }
 
     @FXML
@@ -217,6 +293,23 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs> {
     private void scrollToBottom() {
         if (!state.getMessages().isEmpty()) {
             messageList.scrollTo(state.getMessages().size() - 1);
+        }
+    }
+
+    private static String messageOf(Throwable failure) {
+        if (failure != null && failure.getMessage() != null && !failure.getMessage().isBlank()) {
+            return failure.getMessage();
+        }
+        return ChatService.MSG_SERVER_ERROR;
+    }
+
+    private static final class LoadedRoom {
+        private final ChatRoom room;
+        private final List<ChatMessage> history;
+
+        private LoadedRoom(ChatRoom room, List<ChatMessage> history) {
+            this.room = room;
+            this.history = history;
         }
     }
 }
