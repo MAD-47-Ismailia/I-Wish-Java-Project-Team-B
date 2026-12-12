@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox styleClass="page" stylesheets="@../../../styles/contribution.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.contribution.presentation.ContributeController">
+   <children>
+      <HBox alignment="CENTER_LEFT">
+         <children>
+            <VBox spacing="4.0">
+               <children>
+                  <Label styleClass="page-title" text="Contribute" />
+                  <Label styleClass="page-breadcrumb" text="i-Wish Desktop / Friend's Wish List / Contribute" />
+               </children>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" />
+         </children>
+      </HBox>
+      <Label styleClass="contribution-hint" text="Enter an amount for one or more items. Leave the others empty." wrapText="true" />
+      <ScrollPane fitToWidth="true" styleClass="contribution-scroll" VBox.vgrow="ALWAYS">
+         <content>
+            <VBox fx:id="itemsBox" spacing="12.0" />
+         </content>
+      </ScrollPane>
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
+         <children>
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
+                  <Label fx:id="infoLabel" styleClass="success-text" wrapText="true" />
+               </children>
+            </VBox>
+            <Button fx:id="contributeButton" onAction="#onContributeButtonClicked" styleClass="primary-button" text="Contribute" />
+         </children>
+      </HBox>
+   </children>
+</VBox>
