@@ -20,11 +20,10 @@ import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.friends.application.FriendsApiImpl;
 import iwish.server.features.friends.data.JdbcFriendshipRepository;
 import iwish.server.features.notification.NotificationModule;
+import iwish.server.features.wishlist.WishlistModule;
 import iwish.server.features.wishlist.api.WishlistApi;
 import iwish.server.features.wishlist.application.ManageCatalogUseCase;
-import iwish.server.features.wishlist.application.WishlistApiImpl;
 import iwish.server.features.wishlist.data.JdbcCatalogRepository;
-import iwish.server.features.wishlist.data.JdbcWishItemRepository;
 import iwish.server.features.wishlist.domain.CatalogRepository;
 import java.util.Objects;
 
@@ -42,6 +41,7 @@ public final class AppContext {
     private final FriendsApi friendsApi;
     private final CatalogRepository catalogRepository;
     private final ManageCatalogUseCase manageCatalogUseCase;
+    private final WishlistModule wishlistModule;
     private final WishlistApi wishlistApi;
     private final NotificationModule notificationModule;
     private final ChatModule chatModule;
@@ -64,7 +64,8 @@ public final class AppContext {
         this.friendsApi = new FriendsApiImpl(new JdbcFriendshipRepository(connections));
         this.catalogRepository = new JdbcCatalogRepository(connections);
         this.manageCatalogUseCase = new ManageCatalogUseCase(transactionRunner, catalogRepository);
-        this.wishlistApi = new WishlistApiImpl(new JdbcWishItemRepository(connections));
+        this.wishlistModule = new WishlistModule(transactionRunner, friendsApi);
+        this.wishlistApi = wishlistModule.getApi();
         this.notificationModule = new NotificationModule(transactionRunner);
         this.chatModule = new ChatModule(transactionRunner, sessionRegistry, friendsApi, wishlistApi);
         this.requestDispatcher = new RequestDispatcher();
@@ -85,6 +86,7 @@ public final class AppContext {
 
         notificationModule.register(requestDispatcher);
         chatModule.register(requestDispatcher);
+        wishlistModule.register(requestDispatcher);
 
       
     }
