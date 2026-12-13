@@ -1,0 +1,37 @@
+package iwish.server.features.contribution;
+
+import iwish.common.protocol.MessageType;
+import iwish.server.core.db.TransactionConnection;
+import iwish.server.core.db.TransactionRunner;
+import iwish.server.core.net.RequestDispatcher;
+import iwish.server.features.contribution.application.CreateContributionUseCase;
+import iwish.server.features.contribution.data.JdbcContributionRepository;
+import iwish.server.features.contribution.data.JdbcGiftCompletionRepository;
+import iwish.server.features.contribution.data.JdbcWishItemFunding;
+import iwish.server.features.contribution.handler.CreateContributionHandler;
+import iwish.server.features.friends.api.FriendsApi;
+import iwish.server.features.notification.api.NotificationApi;
+import java.util.Objects;
+
+public final class ContributionModule {
+
+    private final CreateContributionUseCase createContribution;
+
+    public ContributionModule(TransactionRunner tx, FriendsApi friends, NotificationApi notifications) {
+        Objects.requireNonNull(tx, "tx");
+        Objects.requireNonNull(notifications, "notifications");
+        TransactionConnection connections = new TransactionConnection(tx);
+        this.createContribution = new CreateContributionUseCase(
+                tx::inTransaction,
+                friends,
+                new JdbcWishItemFunding(connections),
+                new JdbcContributionRepository(connections),
+                new JdbcGiftCompletionRepository(connections),
+                notifications::saveGiftCompleted);
+    }
+
+    public void register(RequestDispatcher dispatcher) {
+        Objects.requireNonNull(dispatcher, "dispatcher");
+        dispatcher.register(MessageType.CONTRIBUTION_CREATE, new CreateContributionHandler(createContribution));
+    }
+}
