@@ -9,16 +9,30 @@ public final class ChatContact {
     private final String displayName;
     private final boolean online;
     private final byte[] avatar;
+    private final int unreadCount;
 
     public ChatContact(int friendId, String displayName, boolean online) {
         this(friendId, displayName, online, null);
     }
 
     public ChatContact(int friendId, String displayName, boolean online, byte[] avatar) {
+        this(friendId, displayName, online, avatar, 0);
+    }
+
+    public ChatContact(int friendId, String displayName, boolean online, byte[] avatar, int unreadCount) {
         this.friendId = friendId;
         this.displayName = Objects.requireNonNull(displayName, "displayName");
         this.online = online;
         this.avatar = avatar == null ? null : Arrays.copyOf(avatar, avatar.length);
+        this.unreadCount = Math.max(0, unreadCount);
+    }
+
+    public ChatContact withPresence(boolean newOnline, int newUnreadCount) {
+        return new ChatContact(friendId, displayName, newOnline, avatar, newUnreadCount);
+    }
+
+    public int unreadCount() {
+        return unreadCount;
     }
 
     public int friendId() {
@@ -47,13 +61,14 @@ public final class ChatContact {
         }
         return friendId == other.friendId
                 && online == other.online
+                && unreadCount == other.unreadCount
                 && Objects.equals(displayName, other.displayName)
                 && Arrays.equals(avatar, other.avatar);
     }
 
     @Override
     public int hashCode() {
-        int result = Objects.hash(friendId, displayName, online);
+        int result = Objects.hash(friendId, displayName, online, unreadCount);
         result = 31 * result + Arrays.hashCode(avatar);
         return result;
     }

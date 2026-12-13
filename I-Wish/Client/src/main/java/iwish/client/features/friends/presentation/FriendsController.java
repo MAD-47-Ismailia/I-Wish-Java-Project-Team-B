@@ -51,6 +51,9 @@ public final class FriendsController {
     private Label errorLabel;
 
     @FXML
+    private Button wishlistButton;
+
+    @FXML
     private Button chatButton;
 
     @FXML
@@ -75,6 +78,9 @@ public final class FriendsController {
         updateGridCellWidth(ResponsiveLayout.FRIEND_CARD_MIN_WIDTH * 2);
 
         removeButton.disableProperty().bind(selectedFriend.isNull().or(state.busyProperty()));
+        if (wishlistButton != null) {
+            wishlistButton.disableProperty().bind(selectedFriend.isNull().or(state.busyProperty()));
+        }
         if (chatButton != null) {
             chatButton.disableProperty().bind(selectedFriend.isNull().or(state.busyProperty()));
         }
@@ -90,7 +96,6 @@ public final class FriendsController {
     }
 
     private void load() {
-        // TODO(server): load friends from FriendsService connected to server.
         BackgroundTask.run("friends-load", friendsService::listFriends, this::show,
                 error -> state.errorProperty().set("Could not load your friends."));
     }
@@ -110,6 +115,14 @@ public final class FriendsController {
         }
         navigator.navigateTo(Screen.CHAT_ROOM, ChatRoomArgs.direct(
                 friend.userId(), friend.displayName(), friend.avatar()));
+    }
+
+    @FXML
+    private void onWishlistButtonClicked(ActionEvent event) {
+        Friend friend = selectedFriend.get();
+        if (friend != null) {
+            navigator.navigateTo(Screen.FRIEND_WISHLIST, friend);
+        }
     }
 
     @FXML

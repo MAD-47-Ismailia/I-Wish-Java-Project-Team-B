@@ -125,6 +125,7 @@ class NotificationFeatureTest {
         assertEquals("FRIEND_ACCEPTED", pushed.getType());
         assertEquals("Nada accepted your friend request", pushed.getMessage());
         assertFalse(pushed.isRead());
+        assertEquals(Long.valueOf(friendshipId), pushed.getRelatedId());
         assertEquals(list(2).get(0).getNotificationId(), pushed.getNotificationId());
     }
 
@@ -140,6 +141,21 @@ class NotificationFeatureTest {
 
         assertEquals(1, list(1).size() - before);
         assertEquals(1, publisher.pushed.size());
+    }
+
+    @Test
+    void relatedId_isFriendshipOrCompletion_nullForRefund() {
+        int friendshipId = queryInt("SELECT MIN(FRIENDSHIP_ID) FROM FRIENDSHIPS");
+        int completionId = queryInt("SELECT MIN(COMPLETION_ID) FROM GIFT_COMPLETIONS");
+
+        api.saveFriendRequest(1, friendshipId, "Abdelrahman");
+        assertEquals(Long.valueOf(friendshipId), list(1).get(0).getRelatedId());
+
+        api.saveGiftCompleted(2, completionId, "Coffee Maker");
+        assertEquals(Long.valueOf(completionId), list(2).get(0).getRelatedId());
+
+        api.saveContributionRefunded(1, 0, "Smart Watch");
+        assertEquals(null, list(1).get(0).getRelatedId());
     }
 
     @Test

@@ -8,6 +8,7 @@ import iwish.client.core.network.ServiceException;
 import iwish.common.auth.User;
 import iwish.common.chat.ChatMessage;
 import iwish.common.chat.ChatRoom;
+import iwish.common.chat.ChatRoomSummary;
 import iwish.common.chat.ChatRoomType;
 import iwish.common.chat.JoinSecretChatRequest;
 import iwish.common.chat.ListMessagesRequest;
@@ -52,6 +53,39 @@ class ChatServiceTest {
 
         assertEquals(ErrorCode.NOT_FRIENDS, ex.getErrorCode());
         assertEquals(ChatService.MSG_NOT_FRIENDS, ex.getMessage());
+    }
+
+    @Test
+    void listRoomSummaries_returnsUnreadAndOnlinePerRoom() {
+        ArrayList<ChatRoomSummary> items = new ArrayList<>();
+        items.add(new ChatRoomSummary(10, 7, 3, true));
+        FakeTransport transport = FakeTransport.answering(items);
+        ChatService service = new ChatService(transport, new SessionHolder());
+
+        List<ChatRoomSummary> summaries = service.listRoomSummaries();
+
+        assertEquals(MessageType.CHAT_LIST_ROOMS, transport.lastRequest.getType());
+        assertEquals(1, summaries.size());
+        assertEquals(7, summaries.get(0).getOtherUserId());
+        assertEquals(3, summaries.get(0).getUnreadCount());
+        assertTrue(summaries.get(0).isOnline());
+    }
+
+    @Test
+    void markRoomRead_sendsRoomId_andNotFoundIsFriendly() {
+        FakeTransport ok = FakeTransport.answering(Boolean.TRUE);
+        new ChatService(ok, new SessionHolder()).markRoomRead(10);
+        assertEquals(MessageType.CHAT_MARK_READ, ok.lastRequest.getType());
+        assertEquals(Integer.valueOf(10), ok.lastRequest.getPayload());
+
+        ServiceException ex = null;
+        try {
+            new ChatService(FakeTransport.failing(ErrorCode.NOT_FOUND), new SessionHolder()).markRoomRead(10);
+            fail("Expected ServiceException");
+        } catch (ServiceException thrown) {
+            ex = thrown;
+        }
+        assertEquals(ChatService.MSG_ROOM_NOT_FOUND, ex.getMessage());
     }
 
     @Test

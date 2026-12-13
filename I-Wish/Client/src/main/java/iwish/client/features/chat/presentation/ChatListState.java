@@ -36,6 +36,40 @@ public final class ChatListState {
         return count;
     }
 
+    /** One more unread message from this friend. Returns false if the friend is not in the list. */
+    public boolean addUnread(int friendId) {
+        for (int i = 0; i < contacts.size(); i++) {
+            ChatContact contact = contacts.get(i);
+            if (contact.friendId() == friendId) {
+                contacts.set(i, contact.withPresence(contact.online(), contact.unreadCount() + 1));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A friend came online or went offline. Returns false if the friend is not in the list. */
+    public boolean setOnline(int friendId, boolean online) {
+        for (int i = 0; i < contacts.size(); i++) {
+            ChatContact contact = contacts.get(i);
+            if (contact.friendId() == friendId) {
+                if (contact.online() != online) {
+                    contacts.set(i, contact.withPresence(online, contact.unreadCount()));
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public int totalUnread() {
+        int total = 0;
+        for (ChatContact contact : contacts) {
+            total += contact.unreadCount();
+        }
+        return total;
+    }
+
     private void applySearch(String text) {
         String query = text == null ? "" : text.strip().toLowerCase(Locale.ROOT);
         if (query.isEmpty()) {

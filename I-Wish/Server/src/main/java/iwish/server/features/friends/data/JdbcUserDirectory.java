@@ -13,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -24,8 +25,10 @@ public final class JdbcUserDirectory implements UserDirectory {
             "SELECT 1 FROM USERS WHERE USER_ID = ? AND " + ACTIVE;
 
     private static final String PROFILES_PREFIX =
-            "SELECT USER_ID, USERNAME, FULL_NAME, AVATAR_URL FROM USERS WHERE " + ACTIVE + " AND USER_ID IN (";
+            "SELECT USER_ID, USERNAME, FULL_NAME, AVATAR_URL, EMAIL FROM USERS WHERE " + ACTIVE + " AND USER_ID IN (";
 
+    private static final String ID_BY_EMAIL =
+            "SELECT USER_ID FROM USERS WHERE EMAIL = ? AND " + ACTIVE;
     private final Supplier<Connection> connections;
 
     public JdbcUserDirectory(Supplier<Connection> connections) {
@@ -63,13 +66,26 @@ public final class JdbcUserDirectory implements UserDirectory {
                             row.getInt("USER_ID"),
                             row.getString("USERNAME"),
                             row.getString("FULL_NAME"),
-                            row.getString("AVATAR_URL"));
+                            row.getString("AVATAR_URL"),
+                            row.getString("EMAIL"));
                     profiles.put(profile.userId(), profile);
                 }
             }
             return profiles;
         } catch (SQLException e) {
             throw new FriendsDataException("Could not load user profiles", e);
+        }
+    }
+
+    @Override
+    public Optional<Integer> findIdByEmail(String email) {
+        try (PreparedStatement statement = connections.get().prepareStatement(ID_BY_EMAIL)) {
+            statement.setString(1, email);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() ? Optional.of(resultSet.getInt("USER_ID")) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new FriendsDataException("Could not look up a user by email", e);
         }
     }
 }
