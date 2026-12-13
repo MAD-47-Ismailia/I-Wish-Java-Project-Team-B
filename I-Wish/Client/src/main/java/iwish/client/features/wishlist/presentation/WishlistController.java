@@ -15,7 +15,10 @@ import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.HBox;
@@ -36,6 +39,9 @@ public final class WishlistController {
 
     @FXML
     private GridView<MyWishItem> wishlistGridView;
+
+    @FXML
+    private VBox emptyBox;
 
     @FXML
     private Button clearUnpaidButton;
@@ -61,7 +67,7 @@ public final class WishlistController {
     private void load() {
         runMutation("wishlist-load",
                 wishlistService::listMyWishlist,
-                items -> items.isEmpty() ? "Your wish list is empty. Browse the catalog to add items." : "",
+                items -> "",
                 "Could not load your wish list.");
     }
 
@@ -75,6 +81,24 @@ public final class WishlistController {
         if (state.busyProperty().get()) {
             return;
         }
+        boolean hasOpenItems = state.getItems().stream().anyMatch(item -> "OPEN".equals(item.getStatus()));
+        if (!hasOpenItems) {
+            state.setSuccess("No unpaid items to clear.");
+            return;
+        }
+        Alert alert = WishlistUiSupport.confirmationDialog(
+                pageRoot,
+                "Clear Unpaid Items",
+                "Remove all unpaid items from your wish list?",
+                "Items that already have contributions will stay protected.",
+                "Clear Unpaid",
+                true);
+
+        Optional<ButtonType> choice = alert.showAndWait();
+        if (choice.isEmpty() || choice.get().getButtonData() != ButtonBar.ButtonData.OK_DONE) {
+            return;
+        }
+
         state.busyProperty().set(true);
         state.setSuccess("");
         BackgroundTask.run("wishlist-clear",
@@ -82,6 +106,7 @@ public final class WishlistController {
                 result -> {
                     state.busyProperty().set(false);
                     state.setItems(result.items());
+                    WishlistUiSupport.toggleEmptyState(emptyBox, wishlistGridView, result.items().isEmpty());
                     state.setSuccess(result.removed() > 0
                             ? "Cleared " + result.removed() + " unpaid item(s)."
                             : "No unpaid items to clear.");
@@ -96,13 +121,13 @@ public final class WishlistController {
         if (item == null || state.busyProperty().get()) {
             return;
         }
-        TextInputDialog dialog = new TextInputDialog(item.getNote() == null ? "" : item.getNote());
-        dialog.setTitle("Edit Note");
-        dialog.setHeaderText(item.getProductName());
-        dialog.setContentText("Note:");
-        if (pageRoot != null && pageRoot.getScene() != null) {
-            dialog.initOwner(pageRoot.getScene().getWindow());
-        }
+        TextInputDialog dialog = WishlistUiSupport.textInputDialog(
+                pageRoot,
+                "Edit Note",
+                item.getProductName(),
+                "Note:",
+                item.getNote() == null ? "" : item.getNote(),
+                "Save Note");
         Optional<String> result = dialog.showAndWait();
         if (result.isEmpty()) {
             return;
@@ -119,6 +144,17 @@ public final class WishlistController {
 
     private void removeItem(MyWishItem item) {
         if (item == null || state.busyProperty().get()) {
+            return;
+        }
+        Alert alert = WishlistUiSupport.confirmationDialog(
+                pageRoot,
+                "Remove Wish Item",
+                "Remove \"" + item.getProductName() + "\" from your wish list?",
+                "You can add it again later from the Gift Catalog.",
+                "Remove",
+                true);
+        Optional<ButtonType> choice = alert.showAndWait();
+        if (choice.isEmpty() || choice.get().getButtonData() != ButtonBar.ButtonData.OK_DONE) {
             return;
         }
         runMutation("wishlist-delete",
@@ -149,6 +185,7 @@ public final class WishlistController {
                 items -> {
                     state.busyProperty().set(false);
                     state.setItems(items);
+                    WishlistUiSupport.toggleEmptyState(emptyBox, wishlistGridView, items.isEmpty());
                     state.setSuccess(successMessage.apply(items));
                 },
                 error -> {
@@ -179,9 +216,9 @@ public final class WishlistController {
             priceLabel.getStyleClass().add("grid-card-price");
             noteLabel.getStyleClass().add("grid-card-note");
             noteLabel.setWrapText(true);
-            editNoteButton.getStyleClass().add("secondary-button");
-            removeButton.getStyleClass().add("secondary-button");
-            watchVideoButton.getStyleClass().add("primary-button");
+            editNoteButton.getStyleClass().addAll("secondary-button", "card-action-btn");
+            removeButton.getStyleClass().addAll("secondary-button", "card-action-btn");
+            watchVideoButton.getStyleClass().addAll("primary-button", "card-action-btn");
             Motion.attachButtonEffects(editNoteButton);
             Motion.attachButtonEffects(removeButton);
             Motion.attachButtonEffects(watchVideoButton);
@@ -233,6 +270,7 @@ public final class WishlistController {
             }
             priorityLabel.setText("Priority " + item.getPriority());
             statusLabel.setText(item.getStatus());
+            WishlistUiSupport.applyStatusChipStyle(statusLabel, item.getStatus());
             nameLabel.setText(item.getProductName());
             priceLabel.setText(WishlistUiSupport.formatPrice(item.getTargetPrice()));
             String note = item.getNote();

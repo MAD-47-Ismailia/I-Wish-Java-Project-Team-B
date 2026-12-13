@@ -33,6 +33,9 @@ public final class CatalogController {
     private GridView<CatalogProduct> catalogGridView;
 
     @FXML
+    private VBox emptyBox;
+
+    @FXML
     private Label statusLabel;
 
     public CatalogController(Navigator navigator, WishlistService wishlistService) {
@@ -55,11 +58,8 @@ public final class CatalogController {
                 data -> {
                     state.busyProperty().set(false);
                     state.setCatalog(data.catalog(), data.mine());
-                    if (data.catalog().isEmpty()) {
-                        state.setSuccess("No active catalog items available right now.");
-                    } else {
-                        state.setSuccess("");
-                    }
+                    WishlistUiSupport.toggleEmptyState(emptyBox, catalogGridView, data.catalog().isEmpty());
+                    state.setSuccess("");
                 },
                 error -> {
                     state.busyProperty().set(false);
@@ -112,7 +112,7 @@ public final class CatalogController {
             priceLabel.getStyleClass().add("grid-card-price");
             descriptionLabel.getStyleClass().add("grid-card-note");
             descriptionLabel.setWrapText(true);
-            addButton.getStyleClass().add("primary-button");
+            addButton.getStyleClass().addAll("primary-button", "card-action-btn");
             Motion.attachButtonEffects(addButton);
             addButton.setOnAction(event -> addItem(getItem()));
 

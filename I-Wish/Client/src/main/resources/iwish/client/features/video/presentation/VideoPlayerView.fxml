@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.media.MediaView?>
 
-<VBox styleClass="page" stylesheets="@../../../styles/contribution.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.video.presentation.VideoPlayerController">
+<VBox styleClass="page" stylesheets="@../../../styles/contribution.css, @../../../styles/wishlist.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.video.presentation.VideoPlayerController">
    <children>
       <HBox alignment="CENTER_LEFT" spacing="12.0">
          <children>
@@ -22,7 +22,7 @@
             <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" />
          </children>
       </HBox>
-      <VBox spacing="14.0" styleClass="conversation-panel" VBox.vgrow="ALWAYS">
+      <VBox spacing="14.0" styleClass="wishlist-panel" VBox.vgrow="ALWAYS">
          <children>
             <StackPane fx:id="videoContainer" minHeight="320.0" styleClass="contribution-item" VBox.vgrow="ALWAYS">
                <children>
@@ -33,12 +33,18 @@
                         <ProgressBar fx:id="downloadProgressBar" maxWidth="Infinity" progress="0.0" styleClass="contribution-progress" />
                      </children>
                   </VBox>
+                  <VBox fx:id="errorBox" alignment="CENTER" managed="false" maxWidth="360.0" spacing="10.0" visible="false">
+                     <children>
+                        <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
+                        <Button fx:id="retryButton" onAction="#onRetryClicked" styleClass="primary-button" text="Retry Download" />
+                     </children>
+                  </VBox>
                </children>
             </StackPane>
-            <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
             <HBox alignment="CENTER_LEFT" spacing="12.0">
                <children>
-                  <Button fx:id="playPauseButton" onAction="#onPlayPauseClicked" styleClass="primary-button" text="Pause" />
+                  <Button fx:id="playPauseButton" onAction="#onPlayPauseClicked" styleClass="primary-button" text="Play Celebration Video" />
+                  <Button fx:id="muteButton" onAction="#onMuteClicked" styleClass="secondary-button" text="Mute" />
                   <Button fx:id="replayButton" onAction="#onReplayClicked" styleClass="secondary-button" text="Replay" />
                   <Region HBox.hgrow="ALWAYS" />
                   <Label fx:id="timeLabel" styleClass="contribution-item-money" text="00:00 / 00:00" />

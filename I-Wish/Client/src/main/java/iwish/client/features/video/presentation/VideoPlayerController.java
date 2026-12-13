@@ -32,6 +32,7 @@ public final class VideoPlayerController implements NavigationAware<VideoScreenA
     private final Navigator navigator;
     private final VideoService videoService;
     private final VideoPlayerState state = new VideoPlayerState();
+    private VideoScreenArgs currentArgs;
     private MediaPlayer mediaPlayer;
 
     @FXML
@@ -53,10 +54,19 @@ public final class VideoPlayerController implements NavigationAware<VideoScreenA
     private ProgressBar downloadProgressBar;
 
     @FXML
+    private VBox errorBox;
+
+    @FXML
     private Label errorLabel;
 
     @FXML
+    private Button retryButton;
+
+    @FXML
     private Button playPauseButton;
+
+    @FXML
+    private Button muteButton;
 
     @FXML
     private Button replayButton;
@@ -79,29 +89,46 @@ public final class VideoPlayerController implements NavigationAware<VideoScreenA
 
         loadingBox.visibleProperty().bind(state.loadingProperty());
         loadingBox.managedProperty().bind(state.loadingProperty());
+        errorBox.visibleProperty().bind(state.errorTextProperty().isNotEmpty());
+        errorBox.managedProperty().bind(state.errorTextProperty().isNotEmpty());
         mediaView.visibleProperty().bind(state.readyProperty());
 
         playPauseButton.disableProperty().bind(state.readyProperty().not());
+        muteButton.disableProperty().bind(state.readyProperty().not());
         replayButton.disableProperty().bind(state.readyProperty().not());
-        playPauseButton.textProperty().bind(Bindings.when(state.playingProperty()).then("Pause").otherwise("Play"));
+        playPauseButton.textProperty().bind(
+                Bindings.when(state.playingProperty()).then("Pause").otherwise("Play Celebration Video"));
+        muteButton.textProperty().bind(Bindings.when(state.mutedProperty()).then("Unmute").otherwise("Mute"));
 
         mediaView.fitWidthProperty().bind(Bindings.max(160.0, videoContainer.widthProperty().subtract(24.0)));
         mediaView.fitHeightProperty().bind(Bindings.max(160.0, videoContainer.heightProperty().subtract(24.0)));
 
         Motion.attachButtonEffects(playPauseButton);
+        Motion.attachButtonEffects(muteButton);
         Motion.attachButtonEffects(replayButton);
+        Motion.attachButtonEffects(retryButton);
     }
 
     @Override
     public void onNavigated(VideoScreenArgs args) {
+        this.currentArgs = args;
+        loadVideo();
+    }
+
+    @FXML
+    private void onRetryClicked(ActionEvent event) {
+        loadVideo();
+    }
+
+    private void loadVideo() {
         disposePlayerAndTempFile();
-        if (args == null) {
+        if (currentArgs == null) {
             state.markError("No gift video selected.");
             return;
         }
-        state.beginDownload(args.getTitle().isBlank() ? "Gift Video" : args.getTitle());
+        state.beginDownload(currentArgs.getTitle().isBlank() ? "Gift Video" : currentArgs.getTitle());
         BackgroundTask.run("video-download",
-                () -> videoService.downloadVideo(args, progress ->
+                () -> videoService.downloadVideo(currentArgs, progress ->
                         Platform.runLater(() -> state.downloadProgressProperty().set(progress))),
                 this::startPlayback,
                 error -> state.markError(extractMessage(error, "Could not load the gift video.")));
@@ -114,12 +141,11 @@ public final class VideoPlayerController implements NavigationAware<VideoScreenA
             MediaPlayer player = new MediaPlayer(media);
             this.mediaPlayer = player;
             mediaView.setMediaPlayer(player);
+            player.muteProperty().bind(state.mutedProperty());
 
             player.setOnReady(() -> {
                 state.markReady(videoFile);
-                updateTimeText(player.getCurrentTime(), player.getTotalDuration());
-                player.play();
-                state.playingProperty().set(true);
+                updateTimeText(Duration.ZERO, player.getTotalDuration());
             });
             player.currentTimeProperty().addListener((obs, oldTime, newTime) ->
                     updateTimeText(newTime, player.getTotalDuration()));
@@ -156,6 +182,14 @@ public final class VideoPlayerController implements NavigationAware<VideoScreenA
     }
 
     @FXML
+    private void onMuteClicked(ActionEvent event) {
+        if (!state.readyProperty().get()) {
+            return;
+        }
+        state.mutedProperty().set(!state.mutedProperty().get());
+    }
+
+    @FXML
     private void onReplayClicked(ActionEvent event) {
         if (mediaPlayer == null || !state.readyProperty().get()) {
             return;
@@ -183,6 +217,7 @@ public final class VideoPlayerController implements NavigationAware<VideoScreenA
             mediaView.setMediaPlayer(null);
         }
         if (mediaPlayer != null) {
+            mediaPlayer.muteProperty().unbind();
             mediaPlayer.stop();
             mediaPlayer.dispose();
             mediaPlayer = null;

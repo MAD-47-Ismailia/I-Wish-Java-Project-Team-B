@@ -65,6 +65,8 @@ public final class SendVideoController implements NavigationAware<VideoScreenArg
         itemTitleLabel.textProperty().bind(state.itemTitleProperty());
         fileLabel.textProperty().bind(state.fileDescriptionProperty());
         uploadProgressBar.progressProperty().bind(state.progressProperty());
+        uploadProgressBar.visibleProperty().bind(state.busyProperty().or(state.uploadedProperty()));
+        uploadProgressBar.managedProperty().bind(state.busyProperty().or(state.uploadedProperty()));
         errorLabel.textProperty().bind(state.errorTextProperty());
         statusLabel.textProperty().bind(state.statusTextProperty());
 

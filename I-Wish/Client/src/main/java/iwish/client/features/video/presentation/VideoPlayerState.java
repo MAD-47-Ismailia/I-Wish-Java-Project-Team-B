@@ -17,6 +17,7 @@ public final class VideoPlayerState {
     private final DoubleProperty downloadProgress = new SimpleDoubleProperty(0.0);
     private final BooleanProperty loading = new SimpleBooleanProperty(true);
     private final BooleanProperty playing = new SimpleBooleanProperty(false);
+    private final BooleanProperty muted = new SimpleBooleanProperty(false);
     private final BooleanProperty ready = new SimpleBooleanProperty(false);
     private Path downloadedFile;
 
@@ -28,6 +29,7 @@ public final class VideoPlayerState {
         downloadProgress.set(0.0);
         loading.set(true);
         playing.set(false);
+        muted.set(false);
         ready.set(false);
     }
 
@@ -77,6 +79,10 @@ public final class VideoPlayerState {
 
     public BooleanProperty playingProperty() {
         return playing;
+    }
+
+    public BooleanProperty mutedProperty() {
+        return muted;
     }
 
     public BooleanProperty readyProperty() {

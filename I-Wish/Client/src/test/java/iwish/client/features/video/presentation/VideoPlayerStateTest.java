@@ -24,9 +24,15 @@ class VideoPlayerStateTest {
         assertTrue(state.readyProperty().get());
         assertEquals(downloaded, state.getDownloadedFile());
 
+        state.mutedProperty().set(true);
+        assertTrue(state.mutedProperty().get());
+
         state.markError("Playback error");
         assertFalse(state.readyProperty().get());
         assertFalse(state.loadingProperty().get());
         assertEquals("Playback error", state.errorTextProperty().get());
+
+        state.beginDownload("Retry Item");
+        assertFalse(state.mutedProperty().get());
     }
 }

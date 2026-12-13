@@ -6,22 +6,29 @@ import iwish.client.core.navigation.NavigationAware;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.navigation.VideoScreenArgs;
+import iwish.client.core.presentation.AvatarView;
 import iwish.client.core.presentation.Motion;
+import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.friends.application.Friend;
 import iwish.client.features.wishlist.application.WishlistService;
 import iwish.common.wishlist.FriendWishItem;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Objects;
 import javafx.beans.binding.Bindings;
+import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.controlsfx.control.GridCell;
 import org.controlsfx.control.GridView;
@@ -33,6 +40,8 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
     private final Navigator navigator;
     private final WishlistService wishlistService;
     private final FriendWishlistState state = new FriendWishlistState();
+    private final AvatarView avatarView = new AvatarView(ResponsiveLayout.AVATAR_MEDIUM);
+    private final Label presenceDot = new Label();
     private Friend friend;
 
     @FXML
@@ -42,7 +51,49 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
     private Label breadcrumbLabel;
 
     @FXML
+    private StackPane avatarHost;
+
+    @FXML
+    private Label friendNameLabel;
+
+    @FXML
+    private Label friendMetaLabel;
+
+    @FXML
+    private Button directChatButton;
+
+    @FXML
+    private ToggleGroup statusFilterGroup;
+
+    @FXML
+    private ToggleButton allFilterButton;
+
+    @FXML
+    private ToggleButton openFilterButton;
+
+    @FXML
+    private ToggleButton fundedFilterButton;
+
+    @FXML
+    private ToggleButton boughtFilterButton;
+
+    @FXML
+    private Label remainingTotalLabel;
+
+    @FXML
     private GridView<FriendWishItem> friendWishlistGridView;
+
+    @FXML
+    private VBox emptyBox;
+
+    @FXML
+    private Label emptyTitleLabel;
+
+    @FXML
+    private Label emptySubtitleLabel;
+
+    @FXML
+    private Label secrecyLabel;
 
     @FXML
     private Label statusLabel;
@@ -54,26 +105,60 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
 
     @FXML
     private void initialize() {
-        WishlistUiSupport.configureGrid(friendWishlistGridView, state.getItems(), grid -> new FriendWishCardCell());
+        if (avatarHost != null) {
+            avatarHost.getChildren().setAll(avatarView, presenceDot);
+            StackPane.setAlignment(presenceDot, Pos.BOTTOM_RIGHT);
+        }
+        WishlistUiSupport.configureGrid(
+                friendWishlistGridView, state.getVisibleItems(), grid -> new FriendWishCardCell());
         friendWishlistGridView.setCellHeight(FRIEND_CARD_HEIGHT);
         WishlistUiSupport.bindStatusLabel(statusLabel, state.statusTextProperty(), state.statusIsErrorProperty());
+
+        configureFilters();
+        state.getVisibleItems().addListener((ListChangeListener<FriendWishItem>) change -> refreshEmptyState());
+    }
+
+    private void configureFilters() {
+        if (statusFilterGroup == null) {
+            return;
+        }
+        allFilterButton.setUserData(FriendWishlistState.StatusFilter.ALL);
+        openFilterButton.setUserData(FriendWishlistState.StatusFilter.OPEN);
+        fundedFilterButton.setUserData(FriendWishlistState.StatusFilter.FUNDED);
+        boughtFilterButton.setUserData(FriendWishlistState.StatusFilter.BOUGHT);
+        statusFilterGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+            if (newToggle == null) {
+                allFilterButton.setSelected(true);
+                state.setFilter(FriendWishlistState.StatusFilter.ALL);
+                return;
+            }
+            Object data = newToggle.getUserData();
+            if (data instanceof FriendWishlistState.StatusFilter selected) {
+                state.setFilter(selected);
+            }
+        });
     }
 
     @Override
     public void onNavigated(Friend friend) {
         this.friend = friend;
         if (friend == null) {
-            state.setItems(java.util.List.of());
+            state.setItems(List.of());
             state.setError("Select a friend first to view their wish list.");
+            if (directChatButton != null) {
+                directChatButton.setDisable(true);
+            }
             return;
         }
         String name = friend.displayName();
-        if (titleLabel != null) {
-            titleLabel.setText(name + "'s Wish List");
-        }
-        if (breadcrumbLabel != null) {
-            breadcrumbLabel.setText("i-Wish Desktop / Friends / " + name);
-        }
+        titleLabel.setText(name + "'s Wish List");
+        breadcrumbLabel.setText("i-Wish Desktop / Friends / " + name);
+        friendNameLabel.setText(name);
+        avatarView.setAvatar(friend.avatar(), name);
+        presenceDot.getStyleClass().setAll(friend.online() ? "presence-dot-online" : "presence-dot-offline");
+        friendMetaLabel.setText((friend.online() ? "Online" : "Offline") + " • " + friend.email());
+        secrecyLabel.setText("Owner Secrecy Active — " + name
+                + " cannot see contributions, progress, or secret gift chats until a video marks an item Bought.");
         load(friend);
     }
 
@@ -85,17 +170,51 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
                 items -> {
                     state.busyProperty().set(false);
                     state.setItems(items);
-                    if (items.isEmpty()) {
-                        state.setSuccess(target.displayName() + " has no items in their wish list yet.");
-                    } else {
-                        state.setSuccess("");
-                    }
+                    updateSummary(items);
+                    refreshEmptyState();
+                    state.setSuccess("");
                 },
                 error -> {
                     state.busyProperty().set(false);
                     state.setError(WishlistUiSupport.errorMessage(error,
                             "Could not load " + target.displayName() + "'s wish list."));
                 });
+    }
+
+    private void updateSummary(List<FriendWishItem> items) {
+        if (remainingTotalLabel != null) {
+            remainingTotalLabel.setText("Remaining Across Open: " + WishlistUiSupport.formatPrice(state.totalRemaining()));
+        }
+        if (friend != null && friendMetaLabel != null) {
+            friendMetaLabel.setText((friend.online() ? "Online" : "Offline") + " • " + items.size() + " wishes");
+        }
+    }
+
+    private void refreshEmptyState() {
+        if (state.busyProperty().get()) {
+            return;
+        }
+        boolean empty = state.getVisibleItems().isEmpty();
+        if (empty && emptyTitleLabel != null && emptySubtitleLabel != null) {
+            if (state.getItems().isEmpty()) {
+                String name = friend == null ? "This friend" : friend.displayName();
+                emptyTitleLabel.setText("No wishes yet");
+                emptySubtitleLabel.setText(name + " has not added any items to their wish list yet.");
+            } else {
+                emptyTitleLabel.setText("No matching wishes");
+                emptySubtitleLabel.setText("Try selecting another status filter above.");
+            }
+        }
+        WishlistUiSupport.toggleEmptyState(emptyBox, friendWishlistGridView, empty);
+    }
+
+    @FXML
+    private void onDirectChatClicked(ActionEvent event) {
+        if (friend == null) {
+            return;
+        }
+        navigator.navigateTo(Screen.CHAT_ROOM,
+                ChatRoomArgs.direct(friend.userId(), friend.displayName(), friend.avatar()));
     }
 
     private void openContribute() {
@@ -139,7 +258,7 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
 
         private FriendWishCardCell() {
             priorityLabel.getStyleClass().add("card-chip");
-            statusChip.getStyleClass().add("card-status-chip");
+            statusChip.getStyleClass().add("status-chip-open");
             nameLabel.getStyleClass().add("grid-card-title");
             nameLabel.setWrapText(true);
             noteLabel.getStyleClass().add("grid-card-note");
@@ -148,9 +267,9 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
             progressBar.getStyleClass().add("contribution-progress");
             progressBar.setMaxWidth(Double.MAX_VALUE);
 
-            contributeButton.getStyleClass().add("primary-button");
-            videoButton.getStyleClass().add("primary-button");
-            secretChatButton.getStyleClass().add("secondary-button");
+            contributeButton.getStyleClass().addAll("primary-button", "card-action-btn");
+            videoButton.getStyleClass().addAll("primary-button", "card-action-btn");
+            secretChatButton.getStyleClass().addAll("secondary-button", "card-action-btn");
             Motion.attachButtonEffects(contributeButton);
             Motion.attachButtonEffects(videoButton);
             Motion.attachButtonEffects(secretChatButton);
@@ -204,6 +323,7 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
             }
             priorityLabel.setText("Priority " + item.getPriority());
             statusChip.setText(item.getStatus());
+            WishlistUiSupport.applyStatusChipStyle(statusChip, item.getStatus());
             nameLabel.setText(item.getProductName());
             String note = item.getNote();
             noteLabel.setText(note == null || note.isBlank() ? "No note added." : note);
@@ -213,7 +333,6 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
             moneyLabel.setText(WishlistUiSupport.formatPrice(collected) + " of "
                     + WishlistUiSupport.formatPrice(item.getTargetPrice())
                     + "  ·  " + WishlistUiSupport.formatPrice(remaining) + " left");
-            progressBar.setProgress(0.0);
             Motion.animateProgress(progressBar, FriendWishlistState.progressFor(item));
 
             String status = item.getStatus();
