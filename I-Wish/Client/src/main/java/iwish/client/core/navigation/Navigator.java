@@ -764,10 +764,10 @@ public final class Navigator {
             return new FriendRequestsController(this, appContext.getFriendsService());
         }
         if (controllerClass == WishlistController.class) {
-            return new WishlistController(this);
+            return new WishlistController(this, appContext.getWishlistService());
         }
         if (controllerClass == CatalogController.class) {
-            return new CatalogController(this);
+            return new CatalogController(this, appContext.getWishlistService());
         }
         if (controllerClass == ChatListController.class) {
             return new ChatListController(this, appContext.getFriendsService());
