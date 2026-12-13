@@ -17,7 +17,7 @@
                   <Label styleClass="page-breadcrumb" text="i-Wish Desktop / My Wish List" />
                </children>
             </VBox>
-            <Button onAction="#onClearUnpaidButtonClicked" styleClass="secondary-button" text="Clear unpaid" />
+            <Button fx:id="clearUnpaidButton" onAction="#onClearUnpaidButtonClicked" styleClass="secondary-button" text="Clear unpaid" />
             <Button onAction="#onBrowseCatalogButtonClicked" styleClass="primary-button" text="Browse catalog" />
          </children>
       </HBox>

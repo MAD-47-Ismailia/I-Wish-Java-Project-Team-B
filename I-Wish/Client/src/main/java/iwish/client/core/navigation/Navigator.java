@@ -12,12 +12,14 @@ import iwish.client.features.auth.presentation.SessionNoticeController;
 import iwish.client.features.chat.presentation.ChatListController;
 import iwish.client.features.chat.presentation.ChatRoomController;
 import iwish.client.features.contribution.presentation.ContributeController;
+import iwish.client.features.friends.application.Friend;
 import iwish.client.features.friends.presentation.AddFriendController;
 import iwish.client.features.friends.presentation.FriendRequestsController;
 import iwish.client.features.friends.presentation.FriendsController;
 import iwish.client.features.friends.presentation.HomeController;
 import iwish.client.features.notification.presentation.NotificationsController;
 import iwish.client.features.wishlist.presentation.CatalogController;
+import iwish.client.features.wishlist.presentation.FriendWishlistController;
 import iwish.client.features.wishlist.presentation.WishlistController;
 import iwish.common.auth.User;
 import iwish.common.chat.ChatRoomType;
@@ -144,6 +146,10 @@ public final class Navigator {
         Object effectiveArgs = args;
         if (effectiveScreen == Screen.CHAT_ROOM && !(effectiveArgs instanceof ChatRoomArgs)) {
             effectiveScreen = Screen.CHAT_LIST;
+            effectiveArgs = null;
+        }
+        if (effectiveScreen == Screen.FRIEND_WISHLIST && !(effectiveArgs instanceof Friend)) {
+            effectiveScreen = Screen.FRIENDS;
             effectiveArgs = null;
         }
 
@@ -635,7 +641,7 @@ public final class Navigator {
 
     private static Screen mapSidebarSection(Screen screen) {
         return switch (screen) {
-            case ADD_FRIEND, FRIEND_REQUESTS -> Screen.FRIENDS;
+            case ADD_FRIEND, FRIEND_REQUESTS, FRIEND_WISHLIST -> Screen.FRIENDS;
             case CHAT_ROOM -> Screen.CHAT_LIST;
             default -> screen;
         };
@@ -764,10 +770,13 @@ public final class Navigator {
             return new FriendRequestsController(this, appContext.getFriendsService());
         }
         if (controllerClass == WishlistController.class) {
-            return new WishlistController(this);
+            return new WishlistController(this, appContext.getWishlistService());
         }
         if (controllerClass == CatalogController.class) {
-            return new CatalogController(this);
+            return new CatalogController(this, appContext.getWishlistService());
+        }
+        if (controllerClass == FriendWishlistController.class) {
+            return new FriendWishlistController(this, appContext.getWishlistService());
         }
         if (controllerClass == ChatListController.class) {
             return new ChatListController(this, appContext.getFriendsService());
