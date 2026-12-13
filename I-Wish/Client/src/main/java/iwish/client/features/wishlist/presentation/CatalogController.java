@@ -16,7 +16,6 @@ import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -34,9 +33,6 @@ public final class CatalogController {
     private GridView<CatalogProduct> catalogGridView;
 
     @FXML
-    private TextField noteField;
-
-    @FXML
     private Label statusLabel;
 
     public CatalogController(Navigator navigator, WishlistService wishlistService) {
@@ -48,9 +44,6 @@ public final class CatalogController {
     private void initialize() {
         WishlistUiSupport.configureGrid(catalogGridView, state.getItems(), grid -> new CatalogCardCell());
         WishlistUiSupport.bindStatusLabel(statusLabel, state.statusTextProperty(), state.statusIsErrorProperty());
-        if (noteField != null) {
-            noteField.disableProperty().bind(state.busyProperty());
-        }
         load();
     }
 
@@ -78,17 +71,13 @@ public final class CatalogController {
         if (product == null || state.busyProperty().get() || state.isInWishlist(product.getProductId())) {
             return;
         }
-        String note = noteField == null ? null : noteField.getText();
         state.busyProperty().set(true);
         state.setSuccess("");
         BackgroundTask.run("wishlist-add",
-                () -> wishlistService.addToWishlist(product.getProductId(), note),
+                () -> wishlistService.addToWishlist(product.getProductId(), null),
                 wishItemId -> {
                     state.busyProperty().set(false);
                     state.markAdded(product.getProductId());
-                    if (noteField != null) {
-                        noteField.clear();
-                    }
                     state.setSuccess("Added \"" + product.getName() + "\" to your wish list.");
                 },
                 error -> {
