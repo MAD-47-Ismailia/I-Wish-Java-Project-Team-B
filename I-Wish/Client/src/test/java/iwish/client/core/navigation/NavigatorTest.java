@@ -79,6 +79,19 @@ class NavigatorTest {
         assertEquals(Screen.LOGIN, navigator.getCurrentScreen().orElseThrow());
     }
 
+    @Test
+    void navigateTo_profileAndBack_opensProfileAndReturnsToPrevious() {
+        Navigator navigator = new Navigator((screen, args, animate) -> new Object());
+
+        navigator.navigateTo(Screen.HOME, null);
+        navigator.navigateTo(Screen.PROFILE, null);
+        assertEquals(Screen.PROFILE, navigator.getCurrentScreen().orElseThrow());
+        assertTrue(navigator.canGoBack());
+
+        assertTrue(navigator.back());
+        assertEquals(Screen.HOME, navigator.getCurrentScreen().orElseThrow());
+    }
+
     private static final class RecordingController implements NavigationAware<ChatRoomArgs> {
         private ChatRoomArgs lastArgs;
 

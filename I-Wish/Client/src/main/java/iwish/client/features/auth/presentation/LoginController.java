@@ -13,6 +13,7 @@ import javafx.animation.Animation;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Control;
@@ -21,14 +22,16 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-
 
 public final class LoginController implements ScreenLifecycle {
 
-    private static final double GIFT_ICON_SCALE = 1.20;
+    private static final double GIFT_ICON_SCALE = 1.46;
+    private static final double NARROW_HIDE_HERO_THRESHOLD = 880.0;
 
     private final Navigator navigator;
     private final AuthService authService;
@@ -37,6 +40,21 @@ public final class LoginController implements ScreenLifecycle {
 
     @FXML
     private GridPane authCard;
+
+    @FXML
+    private ColumnConstraints heroColumn;
+
+    @FXML
+    private ColumnConstraints formColumn;
+
+    @FXML
+    private VBox heroPanel;
+
+    @FXML
+    private StackPane heroIllustrationBox;
+
+    @FXML
+    private VBox formPanel;
 
     @FXML
     private Region giftIcon;
@@ -126,6 +144,48 @@ public final class LoginController implements ScreenLifecycle {
         Motion.attachButtonEffects(retryButton);
         Motion.enterCard(authCard);
         giftAnimation = Motion.startGiftFloat(giftIcon, GIFT_ICON_SCALE);
+
+        authCard.sceneProperty().addListener((obs, oldScene, newScene) -> bindResponsiveCard(newScene));
+        if (authCard.getScene() != null) {
+            bindResponsiveCard(authCard.getScene());
+        }
+    }
+
+    private void bindResponsiveCard(Scene scene) {
+        if (scene == null) {
+            return;
+        }
+        applyResponsiveCardLayout(scene.getWidth(), scene.getHeight());
+        scene.widthProperty().addListener((obs, o, newW) ->
+                applyResponsiveCardLayout(newW.doubleValue(), scene.getHeight()));
+        scene.heightProperty().addListener((obs, o, newH) ->
+                applyResponsiveCardLayout(scene.getWidth(), newH.doubleValue()));
+    }
+
+    private void applyResponsiveCardLayout(double width, double height) {
+        if (width <= 0) {
+            return;
+        }
+        boolean compactWidth = width < NARROW_HIDE_HERO_THRESHOLD;
+        heroPanel.setVisible(!compactWidth);
+        heroPanel.setManaged(!compactWidth);
+        if (compactWidth) {
+            heroColumn.setPercentWidth(0.0);
+            formColumn.setPercentWidth(100.0);
+            authCard.setMaxWidth(480.0);
+            authCard.setPrefWidth(Math.min(460.0, Math.max(340.0, width - 64.0)));
+            formPanel.getStyleClass().add("form-panel-solo");
+        } else {
+            heroColumn.setPercentWidth(48.0);
+            formColumn.setPercentWidth(52.0);
+            authCard.setMaxWidth(840.0);
+            authCard.setPrefWidth(Math.min(820.0, Math.max(660.0, width - 80.0)));
+            formPanel.getStyleClass().remove("form-panel-solo");
+
+            double scaleFactor = Math.max(0.75, Math.min(1.05, Math.min(width / 1024.0, Math.max(height, 600.0) / 680.0)));
+            heroIllustrationBox.setScaleX(scaleFactor);
+            heroIllustrationBox.setScaleY(scaleFactor);
+        }
     }
 
     @Override

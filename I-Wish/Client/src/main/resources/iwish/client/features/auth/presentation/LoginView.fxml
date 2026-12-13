@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import iwish.client.core.presentation.BrandMark?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
@@ -20,22 +21,22 @@
    <content>
       <StackPane styleClass="auth-page">
          <children>
-            <GridPane fx:id="authCard" maxWidth="840.0" minWidth="680.0" prefWidth="820.0" styleClass="auth-card">
+            <GridPane fx:id="authCard" maxWidth="840.0" minWidth="360.0" prefWidth="800.0" styleClass="auth-card">
                <columnConstraints>
-                  <ColumnConstraints hgrow="ALWAYS" percentWidth="48.0" />
-                  <ColumnConstraints hgrow="ALWAYS" percentWidth="52.0" />
+                  <ColumnConstraints fx:id="heroColumn" hgrow="ALWAYS" percentWidth="48.0" />
+                  <ColumnConstraints fx:id="formColumn" hgrow="ALWAYS" percentWidth="52.0" />
                </columnConstraints>
                <rowConstraints>
                   <RowConstraints vgrow="ALWAYS" />
                </rowConstraints>
                <children>
-                  <!-- Left decorative hero panel -->
-                  <VBox spacing="18.0" styleClass="hero-panel" GridPane.columnIndex="0">
+                  <VBox fx:id="heroPanel" spacing="18.0" styleClass="hero-panel" GridPane.columnIndex="0">
                      <children>
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                            <children>
                               <HBox alignment="CENTER" spacing="6.0" styleClass="hero-badge">
                                  <children>
+                                    <BrandMark prefHeight="14.0" prefWidth="14.0" />
                                     <Label styleClass="hero-badge-text" text="COLLABORATIVE GIFTING" />
                                  </children>
                               </HBox>
@@ -48,7 +49,7 @@
 
                         <HBox alignment="CENTER">
                            <children>
-                              <StackPane alignment="CENTER" maxHeight="116.0" maxWidth="140.0" minHeight="116.0" minWidth="140.0" styleClass="hero-illustration-box">
+                              <StackPane fx:id="heroIllustrationBox" alignment="CENTER" maxHeight="152.0" maxWidth="176.0" minHeight="110.0" minWidth="128.0" prefHeight="146.0" prefWidth="170.0" styleClass="hero-illustration-box">
                                  <children>
                                     <Region fx:id="giftIcon" styleClass="gift-icon" />
                                  </children>
@@ -71,8 +72,9 @@
                            </children>
                         </HBox>
                      </children>
-                  </VBox>                  <!-- Right Sign-In form panel -->
-                  <VBox spacing="14.0" styleClass="form-panel" GridPane.columnIndex="1">
+                  </VBox>
+
+                  <VBox fx:id="formPanel" spacing="14.0" styleClass="form-panel" GridPane.columnIndex="1">
                      <children>
                         <HBox spacing="4.0" styleClass="tab-bar">
                            <children>
@@ -86,7 +88,12 @@
                               <Insets top="4.0" />
                            </padding>
                            <children>
-                              <Label styleClass="card-title" text="Welcome back" />
+                              <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                 <children>
+                                    <BrandMark />
+                                    <Label styleClass="card-title" text="Welcome back" />
+                                 </children>
+                              </HBox>
                               <Label styleClass="card-subtitle" text="Sign in with your email and password to access your wish list and friends." wrapText="true" />
                            </children>
                         </VBox>

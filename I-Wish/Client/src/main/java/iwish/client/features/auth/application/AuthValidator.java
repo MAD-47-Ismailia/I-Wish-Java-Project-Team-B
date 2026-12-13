@@ -105,6 +105,24 @@ public final class AuthValidator {
         return validateBirthDate(birthDate, LocalDate.now());
     }
 
+    public String validateOptionalBirthDate(LocalDate birthDate) {
+        return validateOptionalBirthDate(birthDate, LocalDate.now());
+    }
+
+    public String validateOptionalBirthDate(LocalDate birthDate, LocalDate today) {
+        if (birthDate == null) {
+            return null;
+        }
+        LocalDate effectiveToday = today == null ? LocalDate.now() : today;
+        if (birthDate.isAfter(effectiveToday)) {
+            return "Birth date cannot be in the future.";
+        }
+        if (birthDate.isBefore(LocalDate.of(1900, 1, 1))) {
+            return "Birth date cannot be earlier than 1900-01-01.";
+        }
+        return null;
+    }
+
     public String validateBirthDate(LocalDate birthDate, LocalDate today) {
         if (birthDate == null || today == null) {
             return MSG_BIRTH_DATE;

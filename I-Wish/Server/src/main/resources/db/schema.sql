@@ -7,6 +7,7 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     full_name     VARCHAR(100) NOT NULL,
     birth_date    DATE,
+    avatar        BLOB(65536),
     avatar_url    VARCHAR(500),
     role          VARCHAR(10)  NOT NULL DEFAULT 'USER',
     is_active     BOOLEAN      NOT NULL DEFAULT TRUE,

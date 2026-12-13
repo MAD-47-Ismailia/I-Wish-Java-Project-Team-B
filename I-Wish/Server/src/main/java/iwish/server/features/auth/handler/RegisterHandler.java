@@ -28,7 +28,12 @@ public final class RegisterHandler implements RequestHandler {
                     "Expected RegisterRequest payload.");
         }
         try {
-            User user = authService.register(payload.getFullName(), payload.getEmail(), payload.getPassword());
+            User user = authService.register(
+                    payload.getFullName(),
+                    payload.getEmail(),
+                    payload.getPassword(),
+                    payload.getAvatar(),
+                    payload.getBirthDate());
             return Response.ok(MessageType.AUTH_REGISTER, request.getRequestId(), user);
         } catch (AuthService.AuthException ex) {
             return Response.error(

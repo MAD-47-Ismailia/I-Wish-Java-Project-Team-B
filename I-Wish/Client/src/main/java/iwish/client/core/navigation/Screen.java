@@ -5,6 +5,7 @@ public enum Screen {
     REGISTER("/iwish/client/features/auth/presentation/RegisterView.fxml"),
     SESSION_REPLACED("/iwish/client/features/auth/presentation/SessionNoticeView.fxml"),
     CONNECTION_LOST("/iwish/client/features/auth/presentation/SessionNoticeView.fxml"),
+    PROFILE("/iwish/client/features/profile/presentation/ProfileView.fxml"),
     CHAT_LIST("/iwish/client/features/chat/presentation/ChatListView.fxml"),
     CHAT_ROOM("/iwish/client/features/chat/presentation/ChatRoomView.fxml"),
     NOTIFICATIONS("/iwish/client/features/notification/presentation/NotificationsView.fxml"),
