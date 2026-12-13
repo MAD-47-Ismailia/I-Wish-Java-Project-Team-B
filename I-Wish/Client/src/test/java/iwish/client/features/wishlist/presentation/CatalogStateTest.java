@@ -43,4 +43,31 @@ class CatalogStateTest {
         assertFalse(state.statusIsErrorProperty().get());
         assertEquals("Loaded", state.statusTextProperty().get());
     }
+
+    @Test
+    void filteringBySearchAndCategory_updatesVisibleItemsAndCategories() {
+        CatalogState state = new CatalogState();
+        List<CatalogProduct> catalog = List.of(
+                new CatalogProduct(10, 1, "Electronics", "Headphones", "Wireless audio", new BigDecimal("3200.00"), null),
+                new CatalogProduct(11, 2, "Books", "Clean Code", "Craftsmanship handbook", new BigDecimal("700.00"), null),
+                new CatalogProduct(12, 1, "Electronics", "Mechanical Keyboard", "RGB switches", new BigDecimal("2100.00"), null));
+
+        state.setCatalog(catalog, List.of());
+
+        assertEquals(List.of("All", "Books", "Electronics"), List.copyOf(state.getCategories()));
+        assertEquals(3, state.getVisibleItems().size());
+        assertFalse(state.hasActiveFilter());
+
+        state.setSelectedCategory("Electronics");
+        assertEquals(2, state.getVisibleItems().size());
+        assertTrue(state.hasActiveFilter());
+
+        state.setSearchQuery("wireless");
+        assertEquals(1, state.getVisibleItems().size());
+        assertEquals(10, state.getVisibleItems().get(0).getProductId());
+
+        state.clearFilters();
+        assertEquals(3, state.getVisibleItems().size());
+        assertFalse(state.hasActiveFilter());
+    }
 }

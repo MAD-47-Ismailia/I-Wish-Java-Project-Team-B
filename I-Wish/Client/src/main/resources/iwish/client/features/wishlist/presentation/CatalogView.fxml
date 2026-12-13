@@ -2,7 +2,10 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import org.controlsfx.control.GridView?>
@@ -22,14 +25,32 @@
       </HBox>
       <VBox styleClass="wishlist-panel" VBox.vgrow="ALWAYS">
          <children>
-            <Label styleClass="help-text" text="Pick items from the catalog to add to your wish list." wrapText="true" />
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+               <children>
+                  <Label styleClass="help-text" text="Pick items from the catalog to add to your wish list." wrapText="true" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Label fx:id="countLabel" styleClass="help-text" text="" />
+               </children>
+            </HBox>
+            <VBox spacing="10.0">
+               <children>
+                  <HBox alignment="CENTER_LEFT" spacing="10.0">
+                     <children>
+                        <TextField fx:id="searchField" promptText="Search gifts by name or description..." styleClass="field-input" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="clearFiltersButton" managed="false" onAction="#onClearFiltersClicked" styleClass="secondary-button" text="Reset" visible="false" />
+                     </children>
+                  </HBox>
+                  <FlowPane fx:id="categoryFilterPane" hgap="8.0" vgap="6.0" />
+               </children>
+            </VBox>
             <StackPane VBox.vgrow="ALWAYS">
                <children>
                   <GridView fx:id="catalogGridView" styleClass="card-grid-view" />
                   <VBox fx:id="emptyBox" alignment="CENTER" managed="false" spacing="8.0" styleClass="empty-state-box" visible="false">
                      <children>
-                        <Label styleClass="grid-card-title" text="No catalog items available" />
-                        <Label styleClass="empty-state-text" text="Ask the server admin to add or activate catalog items." wrapText="true" />
+                        <Label fx:id="emptyTitleLabel" styleClass="grid-card-title" text="No catalog items available" />
+                        <Label fx:id="emptySubtitleLabel" styleClass="empty-state-text" text="Ask the server admin to add or activate catalog items." wrapText="true" />
+                        <Button fx:id="emptyResetButton" managed="false" onAction="#onClearFiltersClicked" styleClass="secondary-button" text="Show all gifts" visible="false" />
                      </children>
                   </VBox>
                </children>
