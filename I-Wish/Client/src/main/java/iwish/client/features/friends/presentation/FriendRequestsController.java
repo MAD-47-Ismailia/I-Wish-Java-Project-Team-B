@@ -6,7 +6,7 @@ import iwish.client.core.navigation.Screen;
 import iwish.client.features.friends.application.FriendRequest;
 import iwish.client.features.friends.application.FriendsService;
 import java.util.Objects;
-import java.util.function.IntConsumer;
+import java.util.function.Consumer;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -70,7 +70,7 @@ public final class FriendRequestsController {
         answer(friendsService::declineFriendRequest, "Declined the request from ");
     }
 
-    private void answer(IntConsumer action, String doneText) {
+    private void answer(Consumer<FriendRequest> action, String doneText) {
         FriendRequest request = requestsListView.getSelectionModel().getSelectedItem();
         if (request == null) {
             return;
@@ -79,7 +79,7 @@ public final class FriendRequestsController {
         state.errorProperty().set("");
         BackgroundTask.run("friends-answer-request",
                 () -> {
-                    action.accept(request.requestId());
+                    action.accept(request);
                     return friendsService.listFriendRequests();
                 },
                 requests -> {

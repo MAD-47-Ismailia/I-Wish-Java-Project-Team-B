@@ -2,57 +2,60 @@ package iwish.client.features.friends.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import iwish.client.core.network.FakeTransport;
+import iwish.client.core.network.ServiceException;
+import iwish.common.friends.FriendDto;
+import iwish.common.friends.FriendRequestDto;
+import iwish.common.friends.FriendUserRequest;
+import iwish.common.friends.SendFriendRequest;
+import iwish.common.protocol.ErrorCode;
+import iwish.common.protocol.MessageType;
+import iwish.common.protocol.Response;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class FriendsServiceTest {
 
-    private FriendsService service() {
-        return new FriendsService(
-                List.of(new Friend(2, "Mariam", "mariam@iwish.local", true)),
-                List.of(new FriendRequest(1, 6, "Sara", "sara@iwish.local")));
+    @Test
+    void listFriends_mapsServerFriends() {
+        FakeTransport server = new FakeTransport().on(MessageType.FRIENDS_LIST, r -> Response.ok(r.getType(),
+                r.getRequestId(), new ArrayList<>(List.of(new FriendDto(4, "Nada", "nada@iwish.com", true)))));
+        List<Friend> friends = new FriendsService(server).listFriends();
+        assertEquals(List.of(new Friend(4, "Nada", "nada@iwish.com", true)), friends);
     }
 
     @Test
-    void acceptFriendRequest_movesRequestToFriends() {
-        FriendsService service = service();
-        service.acceptFriendRequest(1);
-        assertEquals(0, service.pendingRequestCount());
-        assertEquals(2, service.listFriends().size());
+    void listFriendRequests_mapsServerRequests() {
+        FakeTransport server = new FakeTransport().on(MessageType.FRIENDS_LIST_REQUESTS, r -> Response.ok(r.getType(),
+                r.getRequestId(), new ArrayList<>(List.of(new FriendRequestDto(9, 5, "Sara", "sara@iwish.com")))));
+        FriendsService service = new FriendsService(server);
+        assertEquals(List.of(new FriendRequest(9, 5, "Sara", "sara@iwish.com")), service.listFriendRequests());
+        assertEquals(1, service.pendingRequestCount());
     }
 
     @Test
-    void declineFriendRequest_removesRequestOnly() {
-        FriendsService service = service();
-        service.declineFriendRequest(1);
-        assertEquals(0, service.pendingRequestCount());
-        assertEquals(1, service.listFriends().size());
-        assertThrows(IllegalStateException.class, () -> service.declineFriendRequest(1));
+    void sendFriendRequest_sendsNormalizedEmail() {
+        FakeTransport server = new FakeTransport();
+        new FriendsService(server).sendFriendRequest("  Omar@IWish.com ");
+        assertEquals(new SendFriendRequest("omar@iwish.com"),
+                server.sent(MessageType.FRIENDS_SEND_REQUEST).get(0).getPayload());
     }
 
     @Test
-    void sendFriendRequest_existingFriendOrDuplicate_throws() {
-        FriendsService service = service();
-        assertThrows(IllegalStateException.class, () -> service.sendFriendRequest(" MARIAM@iwish.local "));
-        service.sendFriendRequest("omar@iwish.local");
-        assertTrue(service.isRequestSentTo("Omar@iwish.local"));
-        assertThrows(IllegalStateException.class, () -> service.sendFriendRequest("omar@iwish.local"));
+    void sendFriendRequest_unknownEmail_throwsReadableMessage() {
+        FakeTransport server = new FakeTransport().on(MessageType.FRIENDS_SEND_REQUEST,
+                r -> Response.error(r.getType(), r.getRequestId(), ErrorCode.NOT_FOUND, "x"));
+        ServiceException error = assertThrows(ServiceException.class,
+                () -> new FriendsService(server).sendFriendRequest("nobody@iwish.com"));
+        assertEquals(FriendsService.MSG_NO_SUCH_USER, error.getMessage());
     }
 
     @Test
-    void sendFriendRequest_toSomeoneWhoAskedYou_acceptsTheirRequest() {
-        FriendsService service = service();
-        service.sendFriendRequest("sara@iwish.local");
-        assertEquals(0, service.pendingRequestCount());
-        assertEquals(2, service.listFriends().size());
-    }
-
-    @Test
-    void removeFriend_dropsFriend() {
-        FriendsService service = service();
-        service.removeFriend(2);
-        assertTrue(service.listFriends().isEmpty());
+    void acceptFriendRequest_sendsRequesterId() {
+        FakeTransport server = new FakeTransport();
+        new FriendsService(server).acceptFriendRequest(new FriendRequest(9, 5, "Sara", "sara@iwish.com"));
+        assertEquals(new FriendUserRequest(5), server.sent(MessageType.FRIENDS_ACCEPT).get(0).getPayload());
     }
 }
