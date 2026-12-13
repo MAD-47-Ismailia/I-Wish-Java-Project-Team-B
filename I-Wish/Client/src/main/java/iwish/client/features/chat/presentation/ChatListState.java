@@ -48,6 +48,20 @@ public final class ChatListState {
         return false;
     }
 
+    /** A friend came online or went offline. Returns false if the friend is not in the list. */
+    public boolean setOnline(int friendId, boolean online) {
+        for (int i = 0; i < contacts.size(); i++) {
+            ChatContact contact = contacts.get(i);
+            if (contact.friendId() == friendId) {
+                if (contact.online() != online) {
+                    contacts.set(i, contact.withPresence(online, contact.unreadCount()));
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
     public int totalUnread() {
         int total = 0;
         for (ChatContact contact : contacts) {

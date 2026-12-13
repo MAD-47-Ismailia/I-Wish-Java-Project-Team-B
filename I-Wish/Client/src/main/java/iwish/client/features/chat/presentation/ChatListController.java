@@ -13,6 +13,7 @@ import iwish.client.features.friends.application.Friend;
 import iwish.client.features.friends.application.FriendsService;
 import iwish.common.chat.ChatMessage;
 import iwish.common.chat.ChatRoomSummary;
+import iwish.common.chat.PresenceChange;
 import iwish.common.protocol.Event;
 import iwish.common.protocol.MessageType;
 import java.util.ArrayList;
@@ -44,6 +45,7 @@ public final class ChatListController implements ScreenLifecycle {
     private final ChatService chatService;
     private final EventBus eventBus;
     private Runnable messageReceivedUnsub;
+    private Runnable presenceChangedUnsub;
     private final ChatListState state = new ChatListState();
 
     @FXML
@@ -106,6 +108,10 @@ public final class ChatListController implements ScreenLifecycle {
             messageReceivedUnsub.run();
             messageReceivedUnsub = null;
         }
+        if (presenceChangedUnsub != null) {
+            presenceChangedUnsub.run();
+            presenceChangedUnsub = null;
+        }
     }
 
     private void subscribeToNewMessages() {
@@ -123,6 +129,21 @@ public final class ChatListController implements ScreenLifecycle {
                     @Override
                     public void run() {
                         state.addUnread(message.getSenderId());
+                    }
+                });
+            }
+        });
+        presenceChangedUnsub = eventBus.subscribe(MessageType.EVENT_PRESENCE_CHANGED, new Consumer<Event>() {
+            @Override
+            public void accept(Event event) {
+                if (!(event.getPayload() instanceof PresenceChange change)) {
+                    return;
+                }
+                Platform.runLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        state.setOnline(change.getUserId(), change.isOnline());
+                        onlineCountLabel.setText(state.onlineCount() + " Online");
                     }
                 });
             }

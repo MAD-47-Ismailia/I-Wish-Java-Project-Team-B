@@ -11,6 +11,7 @@ import iwish.server.features.chat.application.ListMessagesUseCase;
 import iwish.server.features.chat.application.ListRoomSummariesUseCase;
 import iwish.server.features.chat.application.MarkRoomReadUseCase;
 import iwish.server.features.chat.application.OpenDirectChatUseCase;
+import iwish.server.features.chat.application.PresenceBroadcaster;
 import iwish.server.features.chat.application.SendMessageUseCase;
 import iwish.server.features.chat.data.JdbcChatRoomRepository;
 import iwish.server.features.chat.data.JdbcMessageRepository;
@@ -45,6 +46,7 @@ public class ChatModule {
         this.sendMessage = new SendMessageUseCase(tx, rooms, messages, guard, sessions);
         this.listRooms = new ListRoomSummariesUseCase(tx, rooms, sessions);
         this.markRead = new MarkRoomReadUseCase(tx, rooms, guard);
+        sessions.setPresenceListener(new PresenceBroadcaster(tx, rooms, PresenceBroadcaster.throughSessions(sessions)));
     }
 
     public void register(RequestDispatcher dispatcher) {
