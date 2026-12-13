@@ -5,10 +5,17 @@ import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.navigation.ScreenLifecycle;
 import iwish.client.core.network.ServiceException;
+import iwish.client.core.presentation.AvatarView;
 import iwish.client.core.presentation.Motion;
+import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.auth.application.AuthService;
 import iwish.client.features.auth.application.AuthValidator;
+import iwish.client.features.auth.application.AvatarImageProcessor;
 import iwish.common.protocol.ErrorCode;
+import java.io.File;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Objects;
 import javafx.animation.PauseTransition;
@@ -17,6 +24,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Control;
+import javafx.scene.control.DateCell;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -24,24 +33,41 @@ import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.stage.Window;
 import javafx.util.Duration;
-
 
 public final class RegisterController implements ScreenLifecycle {
 
     private final Navigator navigator;
     private final AuthService authService;
     private final AuthValidator validator = new AuthValidator();
+    private final AvatarImageProcessor avatarProcessor = new AvatarImageProcessor();
     private final RegisterState state = new RegisterState();
 
     @FXML
     private VBox registerCard;
 
     @FXML
+    private VBox avatarGroup;
+
+    @FXML
+    private AvatarView avatarPreview;
+
+    @FXML
+    private Button chooseAvatarButton;
+
+    @FXML
+    private Hyperlink removeAvatarLink;
+
+    @FXML
+    private Label avatarHint;
+
+    @FXML
     private VBox fullNameGroup;
 
     @FXML
-    private VBox emailGroup;
+    private GridPane emailBirthGrid;
 
     @FXML
     private GridPane passwordsGrid;
@@ -57,6 +83,12 @@ public final class RegisterController implements ScreenLifecycle {
 
     @FXML
     private Label emailHint;
+
+    @FXML
+    private DatePicker birthDatePicker;
+
+    @FXML
+    private Label birthDateHint;
 
     @FXML
     private PasswordField passwordField;
@@ -100,14 +132,17 @@ public final class RegisterController implements ScreenLifecycle {
     @FXML
     private Button registerButton;
 
+    private String defaultAvatarHint;
     private String defaultFullNameHint;
     private String defaultEmailHint;
+    private String defaultBirthDateHint;
     private String defaultPasswordHint;
     private String defaultConfirmPasswordHint;
     private String defaultRegisterButtonText;
 
     private boolean fullNameErrorShown;
     private boolean emailErrorShown;
+    private boolean birthDateErrorShown;
     private boolean passwordErrorShown;
     private boolean confirmPasswordErrorShown;
 
@@ -121,20 +156,30 @@ public final class RegisterController implements ScreenLifecycle {
 
     @FXML
     private void initialize() {
+        defaultAvatarHint = avatarHint.getText();
         defaultFullNameHint = fullNameHint.getText();
         defaultEmailHint = emailHint.getText();
+        defaultBirthDateHint = birthDateHint.getText();
         defaultPasswordHint = passwordHint.getText();
         defaultConfirmPasswordHint = confirmPasswordHint.getText();
         defaultRegisterButtonText = registerButton.getText();
+
+        avatarPreview.setSize(ResponsiveLayout.AVATAR_LARGE);
 
         spinner = new ProgressIndicator();
         spinner.getStyleClass().add("btn-spinner");
 
         fullNameField.textProperty().bindBidirectional(state.fullNameProperty());
         emailField.textProperty().bindBidirectional(state.emailProperty());
+        birthDatePicker.valueProperty().bindBidirectional(state.birthDateProperty());
         showPasswordCheckBox.selectedProperty().bindBidirectional(state.showPasswordProperty());
         passwordField.textProperty().bindBidirectional(passwordTextField.textProperty());
         confirmPasswordField.textProperty().bindBidirectional(confirmPasswordTextField.textProperty());
+
+        removeAvatarLink.visibleProperty().bind(state.hasAvatarProperty());
+        removeAvatarLink.managedProperty().bind(state.hasAvatarProperty());
+
+        configureBirthDatePicker();
 
         state.showPasswordProperty().addListener((obs, wasSelected, isSelected) -> {
             boolean show = Boolean.TRUE.equals(isSelected);
@@ -154,11 +199,12 @@ public final class RegisterController implements ScreenLifecycle {
 
         attachValidationListeners();
 
+        Motion.attachButtonEffects(chooseAvatarButton);
         Motion.attachButtonEffects(registerButton);
         Motion.attachButtonEffects(backLink);
         Motion.attachButtonEffects(retryButton);
         Motion.enterCard(registerCard);
-        Motion.staggerIn(List.of(fullNameGroup, emailGroup, passwordsGrid), 55);
+        Motion.staggerIn(List.of(avatarGroup, fullNameGroup, emailBirthGrid, passwordsGrid), 45);
     }
 
     @Override
@@ -167,6 +213,52 @@ public final class RegisterController implements ScreenLifecycle {
             redirectTransition.stop();
             redirectTransition = null;
         }
+    }
+
+    @FXML
+    private void onChooseAvatarButtonClicked(ActionEvent event) {
+        if (state.busyProperty().get()) {
+            return;
+        }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Choose Profile Picture");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("PNG or JPG Images", "*.png", "*.jpg", "*.jpeg"));
+        Window owner = chooseAvatarButton.getScene() != null ? chooseAvatarButton.getScene().getWindow() : null;
+        File chosen = chooser.showOpenDialog(owner);
+        if (chosen == null) {
+            return;
+        }
+
+        state.busyProperty().set(true);
+        applyHint(avatarHint, defaultAvatarHint, null, chooseAvatarButton);
+        BackgroundTask.run("register-avatar-process",
+                () -> avatarProcessor.process(chosen),
+                bytes -> {
+                    state.busyProperty().set(false);
+                    state.setAvatarBytes(bytes);
+                    state.avatarErrorProperty().set("");
+                    avatarPreview.setAvatar(bytes, state.fullNameProperty().get());
+                    Motion.zoomIn(avatarPreview);
+                    Motion.fadeIn(avatarPreview);
+                },
+                failure -> {
+                    state.busyProperty().set(false);
+                    String msg = failure != null && failure.getMessage() != null && !failure.getMessage().isBlank()
+                            ? failure.getMessage()
+                            : AuthValidator.MSG_AVATAR;
+                    state.avatarErrorProperty().set(msg);
+                    applyHint(avatarHint, defaultAvatarHint, msg, chooseAvatarButton);
+                    Motion.shake(avatarGroup);
+                });
+    }
+
+    @FXML
+    private void onRemoveAvatarLinkClicked(ActionEvent event) {
+        state.setAvatarBytes(null);
+        state.avatarErrorProperty().set("");
+        avatarPreview.setAvatar(null, null);
+        applyHint(avatarHint, defaultAvatarHint, null, chooseAvatarButton);
     }
 
     @FXML
@@ -200,6 +292,7 @@ public final class RegisterController implements ScreenLifecycle {
 
         boolean fullNameValid = validateFullNameField();
         boolean emailValid = validateEmailField();
+        boolean birthDateValid = validateBirthDateField();
         boolean passwordValid = validatePasswordField();
         boolean confirmValid = validateConfirmPasswordField();
 
@@ -211,6 +304,11 @@ public final class RegisterController implements ScreenLifecycle {
         if (!emailValid) {
             emailField.requestFocus();
             Motion.shake(emailField);
+            return;
+        }
+        if (!birthDateValid) {
+            birthDatePicker.requestFocus();
+            Motion.shake(birthDatePicker);
             return;
         }
         if (!passwordValid) {
@@ -226,11 +324,13 @@ public final class RegisterController implements ScreenLifecycle {
 
         String trimmedName = state.fullNameProperty().get().trim();
         String normalizedEmail = validator.normalizeEmail(state.emailProperty().get());
+        LocalDate birthDate = state.birthDateProperty().get();
+        byte[] avatar = state.avatarBytesProperty().get();
         String rawPassword = passwordField.getText();
         state.busyProperty().set(true);
 
         BackgroundTask.run("client-register",
-                () -> authService.register(trimmedName, normalizedEmail, rawPassword),
+                () -> authService.register(trimmedName, normalizedEmail, rawPassword, avatar, birthDate),
                 user -> {
                     state.busyProperty().set(false);
                     passwordField.clear();
@@ -272,6 +372,21 @@ public final class RegisterController implements ScreenLifecycle {
         Motion.shake(registerCard);
     }
 
+    private void configureBirthDatePicker() {
+        birthDatePicker.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    return;
+                }
+                if (item.isAfter(LocalDate.now())) {
+                    setDisable(true);
+                }
+            }
+        });
+    }
+
     private void attachValidationListeners() {
         fullNameField.focusedProperty().addListener((obs, w, focused) -> {
             if (!focused) {
@@ -292,6 +407,22 @@ public final class RegisterController implements ScreenLifecycle {
         emailField.textProperty().addListener((obs, o, n) -> {
             if (emailErrorShown) {
                 validateEmailField();
+            }
+        });
+
+        birthDatePicker.focusedProperty().addListener((obs, w, focused) -> {
+            if (!focused) {
+                validateBirthDateField();
+            }
+        });
+        birthDatePicker.valueProperty().addListener((obs, o, n) -> {
+            if (birthDateErrorShown) {
+                validateBirthDateField();
+            }
+        });
+        birthDatePicker.getEditor().textProperty().addListener((obs, o, n) -> {
+            if (birthDateErrorShown) {
+                validateBirthDateField();
             }
         });
 
@@ -347,6 +478,30 @@ public final class RegisterController implements ScreenLifecycle {
         return error == null;
     }
 
+    private boolean validateBirthDateField() {
+        String raw = birthDatePicker.getEditor().getText();
+        LocalDate candidate = birthDatePicker.getValue();
+        String error = null;
+        if (raw != null && !raw.trim().isEmpty()) {
+            try {
+                candidate = LocalDate.parse(raw.trim(), DateTimeFormatter.ISO_LOCAL_DATE);
+                birthDatePicker.setValue(candidate);
+            } catch (DateTimeParseException ex) {
+                error = "Use yyyy-mm-dd format.";
+            }
+        } else {
+            candidate = null;
+            birthDatePicker.setValue(null);
+        }
+        if (error == null) {
+            error = validator.validateOptionalBirthDate(candidate);
+        }
+        birthDateErrorShown = error != null;
+        state.birthDateErrorProperty().set(error == null ? "" : error);
+        applyHint(birthDateHint, defaultBirthDateHint, error, birthDatePicker);
+        return error == null;
+    }
+
     private boolean validatePasswordField() {
         String error = validator.validateRegistrationPassword(passwordField.getText());
         passwordErrorShown = error != null;
@@ -372,6 +527,7 @@ public final class RegisterController implements ScreenLifecycle {
     }
 
     private void updateBusyUi(boolean busy) {
+        chooseAvatarButton.setDisable(busy);
         registerButton.setDisable(busy);
         backLink.setDisable(busy);
         retryButton.setDisable(busy);

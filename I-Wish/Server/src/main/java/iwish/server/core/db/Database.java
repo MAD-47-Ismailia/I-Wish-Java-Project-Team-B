@@ -58,6 +58,7 @@ public final class Database {
                     conn.setAutoCommit(originalAutoCommit);
                 }
             }
+            migrateUsersColumns(conn);
         } catch (SQLException ex) {
             throw new IllegalStateException("Failed to initialize Derby database at " + jdbcUrl, ex);
         }
@@ -85,6 +86,26 @@ public final class Database {
     private static boolean hasUsersTable(Connection conn) throws SQLException {
         DatabaseMetaData meta = conn.getMetaData();
         try (ResultSet rs = meta.getTables(null, null, "USERS", new String[]{"TABLE"})) {
+            return rs.next();
+        }
+    }
+
+    private static void migrateUsersColumns(Connection conn) throws SQLException {
+        DatabaseMetaData meta = conn.getMetaData();
+        if (!hasColumn(meta, "USERS", "AVATAR")) {
+            try (Statement st = conn.createStatement()) {
+                st.execute("ALTER TABLE USERS ADD COLUMN AVATAR BLOB(65536)");
+            }
+        }
+        if (!hasColumn(meta, "USERS", "BIRTH_DATE")) {
+            try (Statement st = conn.createStatement()) {
+                st.execute("ALTER TABLE USERS ADD COLUMN BIRTH_DATE DATE");
+            }
+        }
+    }
+
+    private static boolean hasColumn(DatabaseMetaData meta, String tableName, String columnName) throws SQLException {
+        try (ResultSet rs = meta.getColumns(null, null, tableName, columnName)) {
             return rs.next();
         }
     }

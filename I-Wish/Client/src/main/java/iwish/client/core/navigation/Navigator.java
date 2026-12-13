@@ -3,6 +3,7 @@ package iwish.client.core.navigation;
 import iwish.client.core.AppContext;
 import iwish.client.core.network.ClientConfig;
 import iwish.client.core.presentation.AvatarView;
+import iwish.client.core.presentation.BrandMark;
 import iwish.client.core.presentation.Motion;
 import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.core.presentation.background.AnimatedBackground;
@@ -18,20 +19,20 @@ import iwish.client.features.friends.presentation.FriendRequestsController;
 import iwish.client.features.friends.presentation.FriendsController;
 import iwish.client.features.friends.presentation.HomeController;
 import iwish.client.features.notification.presentation.NotificationsController;
+import iwish.client.features.profile.presentation.ProfileController;
 import iwish.client.features.wishlist.presentation.CatalogController;
 import iwish.client.features.wishlist.presentation.FriendWishlistController;
 import iwish.client.features.wishlist.presentation.WishlistController;
 import iwish.common.auth.User;
 import iwish.common.chat.ChatRoomType;
 import iwish.common.protocol.MessageType;
-import iwish.common.protocol.Event;
 import java.io.IOException;
 import java.net.URL;
+import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Consumer;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
@@ -88,6 +89,7 @@ public final class Navigator {
     private Button collapseButton;
     private Button themeButton;
     private Label themeLabel;
+    private HBox profileChip;
     private AvatarView sidebarAvatarView;
     private VBox sidebarProfileText;
     private Label sidebarUserNameLabel;
@@ -99,12 +101,10 @@ public final class Navigator {
     private Boolean manualCollapseOverride;
     private Scene scene;
     private Object activeController;
-    private Screen currentScreen;
     private Runnable giftCompletedUnsub;
     private Runnable itemBoughtUnsub;
     private Runnable sessionReplacedUnsub;
-    private Runnable notificationReceivedUnsub;
-    private int newNotifications;
+    private Runnable sessionHolderUnsub;
 
     public Navigator(Stage stage, AppContext appContext) {
         this.stage = Objects.requireNonNull(stage, "stage");
@@ -117,6 +117,8 @@ public final class Navigator {
         this.confettiOverlay = new Pane();
         this.shellRoot = new StackPane();
 
+        animatedBackground.prefWidthProperty().bind(shellRoot.widthProperty());
+        animatedBackground.prefHeightProperty().bind(shellRoot.heightProperty());
         confettiOverlay.setMouseTransparent(true);
         confettiOverlay.setPickOnBounds(false);
 
@@ -126,7 +128,6 @@ public final class Navigator {
 
         applyThemeClasses();
         subscribeToEvents();
-        subscribeToNotifications();
     }
 
     Navigator(NavigationRenderer customRenderer) {
@@ -191,6 +192,23 @@ public final class Navigator {
 
     public Optional<Object> getCurrentArgs() {
         return history.getCurrent().map(NavigationHistory.Entry::args);
+    }
+
+    public User updateProfile(byte[] avatarBytes, LocalDate birthDate) {
+        return updateProfile(avatarBytes, false, birthDate);
+    }
+
+    public User updateProfile(byte[] avatarBytes, boolean removeAvatar, LocalDate birthDate) {
+        if (appContext == null) {
+            throw new IllegalStateException("AppContext is unavailable.");
+        }
+        User updated = appContext.getAuthService().updateProfile(avatarBytes, removeAvatar, birthDate);
+        if (Platform.isFxApplicationThread()) {
+            refreshSidebarProfile();
+        } else {
+            Platform.runLater(this::refreshSidebarProfile);
+        }
+        return updated;
     }
 
     public void playConfetti() {
@@ -320,8 +338,8 @@ public final class Navigator {
         if (sessionReplacedUnsub != null) {
             sessionReplacedUnsub.run();
         }
-        if (notificationReceivedUnsub != null) {
-            notificationReceivedUnsub.run();
+        if (sessionHolderUnsub != null) {
+            sessionHolderUnsub.run();
         }
     }
 
@@ -340,7 +358,6 @@ public final class Navigator {
             Object controller = customRenderer.render(screen, args, animateTransition);
             deliverNavigationArgs(controller, args);
             activeController = controller;
-            currentScreen = screen;
             return;
         }
 
@@ -375,7 +392,6 @@ public final class Navigator {
         deliverNavigationArgs(loadedController, effectiveArgs);
 
         activeController = loadedController;
-        currentScreen = screen;
 
         String cssExternal = cssUrl.toExternalForm();
         applyBackgroundIntensity(screen, effectiveArgs);
@@ -436,8 +452,7 @@ public final class Navigator {
         brandLabel = new Label("i-Wish");
         brandLabel.getStyleClass().add("sidebar-brand-title");
 
-        Region brandDot = new Region();
-        brandDot.getStyleClass().add("sidebar-brand-mark");
+        BrandMark brandMark = new BrandMark(18.0);
 
         Region headerSpacer = new Region();
         HBox.setHgrow(headerSpacer, Priority.ALWAYS);
@@ -454,7 +469,7 @@ public final class Navigator {
             setSidebarCollapsed(target, true);
         });
 
-        HBox brandRow = new HBox(10.0, brandDot, brandLabel, headerSpacer, collapseButton);
+        HBox brandRow = new HBox(10.0, brandMark, brandLabel, headerSpacer, collapseButton);
         brandRow.setAlignment(Pos.CENTER_LEFT);
         brandRow.getStyleClass().add("sidebar-brand-row");
 
@@ -466,7 +481,8 @@ public final class Navigator {
                 createNavItem(Screen.FRIENDS, "Friends", "icon-friends"),
                 createNavItem(Screen.CHAT_LIST, "Chats", "icon-chat"),
                 createNavItem(Screen.NOTIFICATIONS, "Notifications", "icon-bell"),
-                createNavItem(Screen.CONTRIBUTE, "Contribute", "icon-contribute"));
+                createNavItem(Screen.CONTRIBUTE, "Contribute", "icon-contribute"),
+                createNavItem(Screen.PROFILE, "Profile", "icon-profile"));
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
@@ -484,17 +500,22 @@ public final class Navigator {
         updateThemeButtonText();
 
         sidebarAvatarView = new AvatarView(ResponsiveLayout.AVATAR_SMALL);
+        sidebarAvatarView.setMouseTransparent(true);
         sidebarUserNameLabel = new Label("Guest");
         sidebarUserNameLabel.getStyleClass().add("sidebar-user-name");
         sidebarUserEmailLabel = new Label("");
         sidebarUserEmailLabel.getStyleClass().add("sidebar-user-email");
         sidebarProfileText = new VBox(2.0, sidebarUserNameLabel, sidebarUserEmailLabel);
         sidebarProfileText.setMinWidth(0);
+        sidebarProfileText.setMouseTransparent(true);
         HBox.setHgrow(sidebarProfileText, Priority.ALWAYS);
 
-        HBox profileChip = new HBox(10.0, sidebarAvatarView, sidebarProfileText);
+        profileChip = new HBox(10.0, sidebarAvatarView, sidebarProfileText);
         profileChip.setAlignment(Pos.CENTER_LEFT);
         profileChip.getStyleClass().add("sidebar-profile-chip");
+        profileChip.setPickOnBounds(true);
+        profileChip.setOnMouseClicked(event -> navigateTo(Screen.PROFILE, null));
+        Tooltip.install(profileChip, new Tooltip("Open My Profile"));
 
         Region logoutIcon = new Region();
         logoutIcon.getStyleClass().addAll("sidebar-icon", "icon-logout");
@@ -583,9 +604,6 @@ public final class Navigator {
         if (appShell == null) {
             return;
         }
-        if (screen == Screen.NOTIFICATIONS) {
-            showNewNotifications(0);
-        }
         boolean showSidebar = !isResetBoundary(screen);
         if (showSidebar) {
             if (appShell.getLeft() == null) {
@@ -617,7 +635,7 @@ public final class Navigator {
             User user = current.get();
             sidebarUserNameLabel.setText(user.getFullName());
             sidebarUserEmailLabel.setText(user.getEmail());
-            sidebarAvatarView.setAvatar(null, user.getFullName());
+            sidebarAvatarView.setAvatar(user.getAvatar(), user.getFullName());
         } else {
             sidebarUserNameLabel.setText("i-Wish Guest");
             sidebarUserEmailLabel.setText("");
@@ -664,7 +682,7 @@ public final class Navigator {
             return;
         }
         AnimatedBackground.Intensity intensity;
-        if (screen == Screen.REGISTER) {
+        if (screen == Screen.REGISTER || screen == Screen.PROFILE) {
             intensity = AnimatedBackground.Intensity.FULL;
         } else if (screen == Screen.CHAT_ROOM) {
             boolean secret = args instanceof ChatRoomArgs chatArgs && chatArgs.getRoomType() == ChatRoomType.GIFT_SECRET;
@@ -721,32 +739,10 @@ public final class Navigator {
                         navigateTo(Screen.SESSION_REPLACED, Screen.SESSION_REPLACED);
                     }
                 }));
-    }
-    private void subscribeToNotifications() {
-        notificationReceivedUnsub = appContext.getEventBus().subscribe(
-                MessageType.EVENT_NOTIFICATION_RECEIVED,
-                new Consumer<Event>() {
-                    @Override
-                    public void accept(Event event) {
-                        Platform.runLater(new Runnable() {
-                            @Override
-                            public void run() {
-                                if (appContext.getSessionHolder().isLoggedIn() && currentScreen != Screen.NOTIFICATIONS) {
-                                    showNewNotifications(newNotifications + 1);
-                                }
-                            }
-                        });
-                    }
-                });
+        sessionHolderUnsub = appContext.getSessionHolder().addListener(
+                user -> Platform.runLater(this::refreshSidebarProfile));
     }
 
-    private void showNewNotifications(int count) {
-        newNotifications = count;
-        Label label = navLabels.get(Screen.NOTIFICATIONS);
-        if (label != null) {
-            label.setText(count > 0 ? "Notifications (" + count + ")" : "Notifications");
-        }
-    }
     private Object createController(Class<?> controllerClass) {
         if (controllerClass == LoginController.class) {
             return new LoginController(this, appContext.getAuthService());
@@ -756,6 +752,9 @@ public final class Navigator {
         }
         if (controllerClass == SessionNoticeController.class) {
             return new SessionNoticeController(this);
+        }
+        if (controllerClass == ProfileController.class) {
+            return new ProfileController(this, appContext.getAuthService(), appContext.getSessionHolder());
         }
         if (controllerClass == HomeController.class) {
             return new HomeController(this, appContext.getFriendsService());

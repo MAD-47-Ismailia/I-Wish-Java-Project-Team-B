@@ -61,4 +61,52 @@ class DatabaseTest {
             db.shutdown();
         }
     }
+
+    @Test
+    void initialize_oldUsersTableMissingAvatarAndBirthDate_addsColumnsAndPreservesRows() throws SQLException {
+        Path dbPath = tempDir.resolve("legacy-db");
+        String legacyUrl = "jdbc:derby:" + dbPath.toAbsolutePath().normalize().toString().replace('\\', '/');
+        try (Connection conn = java.sql.DriverManager.getConnection(legacyUrl + ";create=true");
+             java.sql.Statement st = conn.createStatement()) {
+            st.execute("""
+                    CREATE TABLE users (
+                        user_id       INTEGER GENERATED ALWAYS AS IDENTITY,
+                        username      VARCHAR(50)  NOT NULL,
+                        email         VARCHAR(255) NOT NULL,
+                        password_hash VARCHAR(255) NOT NULL,
+                        full_name     VARCHAR(100) NOT NULL,
+                        is_active     BOOLEAN      NOT NULL DEFAULT TRUE,
+                        created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        updated_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        deleted_at    TIMESTAMP,
+                        CONSTRAINT pk_users PRIMARY KEY (user_id),
+                        CONSTRAINT uq_users_username UNIQUE (username),
+                        CONSTRAINT uq_users_email UNIQUE (email)
+                    )""");
+            st.executeUpdate("INSERT INTO users (username, email, password_hash, full_name) "
+                    + "VALUES ('legacy', 'legacy@iwish.com', 'pbkdf2-sha256:120000:c2FsdA==:aGFzaA==', 'Legacy User')");
+        }
+        try {
+            java.sql.DriverManager.getConnection(legacyUrl + ";shutdown=true");
+        } catch (SQLException ignored) {
+        }
+
+        Database migrated = new Database(dbPath);
+        migrated.initialize();
+        try (Connection conn = migrated.openConnection()) {
+            java.sql.DatabaseMetaData meta = conn.getMetaData();
+            try (java.sql.ResultSet avatarCol = meta.getColumns(null, null, "USERS", "AVATAR");
+                 java.sql.ResultSet birthCol = meta.getColumns(null, null, "USERS", "BIRTH_DATE")) {
+                assertTrue(avatarCol.next());
+                assertTrue(birthCol.next());
+            }
+            UserRepository repo = new UserRepository(new TransactionRunner(migrated));
+            User loaded = repo.findByEmail("legacy@iwish.com").orElseThrow().user();
+            assertEquals("Legacy User", loaded.getFullName());
+            assertNull(loaded.getAvatar());
+            assertNull(loaded.getBirthDate());
+        } finally {
+            migrated.shutdown();
+        }
+    }
 }

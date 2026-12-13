@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import iwish.client.core.presentation.AvatarView?>
+<?import iwish.client.core.presentation.BrandMark?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
@@ -19,16 +22,42 @@
    <content>
       <StackPane styleClass="auth-page">
          <children>
-            <VBox fx:id="registerCard" maxWidth="640.0" minWidth="440.0" prefWidth="600.0" spacing="14.0" styleClass="register-card">
+            <VBox fx:id="registerCard" maxWidth="640.0" minWidth="360.0" prefWidth="600.0" spacing="12.0" styleClass="register-card">
                <children>
-                  <VBox spacing="4.0">
+                  <HBox alignment="CENTER_LEFT" spacing="10.0">
                      <children>
-                        <Label styleClass="card-title" text="Create your i-Wish account" />
-                        <Label styleClass="card-subtitle" text="Keep a wish list, connect with friends and make gifts happen together." wrapText="true" />
+                        <BrandMark />
+                        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label styleClass="card-title" text="Create your i-Wish account" wrapText="true" />
+                              <Label styleClass="card-subtitle" text="Keep a wish list, connect with friends and make gifts happen together." wrapText="true" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+
+                  <VBox fx:id="avatarGroup" spacing="6.0">
+                     <children>
+                        <Label styleClass="field-label" text="Profile picture" />
+                        <HBox alignment="CENTER_LEFT" spacing="14.0">
+                           <children>
+                              <AvatarView fx:id="avatarPreview" />
+                              <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                       <children>
+                                          <Button fx:id="chooseAvatarButton" mnemonicParsing="false" onAction="#onChooseAvatarButtonClicked" styleClass="secondary-button" text="Choose photo" />
+                                          <Hyperlink fx:id="removeAvatarLink" managed="false" onAction="#onRemoveAvatarLinkClicked" styleClass="link-danger" text="Remove" visible="false" />
+                                       </children>
+                                    </HBox>
+                                    <Label fx:id="avatarHint" styleClass="field-hint" text="Optional. PNG or JPG, shown as a small circle." wrapText="true" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </HBox>
                      </children>
                   </VBox>
 
-                  <!-- Full name -->
                   <VBox fx:id="fullNameGroup" spacing="6.0">
                      <children>
                         <Label styleClass="field-label" text="Full name" />
@@ -37,16 +66,33 @@
                      </children>
                   </VBox>
 
-                  <!-- Email -->
-                  <VBox fx:id="emailGroup" spacing="6.0">
+                  <GridPane fx:id="emailBirthGrid" hgap="12.0" vgap="8.0">
+                     <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="58.0" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="42.0" />
+                     </columnConstraints>
+                     <rowConstraints>
+                        <RowConstraints vgrow="SOMETIMES" />
+                     </rowConstraints>
                      <children>
-                        <Label styleClass="field-label" text="Email address" />
-                        <TextField fx:id="emailField" promptText="maya.lin@iwish.com" styleClass="standalone-input" />
-                        <Label fx:id="emailHint" styleClass="field-hint" text="This address is used to sign in." wrapText="true" />
-                     </children>
-                  </VBox>
+                        <VBox fx:id="emailGroup" spacing="6.0" GridPane.columnIndex="0">
+                           <children>
+                              <Label styleClass="field-label" text="Email address" />
+                              <TextField fx:id="emailField" promptText="maya.lin@iwish.com" styleClass="standalone-input" />
+                              <Label fx:id="emailHint" styleClass="field-hint" text="This address is used to sign in." wrapText="true" />
+                           </children>
+                        </VBox>
 
-                  <!-- Password & Confirm password side by side -->
+                        <VBox fx:id="birthDateGroup" spacing="6.0" GridPane.columnIndex="1">
+                           <children>
+                              <Label styleClass="field-label" text="Birth date" />
+                              <DatePicker fx:id="birthDatePicker" maxWidth="Infinity" promptText="yyyy-mm-dd" styleClass="flat-date-picker" />
+                              <Label fx:id="birthDateHint" styleClass="field-hint" text="Used for birthday reminders." wrapText="true" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </GridPane>
+
                   <GridPane fx:id="passwordsGrid" hgap="12.0">
                      <columnConstraints>
                         <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />

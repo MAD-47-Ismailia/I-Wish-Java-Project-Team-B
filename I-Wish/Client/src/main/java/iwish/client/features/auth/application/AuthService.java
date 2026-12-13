@@ -5,11 +5,13 @@ import iwish.client.core.network.ServerTransport;
 import iwish.client.core.network.ServiceException;
 import iwish.common.auth.LoginRequest;
 import iwish.common.auth.RegisterRequest;
+import iwish.common.auth.UpdateProfileRequest;
 import iwish.common.auth.User;
 import iwish.common.protocol.ErrorCode;
 import iwish.common.protocol.MessageType;
 import iwish.common.protocol.Request;
 import iwish.common.protocol.Response;
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
@@ -28,14 +30,21 @@ public final class AuthService {
         this.sessionHolder = Objects.requireNonNull(sessionHolder, "sessionHolder");
     }
 
-    
     public User register(String fullName, String email, String password) {
+        return register(fullName, email, password, null, null);
+    }
+
+    public User register(String fullName,
+                         String email,
+                         String password,
+                         byte[] avatar,
+                         LocalDate birthDate) {
         String trimmedName = fullName == null ? "" : fullName.trim();
         String normalizedEmail = normalizeEmail(email);
 
         Response response = connection.send(Request.of(
                 MessageType.AUTH_REGISTER,
-                new RegisterRequest(trimmedName, normalizedEmail, password)));
+                new RegisterRequest(trimmedName, normalizedEmail, password, avatar, birthDate)));
 
         if (!response.isSuccess()) {
             throw mapError(response);
@@ -46,7 +55,6 @@ public final class AuthService {
         return user;
     }
 
-   
     public User login(String email, String password) {
         String normalizedEmail = normalizeEmail(email);
 
@@ -54,6 +62,32 @@ public final class AuthService {
                 MessageType.AUTH_LOGIN,
                 new LoginRequest(normalizedEmail, password)));
 
+        if (!response.isSuccess()) {
+            throw mapError(response);
+        }
+        if (!(response.getPayload() instanceof User user)) {
+            throw new ServiceException(ErrorCode.SERVER_ERROR, MSG_SERVER_ERROR);
+        }
+        sessionHolder.setCurrentUser(user);
+        return user;
+    }
+
+    public User getProfile() {
+        Response response = connection.send(Request.of(MessageType.AUTH_PROFILE_GET));
+        if (!response.isSuccess()) {
+            throw mapError(response);
+        }
+        if (!(response.getPayload() instanceof User user)) {
+            throw new ServiceException(ErrorCode.SERVER_ERROR, MSG_SERVER_ERROR);
+        }
+        sessionHolder.setCurrentUser(user);
+        return user;
+    }
+
+    public User updateProfile(byte[] avatar, boolean removeAvatar, LocalDate birthDate) {
+        Response response = connection.send(Request.of(
+                MessageType.AUTH_PROFILE_UPDATE,
+                new UpdateProfileRequest(avatar, removeAvatar, birthDate)));
         if (!response.isSuccess()) {
             throw mapError(response);
         }

@@ -12,9 +12,11 @@ import iwish.server.core.net.SessionRegistry;
 import iwish.server.features.auth.application.AuthService;
 import iwish.server.features.auth.application.PasswordHasher;
 import iwish.server.features.auth.data.UserRepository;
+import iwish.server.features.auth.handler.GetProfileHandler;
 import iwish.server.features.auth.handler.LoginHandler;
 import iwish.server.features.auth.handler.LogoutHandler;
 import iwish.server.features.auth.handler.RegisterHandler;
+import iwish.server.features.auth.handler.UpdateProfileHandler;
 import iwish.server.features.chat.ChatModule;
 import iwish.server.features.contribution.ContributionModule;
 import iwish.server.features.contribution.api.ContributionApi;
@@ -69,7 +71,7 @@ public final class AppContext {
         this.sessionRegistry = new SessionRegistry();
         this.passwordHasher = new PasswordHasher();
         this.userRepository = new UserRepository(transactionRunner);
-        this.authService = new AuthService(userRepository, passwordHasher);
+        this.authService = new AuthService(userRepository, passwordHasher, transactionRunner);
         this.connections = new TransactionConnection(transactionRunner);
         this.friendsApi = new FriendsApiImpl(new JdbcFriendshipRepository(connections));
         this.catalogRepository = new JdbcCatalogRepository(connections);
@@ -102,6 +104,8 @@ public final class AppContext {
         requestDispatcher.register(MessageType.AUTH_REGISTER, new RegisterHandler(authService));
         requestDispatcher.register(MessageType.AUTH_LOGIN, new LoginHandler(authService, sessionRegistry));
         requestDispatcher.register(MessageType.AUTH_LOGOUT, new LogoutHandler(authService, sessionRegistry));
+        requestDispatcher.register(MessageType.AUTH_PROFILE_GET, new GetProfileHandler(authService));
+        requestDispatcher.register(MessageType.AUTH_PROFILE_UPDATE, new UpdateProfileHandler(authService));
 
         notificationModule.register(requestDispatcher);
         chatModule.register(requestDispatcher);

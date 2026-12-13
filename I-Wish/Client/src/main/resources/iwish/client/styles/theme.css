@@ -12,6 +12,7 @@
     -color-background: #F8F9FA;
     -color-navigation: #F0F1F4;
     -color-surface: #FFFFFF;
+    -color-surface-translucent: rgba(255, 255, 255, 0.90);
     -color-raised: #EDEFF3;
     -color-hover-surface: rgba(255, 255, 255, 0.72);
     -color-input: #F0F2F6;
@@ -73,6 +74,7 @@
     -color-background: #13161E;
     -color-navigation: #191D28;
     -color-surface: #1F2433;
+    -color-surface-translucent: rgba(31, 36, 51, 0.88);
     -color-raised: #262C3D;
     -color-hover-surface: rgba(48, 56, 76, 0.85);
     -color-input: #232838;
@@ -108,6 +110,15 @@
 .has-animated-bg .auth-page,
 .has-animated-bg .page {
     -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.has-animated-bg .register-card,
+.has-animated-bg .notice-card,
+.has-animated-bg .form-panel,
+.has-animated-bg .primary-panel,
+.has-animated-bg .conversation-panel {
+    -fx-background-color: -color-surface-translucent;
 }
 
 .auth-scroll {
@@ -210,6 +221,10 @@
     -fx-background-color: -color-surface;
     -fx-background-radius: 0 15 15 0;
     -fx-padding: 28 32 28 32;
+}
+
+.form-panel-solo {
+    -fx-background-radius: 15;
 }
 
 .tab-bar {
@@ -776,6 +791,13 @@
     -fx-font-weight: bold;
     -fx-text-fill: -color-text;
 }
+.sidebar-brand-gift {
+    -fx-background-color: -color-primary;
+    -fx-min-width: 22;
+    -fx-min-height: 22;
+    -fx-max-width: 22;
+    -fx-max-height: 22;
+}
 
 .sidebar-collapse-btn {
     -fx-background-color: transparent;
@@ -839,8 +861,14 @@
 .icon-chat { -fx-shape: "M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"; }
 .icon-bell { -fx-shape: "M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"; }
 .icon-contribute { -fx-shape: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"; }
+.icon-profile { -fx-shape: "M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"; }
 .icon-theme { -fx-shape: "M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"; }
 .icon-logout { -fx-shape: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"; }
+
+.brand-mark {
+    -fx-background-color: -color-primary;
+    -fx-shape: "M20 7h-2.18A3 3 0 0 0 15 3a3 3 0 0 0-3 2.35A3 3 0 0 0 9 3a3 3 0 0 0-2.82 4H4a2 2 0 0 0-2 2v3h9V7h2v5h9V9a2 2 0 0 0-2-2zM9 5a1 1 0 0 1 1 1v1H9a1 1 0 0 1 0-2zm6 0a1 1 0 0 1 0 2h-1V6a1 1 0 0 1 1-1zM3 13v6a2 2 0 0 0 2 2h6v-8H3zm10 0v8h6a2 2 0 0 0 2-2v-6h-8z";
+}
 
 .sidebar-profile-chip {
     -fx-background-color: -color-surface;
@@ -848,6 +876,67 @@
     -fx-border-radius: 10;
     -fx-background-radius: 10;
     -fx-padding: 0.55em;
+    -fx-cursor: hand;
+}
+
+.sidebar-profile-chip:hover {
+    -fx-border-color: -color-primary;
+    -fx-background-color: -color-raised;
+}
+
+.profile-header-box {
+    -fx-background-color: -color-raised;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 1.1em;
+}
+
+.profile-avatar-ring {
+    -fx-padding: 4;
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-primary;
+    -fx-border-width: 2;
+    -fx-border-radius: 999;
+    -fx-background-radius: 999;
+}
+
+.profile-avatar-spinner {
+    -fx-max-width: 36;
+    -fx-max-height: 36;
+    -fx-progress-color: -color-primary;
+}
+
+.profile-name {
+    -fx-font-size: 1.3em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.profile-stat-chip {
+    -fx-background-color: -color-primary-soft;
+    -fx-background-radius: 999;
+    -fx-padding: 0.35em 0.9em 0.35em 0.9em;
+}
+
+.profile-stat-text {
+    -fx-font-size: 0.9em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-primary-pressed;
+}
+
+.profile-locked-box {
+    -fx-background-color: -color-input;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 0.85em 1em 0.85em 1em;
+}
+
+.profile-birth-value {
+    -fx-font-size: 1.05em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
 }
 
 .sidebar-user-name {

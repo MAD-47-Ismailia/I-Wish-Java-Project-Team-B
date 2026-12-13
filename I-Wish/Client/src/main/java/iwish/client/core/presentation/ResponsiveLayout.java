@@ -27,8 +27,10 @@ public final class ResponsiveLayout {
     public static final double COMPACT_MAX_WIDTH = 1100.0;
     public static final double MEDIUM_MAX_WIDTH = 1500.0;
 
-    public static final double MIN_WINDOW_WIDTH = 1024.0;
-    public static final double MIN_WINDOW_HEIGHT = 640.0;
+    public static final double MIN_WINDOW_WIDTH = 800.0;
+    public static final double MIN_WINDOW_HEIGHT = 600.0;
+    public static final double INITIAL_MIN_WIDTH = 1024.0;
+    public static final double INITIAL_MIN_HEIGHT = 640.0;
     public static final double INITIAL_SCREEN_RATIO = 0.75;
     public static final double MAX_CONTENT_WIDTH = 1360.0;
 
@@ -38,6 +40,7 @@ public final class ResponsiveLayout {
     public static final double AVATAR_SMALL = 32.0;
     public static final double AVATAR_MEDIUM = 42.0;
     public static final double AVATAR_LARGE = 64.0;
+    public static final double AVATAR_PROFILE = 120.0;
 
     public static final double FRIEND_CARD_MIN_WIDTH = 240.0;
     public static final double FRIEND_CARD_HEIGHT = 104.0;
@@ -72,8 +75,8 @@ public final class ResponsiveLayout {
         double safeVisualWidth = Math.max(visualWidth, 1.0);
         double safeVisualHeight = Math.max(visualHeight, 1.0);
 
-        double minW = Math.min(MIN_WINDOW_WIDTH, safeVisualWidth);
-        double minH = Math.min(MIN_WINDOW_HEIGHT, safeVisualHeight);
+        double minW = Math.min(INITIAL_MIN_WIDTH, safeVisualWidth);
+        double minH = Math.min(INITIAL_MIN_HEIGHT, safeVisualHeight);
 
         double width = clamp(safeVisualWidth * INITIAL_SCREEN_RATIO, minW, safeVisualWidth);
         double height = clamp(safeVisualHeight * INITIAL_SCREEN_RATIO, minH, safeVisualHeight);
