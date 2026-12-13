@@ -90,7 +90,6 @@ public final class FriendsController {
     }
 
     private void load() {
-        // TODO(server): load friends from FriendsService connected to server.
         BackgroundTask.run("friends-load", friendsService::listFriends, this::show,
                 error -> state.errorProperty().set("Could not load your friends."));
     }

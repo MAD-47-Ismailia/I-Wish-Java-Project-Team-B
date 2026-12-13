@@ -16,9 +16,11 @@ import iwish.server.features.auth.handler.LoginHandler;
 import iwish.server.features.auth.handler.LogoutHandler;
 import iwish.server.features.auth.handler.RegisterHandler;
 import iwish.server.features.chat.ChatModule;
+import iwish.server.features.contribution.ContributionModule;
 import iwish.server.features.contribution.api.ContributionApi;
 import iwish.server.features.contribution.application.ContributionApiImpl;
 import iwish.server.features.contribution.data.JdbcContributionRepository;
+import iwish.server.features.friends.FriendsModule;
 import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.friends.application.FriendsApiImpl;
 import iwish.server.features.friends.data.JdbcFriendshipRepository;
@@ -51,6 +53,8 @@ public final class AppContext {
     private final NotificationModule notificationModule;
     private final ChatModule chatModule;
     private final VideoModule videoModule;
+    private final FriendsModule friendsModule;
+    private final ContributionModule contributionModule;
     private final RequestDispatcher requestDispatcher;
     private final ServerCore serverCore;
 
@@ -74,13 +78,15 @@ public final class AppContext {
         this.wishlistApi = wishlistModule.getApi();
         this.notificationModule = new NotificationModule(transactionRunner, sessionRegistry);
         this.chatModule = new ChatModule(transactionRunner, sessionRegistry, friendsApi, wishlistApi);
-        this.contributionApi = new ContributionApiImpl(new JdbcContributionRepository(connections));   // ← الجديد
+        this.contributionApi = new ContributionApiImpl(new JdbcContributionRepository(connections));
         this.videoModule = new VideoModule(
                 transactionRunner,
                 wishlistApi,
                 contributionApi,
                 notificationModule.getApi(),
                 config.getUploadsDirectory());
+        this.friendsModule = new FriendsModule(transactionRunner, sessionRegistry, notificationModule.getApi());
+        this.contributionModule = new ContributionModule(transactionRunner, friendsApi, notificationModule.getApi());
         this.requestDispatcher = new RequestDispatcher();
         this.serverCore = new ServerCore(config, requestDispatcher, sessionRegistry);
         registerHandlers();
@@ -100,6 +106,8 @@ public final class AppContext {
         notificationModule.register(requestDispatcher);
         chatModule.register(requestDispatcher);
         wishlistModule.register(requestDispatcher);
+        friendsModule.register(requestDispatcher);
+        contributionModule.register(requestDispatcher);
 
       
     }
