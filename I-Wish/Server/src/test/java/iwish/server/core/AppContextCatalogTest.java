@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import iwish.common.protocol.ErrorCode;
+import iwish.common.protocol.MessageType;
+import iwish.common.protocol.Request;
 import iwish.server.ServerConfig;
 import iwish.server.features.wishlist.application.ManageCatalogUseCase;
 import iwish.server.features.wishlist.domain.CatalogRepository.CategoryRow;
@@ -77,5 +80,25 @@ class AppContextCatalogTest {
 
         Class<?> controllerClass = Class.forName("iwish.server.core.ui.CatalogAdminController");
         assertTrue(controllerClass.getPackageName().equals("iwish.server.core.ui"));
+    }
+
+    @Test
+    void appContext_registersVideoHandlersInDispatcher() {
+        AppContext context = new AppContext(new ServerConfig(0, tempDir));
+        context.initialize();
+        try {
+            MessageType[] videoTypes = {
+                MessageType.VIDEO_START,
+                MessageType.VIDEO_CHUNK,
+                MessageType.VIDEO_FINISH,
+                MessageType.VIDEO_DOWNLOAD
+            };
+            for (MessageType type : videoTypes) {
+                assertEquals(ErrorCode.NOT_AUTHENTICATED,
+                        context.getRequestDispatcher().dispatch(Request.of(type), null).getError());
+            }
+        } finally {
+            context.shutdown();
+        }
     }
 }

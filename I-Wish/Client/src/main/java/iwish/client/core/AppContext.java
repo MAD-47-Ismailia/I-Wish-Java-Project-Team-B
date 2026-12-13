@@ -35,8 +35,8 @@ public final class AppContext {
         this.serverConnection = new ServerConnection(config, responseRouter, eventBus);
         this.sessionHolder = new SessionHolder();
         this.authService = new AuthService(serverConnection, sessionHolder);
-        this.friendsService = new FriendsService();
-        this.contributionService = new ContributionService();
+        this.friendsService = new FriendsService(serverConnection);
+        this.contributionService = new ContributionService(serverConnection, friendsService);
         this.chatService = new ChatService(serverConnection, sessionHolder);
         this.notificationService = new NotificationService(serverConnection);
     }
