@@ -79,6 +79,19 @@ class NavigatorTest {
         assertEquals(Screen.LOGIN, navigator.getCurrentScreen().orElseThrow());
     }
 
+    @Test
+    void navigateTo_friendWishlistWithoutArgs_fallsBackToFriends() {
+        List<Screen> renderedScreens = new ArrayList<>();
+        Navigator navigator = new Navigator((screen, args, animate) -> {
+            renderedScreens.add(screen);
+            return new Object();
+        });
+
+        assertDoesNotThrow(() -> navigator.navigateTo(Screen.FRIEND_WISHLIST, null));
+        assertEquals(List.of(Screen.FRIENDS), renderedScreens);
+        assertEquals(Screen.FRIENDS, navigator.getCurrentScreen().orElseThrow());
+    }
+
     private static final class RecordingController implements NavigationAware<ChatRoomArgs> {
         private ChatRoomArgs lastArgs;
 

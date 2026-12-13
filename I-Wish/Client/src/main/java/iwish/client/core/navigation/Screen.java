@@ -14,6 +14,7 @@ public enum Screen {
     FRIEND_REQUESTS("/iwish/client/features/friends/presentation/FriendRequestsView.fxml"),
     WISHLIST("/iwish/client/features/wishlist/presentation/WishlistView.fxml"),
     CATALOG("/iwish/client/features/wishlist/presentation/CatalogView.fxml"),
+    FRIEND_WISHLIST("/iwish/client/features/wishlist/presentation/FriendWishlistView.fxml"),
     CONTRIBUTE("/iwish/client/features/contribution/presentation/ContributeView.fxml");
 
     private final String fxmlPath;
