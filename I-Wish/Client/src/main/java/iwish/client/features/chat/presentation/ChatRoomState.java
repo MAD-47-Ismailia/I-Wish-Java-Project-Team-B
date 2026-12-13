@@ -2,7 +2,9 @@ package iwish.client.features.chat.presentation;
 
 import iwish.common.chat.ChatMessage;
 import iwish.common.chat.ChatRoom;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.IntegerProperty;
@@ -26,6 +28,8 @@ public final class ChatRoomState {
     private final StringProperty draft = new SimpleStringProperty("");
     private final StringProperty error = new SimpleStringProperty("");
     private final BooleanProperty busy = new SimpleBooleanProperty(false);
+    private final BooleanProperty hasOlder = new SimpleBooleanProperty(false);
+    private final BooleanProperty loadingOlder = new SimpleBooleanProperty(false);
 
     public boolean addMessage(ChatMessage message) {
         ChatRoom current = room.get();
@@ -39,6 +43,46 @@ public final class ChatRoomState {
         }
         messages.add(message);
         return true;
+    }
+
+    /**
+     * Puts an older page above the current messages, skipping duplicates and other rooms.
+     * Returns how many messages were added, so the list can keep its scroll position.
+     */
+    public int prependOlder(List<ChatMessage> page) {
+        ChatRoom current = room.get();
+        if (page == null || current == null) {
+            return 0;
+        }
+        List<ChatMessage> older = new ArrayList<>();
+        for (ChatMessage message : page) {
+            if (message != null && message.getRoomId() == current.getRoomId() && !contains(message.getMessageId())) {
+                older.add(message);
+            }
+        }
+        messages.addAll(0, older);
+        return older.size();
+    }
+
+    /** The id to pass as "before" when asking for the previous page, or null when the list is empty. */
+    public Long oldestMessageId() {
+        if (messages.isEmpty()) {
+            return null;
+        }
+        return messages.get(0).getMessageId();
+    }
+
+    public boolean knowsMember(int userId) {
+        return memberNames.containsKey(userId);
+    }
+
+    private boolean contains(long messageId) {
+        for (ChatMessage existing : messages) {
+            if (existing.getMessageId() == messageId) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public String nameOf(int userId) {
@@ -80,5 +124,13 @@ public final class ChatRoomState {
 
     public BooleanProperty busyProperty() {
         return busy;
+    }
+
+    public BooleanProperty hasOlderProperty() {
+        return hasOlder;
+    }
+
+    public BooleanProperty loadingOlderProperty() {
+        return loadingOlder;
     }
 }

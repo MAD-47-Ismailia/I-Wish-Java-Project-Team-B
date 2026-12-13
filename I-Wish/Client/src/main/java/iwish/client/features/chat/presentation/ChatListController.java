@@ -1,10 +1,17 @@
 package iwish.client.features.chat.presentation;
 
+import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.ChatRoomArgs;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.presentation.AvatarView;
 import iwish.client.core.presentation.ResponsiveLayout;
+import iwish.client.features.friends.application.Friend;
+import iwish.client.features.friends.application.FriendsService;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -21,6 +28,7 @@ import javafx.scene.layout.VBox;
 
 public final class ChatListController {
     private final Navigator navigator;
+    private final FriendsService friendsService;
     private final ChatListState state = new ChatListState();
 
     @FXML
@@ -41,12 +49,9 @@ public final class ChatListController {
     @FXML
     private Button openChatButton;
 
-    public ChatListController() {
-        this(null);
-    }
-
-    public ChatListController(Navigator navigator) {
+    public ChatListController(Navigator navigator, FriendsService friendsService) {
         this.navigator = navigator;
+        this.friendsService = friendsService;
     }
 
     @FXML
@@ -73,9 +78,41 @@ public final class ChatListController {
             }
         });
 
-        // TODO(server): load friend chat contacts from server ChatService / FriendsService.
-        state.setContacts(ChatMockData.contacts());
-        onlineCountLabel.setText(state.onlineCount() + " Online");
+        loadContacts();
+    }
+
+    private void loadContacts() {
+        state.busyProperty().set(true);
+        state.errorProperty().set("");
+        BackgroundTask.run("chat-load-contacts",
+                new Callable<List<ChatContact>>() {
+                    @Override
+                    public List<ChatContact> call() {
+                        List<ChatContact> contacts = new ArrayList<>();
+                        for (Friend friend : friendsService.listFriends()) {
+                            contacts.add(new ChatContact(friend.userId(), friend.displayName(),
+                                    friend.online(), friend.avatar()));
+                        }
+                        return contacts;
+                    }
+                },
+                new Consumer<List<ChatContact>>() {
+                    @Override
+                    public void accept(List<ChatContact> contacts) {
+                        state.busyProperty().set(false);
+                        state.setContacts(contacts);
+                        onlineCountLabel.setText(state.onlineCount() + " Online");
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        state.busyProperty().set(false);
+                        String message = failure == null ? null : failure.getMessage();
+                        state.errorProperty().set(message == null || message.isBlank()
+                                ? "Could not load your friends. Please try again." : message);
+                    }
+                });
     }
 
     @FXML

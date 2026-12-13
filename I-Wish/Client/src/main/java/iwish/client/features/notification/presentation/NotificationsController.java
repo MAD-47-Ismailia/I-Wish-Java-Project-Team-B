@@ -1,19 +1,30 @@
 package iwish.client.features.notification.presentation;
 
-import iwish.client.core.navigation.ChatRoomArgs;
+import iwish.client.core.event.EventBus;
+import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.navigation.ScreenLifecycle;
+import iwish.client.features.notification.application.NotificationService;
 import iwish.common.notification.Notification;
-import java.util.Objects;
+import iwish.common.protocol.Event;
+import iwish.common.protocol.MessageType;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ToggleButton;
 
-public final class NotificationsController {
+public final class NotificationsController implements ScreenLifecycle {
     private final Navigator navigator;
+    private final NotificationService notificationService;
+    private final EventBus eventBus;
     private final NotificationsState state = new NotificationsState();
+    private Runnable notificationReceivedUnsub;
 
     @FXML
     private ListView<Notification> notificationList;
@@ -36,12 +47,10 @@ public final class NotificationsController {
     @FXML
     private ToggleButton unreadOnlyToggle;
 
-    public NotificationsController() {
-        this(null);
-    }
-
-    public NotificationsController(Navigator navigator) {
+    public NotificationsController(Navigator navigator, NotificationService notificationService, EventBus eventBus) {
         this.navigator = navigator;
+        this.notificationService = notificationService;
+        this.eventBus = eventBus;
     }
 
     @FXML
@@ -54,54 +63,146 @@ public final class NotificationsController {
 
         state.unreadCountProperty().addListener((obs, oldCount, newCount) -> showUnread(newCount.intValue()));
 
-        // TODO(server): load live notifications from server NotificationService.
-        state.setNotifications(NotificationMockData.notifications());
         showUnread(state.unreadCountProperty().get());
+        subscribeToNewNotifications();
+        loadNotifications();
+    }
+
+    @Override
+    public void onLeave() {
+        if (notificationReceivedUnsub != null) {
+            notificationReceivedUnsub.run();
+            notificationReceivedUnsub = null;
+        }
+    }
+
+    private void subscribeToNewNotifications() {
+        onLeave();
+        if (eventBus == null) {
+            return;
+        }
+        notificationReceivedUnsub = eventBus.subscribe(MessageType.EVENT_NOTIFICATION_RECEIVED, new Consumer<Event>() {
+            @Override
+            public void accept(Event event) {
+                if (!(event.getPayload() instanceof Notification notification)) {
+                    return;
+                }
+                Platform.runLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        state.addNotification(notification);
+                    }
+                });
+            }
+        });
+    }
+
+    private void loadNotifications() {
+        state.errorProperty().set("");
+        BackgroundTask.run("notifications-load",
+                new Callable<List<Notification>>() {
+                    @Override
+                    public List<Notification> call() {
+                        return notificationService.listNotifications();
+                    }
+                },
+                new Consumer<List<Notification>>() {
+                    @Override
+                    public void accept(List<Notification> notifications) {
+                        state.setNotifications(notifications);
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        state.errorProperty().set(messageOf(failure));
+                    }
+                });
     }
 
     private void markRead(Notification notification) {
-        // TODO(server): call NotificationService.markRead(notification.getNotificationId()).
-        state.markRead(notification.getNotificationId());
+        if (notification == null || notification.isRead()) {
+            return;
+        }
+        final long notificationId = notification.getNotificationId();
+        BackgroundTask.run("notifications-mark-read",
+                new Callable<Boolean>() {
+                    @Override
+                    public Boolean call() {
+                        return notificationService.markRead(notificationId);
+                    }
+                },
+                new Consumer<Boolean>() {
+                    @Override
+                    public void accept(Boolean changed) {
+                        state.markRead(notificationId);
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        state.errorProperty().set(messageOf(failure));
+                    }
+                });
     }
 
     @FXML
     private void onMarkAllButtonClicked() {
-        state.markAllRead();
+        markAllButton.setDisable(true);
+        BackgroundTask.run("notifications-mark-all-read",
+                new Callable<Integer>() {
+                    @Override
+                    public Integer call() {
+                        return notificationService.markAllRead();
+                    }
+                },
+                new Consumer<Integer>() {
+                    @Override
+                    public void accept(Integer changed) {
+                        state.markAllRead();
+                        showUnread(state.unreadCountProperty().get());
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        showUnread(state.unreadCountProperty().get());
+                        state.errorProperty().set(messageOf(failure));
+                    }
+                });
     }
 
     private void openAction(Notification notification) {
         if (notification == null || navigator == null) {
             return;
         }
+        markRead(notification);
         String type = notification.getType() == null ? "" : notification.getType();
         switch (type) {
-            case "FRIEND_REQUEST" -> navigator.navigateTo(Screen.FRIEND_REQUESTS, null);
-            case "FRIEND_ACCEPTED" -> navigator.navigateTo(
-                    Screen.CHAT_ROOM,
-                    ChatRoomArgs.direct(3, extractActorName(notification.getMessage(), "Friend"), null));
-            case "GIFT_RECEIVED" -> navigator.navigateTo(
-                    Screen.CHAT_ROOM,
-                    ChatRoomArgs.direct(2, extractActorName(notification.getMessage(), "Friend"), null));
-            case "GIFT_COMPLETED" -> navigator.navigateTo(
-                    Screen.CHAT_ROOM,
-                    ChatRoomArgs.secret(1, "Gift Celebration", null, (int) notification.getNotificationId()));
-            case "CONTRIBUTION_REFUNDED" -> navigator.navigateTo(Screen.CONTRIBUTE, null);
-            default -> {
-                infoLabel.setText(NotificationCell.actionFor(type) + " opened.");
+            case "FRIEND_REQUEST":
+                navigator.navigateTo(Screen.FRIEND_REQUESTS, null);
+                break;
+            case "FRIEND_ACCEPTED":
+                navigator.navigateTo(Screen.FRIENDS, null);
+                break;
+            case "GIFT_RECEIVED":
+                navigator.navigateTo(Screen.WISHLIST, null);
+                break;
+            default:
+                // GIFT_COMPLETED needs the gift video screen and CONTRIBUTION_REFUNDED needs
+                // the item id; the Notification payload has neither yet.
+                infoLabel.setText(NotificationCell.actionFor(type) + " is not available yet.");
                 infoLabel.setVisible(true);
                 infoLabel.setManaged(true);
-            }
+                break;
         }
     }
 
-    private static String extractActorName(String message, String fallback) {
-        if (message == null || message.isBlank()) {
-            return fallback;
+    private static String messageOf(Throwable failure) {
+        if (failure != null && failure.getMessage() != null && !failure.getMessage().isBlank()) {
+            return failure.getMessage();
         }
-        String firstWord = message.trim().split("\\s+")[0];
-        int apostrophe = firstWord.indexOf('\'');
-        String cleaned = apostrophe > 0 ? firstWord.substring(0, apostrophe) : firstWord;
-        return cleaned.isBlank() ? Objects.requireNonNullElse(fallback, "Friend") : cleaned;
+        return NotificationService.MSG_SERVER_ERROR;
     }
 
     private void showUnread(int count) {

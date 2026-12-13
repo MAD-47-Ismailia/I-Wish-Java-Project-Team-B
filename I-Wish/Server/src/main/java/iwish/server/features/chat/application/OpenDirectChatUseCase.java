@@ -35,13 +35,13 @@ public class OpenDirectChatUseCase {
 
         Optional<ChatRoomRecord> existing = rooms.findDirect(low, high);
         if (existing.isPresent()) {
-            return existing.get();
+            return RoomMemberNames.attach(rooms, existing.get());
         }
         int id = rooms.createDirect(low, high, userId);
         Optional<ChatRoomRecord> created = rooms.findById(id);
         if (created.isEmpty()) {
             throw new ChatException(ChatError.NOT_FOUND);
         }
-        return created.get();
+        return RoomMemberNames.attach(rooms, created.get());
     }
 }

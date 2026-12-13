@@ -72,7 +72,7 @@ public final class AppContext {
         this.manageCatalogUseCase = new ManageCatalogUseCase(transactionRunner, catalogRepository);
         this.wishlistModule = new WishlistModule(transactionRunner, friendsApi);
         this.wishlistApi = wishlistModule.getApi();
-        this.notificationModule = new NotificationModule(transactionRunner);
+        this.notificationModule = new NotificationModule(transactionRunner, sessionRegistry);
         this.chatModule = new ChatModule(transactionRunner, sessionRegistry, friendsApi, wishlistApi);
         this.contributionApi = new ContributionApiImpl(new JdbcContributionRepository(connections));   // ← الجديد
         this.videoModule = new VideoModule(

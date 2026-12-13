@@ -9,7 +9,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -91,6 +93,38 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
             throw new IllegalStateException("Failed to load room members", e);
         }
         return ids;
+    }
+
+    @Override
+    public Map<Integer, String> findUserNames(List<Integer> userIds) {
+        Map<Integer, String> names = new LinkedHashMap<>();
+        if (userIds == null || userIds.isEmpty()) {
+            return names;
+        }
+        StringBuilder sql = new StringBuilder("SELECT user_id, full_name FROM users WHERE user_id IN (");
+        for (int i = 0; i < userIds.size(); i++) {
+            sql.append(i == 0 ? "?" : ", ?");
+        }
+        sql.append(")");
+        Map<Integer, String> found = new LinkedHashMap<>();
+        try (PreparedStatement ps = connections.get().prepareStatement(sql.toString())) {
+            for (int i = 0; i < userIds.size(); i++) {
+                ps.setInt(i + 1, userIds.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    found.put(rs.getInt("user_id"), rs.getString("full_name"));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to load member names", e);
+        }
+        for (Integer id : userIds) {
+            if (found.containsKey(id)) {
+                names.put(id, found.get(id));
+            }
+        }
+        return names;
     }
 
     private Optional<ChatRoomRecord> findOne(String sql, int... params) {

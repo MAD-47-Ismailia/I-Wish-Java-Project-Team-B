@@ -1,58 +1,79 @@
 package iwish.server.features.notification.application;
 
+import iwish.common.notification.Notification;
 import iwish.server.core.db.TransactionRunner;
 import iwish.server.features.notification.api.NotificationApi;
+import iwish.server.features.notification.domain.NotificationPublisher;
 import iwish.server.features.notification.domain.NotificationRepository;
 import iwish.server.features.notification.domain.NotificationType;
 
 public class NotificationApiImpl implements NotificationApi {
     private final TransactionRunner tx;
     private final NotificationRepository repo;
+    private final NotificationPublisher publisher;
 
     public NotificationApiImpl(TransactionRunner tx, NotificationRepository repo) {
+        this(tx, repo, null);
+    }
+
+    public NotificationApiImpl(TransactionRunner tx, NotificationRepository repo, NotificationPublisher publisher) {
         this.tx = tx;
         this.repo = repo;
+        this.publisher = publisher;
     }
 
     @Override
     public void saveFriendRequest(int recipientId, int friendshipId, String senderName) {
-        tx.inTransaction(() -> {
-            repo.insert(recipientId, NotificationType.FRIEND_REQUEST, friendshipId, null,
-                    senderName + " sent you a friend request");
-        });
+        String message = senderName + " sent you a friend request";
+        publish(recipientId, tx.inTransaction(() ->
+                save(recipientId, NotificationType.FRIEND_REQUEST, friendshipId, null, message)));
     }
 
     @Override
     public void saveFriendAccepted(int recipientId, int friendshipId, String friendName) {
-        tx.inTransaction(() -> {
-            repo.insert(recipientId, NotificationType.FRIEND_ACCEPTED, friendshipId, null,
-                    friendName + " accepted your friend request");
-        });
+        String message = friendName + " accepted your friend request";
+        publish(recipientId, tx.inTransaction(() ->
+                save(recipientId, NotificationType.FRIEND_ACCEPTED, friendshipId, null, message)));
     }
 
     @Override
     public void saveGiftCompleted(int recipientId, int completionId, String itemName) {
-        tx.inTransaction(() -> saveOnce(recipientId, completionId, NotificationType.GIFT_COMPLETED,
-                "The gift \"" + itemName + "\" is fully funded"));
+        String message = "The gift \"" + itemName + "\" is fully funded";
+        publish(recipientId, tx.inTransaction(() ->
+                saveOnce(recipientId, completionId, NotificationType.GIFT_COMPLETED, message)));
     }
 
     @Override
     public void saveGiftReceived(int recipientId, int completionId, String itemName) {
-        tx.inTransaction(() -> saveOnce(recipientId, completionId, NotificationType.GIFT_RECEIVED,
-                "You received \"" + itemName + "\" 🎁"));
+        String message = "You received \"" + itemName + "\" 🎁";
+        publish(recipientId, tx.inTransaction(() ->
+                saveOnce(recipientId, completionId, NotificationType.GIFT_RECEIVED, message)));
     }
 
     @Override
     public void saveContributionRefunded(int recipientId, int completionId, String itemName) {
-        tx.inTransaction(() -> {
-            repo.insert(recipientId, NotificationType.CONTRIBUTION_REFUNDED, null, null,
-                    "Your contribution to \"" + itemName + "\" was refunded");
-        });
+        String message = "Your contribution to \"" + itemName + "\" was refunded";
+        publish(recipientId, tx.inTransaction(() ->
+                save(recipientId, NotificationType.CONTRIBUTION_REFUNDED, null, null, message)));
     }
 
-    private void saveOnce(int recipientId, int completionId, NotificationType type, String message) {
-        if (!repo.existsByRecipientIdAndCompletionIdAndType(recipientId, completionId, type)) {
-            repo.insert(recipientId, type, null, completionId, message);
+    private Notification save(int recipientId, NotificationType type,
+                              Integer friendshipId, Integer completionId, String message) {
+        long id = repo.insert(recipientId, type, friendshipId, completionId, message);
+        return new Notification(id, type.name(), message, false);
+    }
+
+    /** Returns null when the same gift notice was already saved, so nothing is pushed twice. */
+    private Notification saveOnce(int recipientId, int completionId, NotificationType type, String message) {
+        if (repo.existsByRecipientIdAndCompletionIdAndType(recipientId, completionId, type)) {
+            return null;
+        }
+        return save(recipientId, type, null, completionId, message);
+    }
+
+    private void publish(int recipientId, Notification notification) {
+        if (publisher != null && notification != null) {
+            publisher.publish(recipientId, notification);
         }
     }
 }

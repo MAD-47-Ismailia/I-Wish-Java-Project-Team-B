@@ -61,4 +61,18 @@ class NotificationsStateTest {
         state.unreadOnlyProperty().set(false);
         assertEquals(3, state.getVisibleNotifications().size());
     }
+
+    @Test
+    void addNotification_goesOnTopOnceAndCountsUnread() {
+        NotificationsState state = new NotificationsState();
+        state.setNotifications(List.of(new Notification(1, "FRIEND_REQUEST", "old", true)));
+
+        assertTrue(state.addNotification(new Notification(2, "FRIEND_ACCEPTED", "new", false)));
+        assertFalse(state.addNotification(new Notification(2, "FRIEND_ACCEPTED", "new", false)));
+        assertFalse(state.addNotification(null));
+
+        assertEquals(2, state.getNotifications().size());
+        assertEquals(2, state.getNotifications().get(0).getNotificationId());
+        assertEquals(1, state.unreadCountProperty().get());
+    }
 }
