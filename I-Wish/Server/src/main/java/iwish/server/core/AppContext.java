@@ -108,6 +108,7 @@ public final class AppContext {
         wishlistModule.register(requestDispatcher);
         friendsModule.register(requestDispatcher);
         contributionModule.register(requestDispatcher);
+        videoModule.register(requestDispatcher);
 
       
     }
