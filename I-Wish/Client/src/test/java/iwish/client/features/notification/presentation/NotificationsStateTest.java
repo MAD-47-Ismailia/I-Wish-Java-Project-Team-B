@@ -63,6 +63,17 @@ class NotificationsStateTest {
     }
 
     @Test
+    void markRead_keepsRelatedId() {
+        NotificationsState state = new NotificationsState();
+        state.setNotifications(List.of(new Notification(5, "GIFT_COMPLETED", "done", false, 42L)));
+
+        state.markRead(5);
+
+        assertTrue(state.getNotifications().get(0).isRead());
+        assertEquals(Long.valueOf(42), state.getNotifications().get(0).getRelatedId());
+    }
+
+    @Test
     void addNotification_goesOnTopOnceAndCountsUnread() {
         NotificationsState state = new NotificationsState();
         state.setNotifications(List.of(new Notification(1, "FRIEND_REQUEST", "old", true)));

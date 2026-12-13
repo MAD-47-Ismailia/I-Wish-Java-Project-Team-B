@@ -28,4 +28,11 @@ public final class NotificationRow {
     public Integer getCompletionId() { return completionId; }
     public String getMessage() { return message; }
     public boolean isRead() { return read; }
+
+    public Long getRelatedId() {
+        if (friendshipId != null) {
+            return friendshipId.longValue();
+        }
+        return completionId == null ? null : completionId.longValue();
+    }
 }

@@ -16,4 +16,10 @@ public interface ChatRoomRepository {
     List<Integer> findMemberIds(int roomId);
 
     Map<Integer, String> findUserNames(List<Integer> userIds);
+
+    /** The user's direct rooms with the count of unread messages sent by the other person. */
+    List<RoomUnread> findDirectRoomsWithUnread(int userId);
+
+    /** Marks everything in the room as read for the user (creates the member row if needed). */
+    void markRead(int roomId, int userId);
 }

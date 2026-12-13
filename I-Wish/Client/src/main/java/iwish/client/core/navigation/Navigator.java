@@ -770,7 +770,7 @@ public final class Navigator {
             return new CatalogController(this);
         }
         if (controllerClass == ChatListController.class) {
-            return new ChatListController(this, appContext.getFriendsService());
+            return new ChatListController(this, appContext.getFriendsService(), appContext.getChatService(), appContext.getEventBus());
         }
         if (controllerClass == ChatRoomController.class) {
             return new ChatRoomController(this, appContext.getChatService(), appContext.getEventBus());

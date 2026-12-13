@@ -60,7 +60,9 @@ public class NotificationApiImpl implements NotificationApi {
     private Notification save(int recipientId, NotificationType type,
                               Integer friendshipId, Integer completionId, String message) {
         long id = repo.insert(recipientId, type, friendshipId, completionId, message);
-        return new Notification(id, type.name(), message, false);
+        Long relatedId = friendshipId != null ? Long.valueOf(friendshipId)
+                : (completionId == null ? null : Long.valueOf(completionId));
+        return new Notification(id, type.name(), message, false, relatedId);
     }
 
     /** Returns null when the same gift notice was already saved, so nothing is pushed twice. */
