@@ -169,6 +169,7 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                             names.put(roomArgs.getFriendId(), roomArgs.getFriendName());
                         }
                         open(loaded.room, roomArgs.getFriendName(), currentUserId, names, loaded.history);
+                        markRoomRead(loaded.room.getRoomId());
                         state.hasOlderProperty().set(loaded.history.size() >= ChatService.PAGE_SIZE);
                     }
                 },
@@ -233,6 +234,7 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
         if (state.addMessage(message)) {
             scrollToBottom();
             ChatRoom room = state.roomProperty().get();
+            markRoomRead(room.getRoomId());
             if (room.getType() == ChatRoomType.GIFT_SECRET && !state.knowsMember(message.getSenderId())) {
                 refreshSecretMemberNames(room);
             }
@@ -272,6 +274,29 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                     public void accept(Throwable failure) {
                         state.loadingOlderProperty().set(false);
                         state.errorProperty().set(messageOf(failure));
+                    }
+                });
+    }
+
+    /** Lets the server know this room is read, so the chat list shows no unread count for it. */
+    private void markRoomRead(final int roomId) {
+        BackgroundTask.run("chat-mark-read",
+                new Callable<Boolean>() {
+                    @Override
+                    public Boolean call() {
+                        chatService.markRoomRead(roomId);
+                        return Boolean.TRUE;
+                    }
+                },
+                new Consumer<Boolean>() {
+                    @Override
+                    public void accept(Boolean done) {
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        // Not critical: the count is fixed the next time the room is opened.
                     }
                 });
     }

@@ -3,6 +3,7 @@ package iwish.server.features.chat.data;
 import iwish.common.chat.ChatRoomType;
 import iwish.server.features.chat.domain.ChatRoomRecord;
 import iwish.server.features.chat.domain.ChatRoomRepository;
+import iwish.server.features.chat.domain.RoomUnread;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -125,6 +126,60 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
             }
         }
         return names;
+    }
+
+    @Override
+    public List<RoomUnread> findDirectRoomsWithUnread(int userId) {
+        String sql = "SELECT r.chat_room_id, r.user_low_id, r.user_high_id, COUNT(m.message_id) AS unread "
+                   + "FROM chat_rooms r "
+                   + "LEFT JOIN chat_room_members mem ON mem.chat_room_id = r.chat_room_id AND mem.user_id = ? "
+                   + "LEFT JOIN messages m ON m.chat_room_id = r.chat_room_id AND m.sender_id <> ? "
+                   + "AND m.deleted_at IS NULL AND (mem.last_read_at IS NULL OR m.sent_at > mem.last_read_at) "
+                   + "WHERE r.type = 'DIRECT' AND (r.user_low_id = ? OR r.user_high_id = ?) "
+                   + "GROUP BY r.chat_room_id, r.user_low_id, r.user_high_id";
+        List<RoomUnread> result = new ArrayList<>();
+        try (PreparedStatement ps = connections.get().prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setInt(2, userId);
+            ps.setInt(3, userId);
+            ps.setInt(4, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int low = rs.getInt("user_low_id");
+                    int high = rs.getInt("user_high_id");
+                    int other = (low == userId) ? high : low;
+                    result.add(new RoomUnread(rs.getInt("chat_room_id"), other, rs.getInt("unread")));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to load unread counts", e);
+        }
+        return result;
+    }
+
+    @Override
+    public void markRead(int roomId, int userId) {
+        String update = "UPDATE chat_room_members SET last_read_at = CURRENT_TIMESTAMP "
+                      + "WHERE chat_room_id = ? AND user_id = ?";
+        String insert = "INSERT INTO chat_room_members (chat_room_id, user_id, last_read_at) "
+                      + "VALUES (?, ?, CURRENT_TIMESTAMP)";
+        try {
+            int changed;
+            try (PreparedStatement ps = connections.get().prepareStatement(update)) {
+                ps.setInt(1, roomId);
+                ps.setInt(2, userId);
+                changed = ps.executeUpdate();
+            }
+            if (changed == 0) {
+                try (PreparedStatement ps = connections.get().prepareStatement(insert)) {
+                    ps.setInt(1, roomId);
+                    ps.setInt(2, userId);
+                    ps.executeUpdate();
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to mark room read", e);
+        }
     }
 
     private Optional<ChatRoomRecord> findOne(String sql, int... params) {

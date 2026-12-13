@@ -6,6 +6,7 @@ import iwish.client.core.network.ServiceException;
 import iwish.common.auth.User;
 import iwish.common.chat.ChatMessage;
 import iwish.common.chat.ChatRoom;
+import iwish.common.chat.ChatRoomSummary;
 import iwish.common.chat.JoinSecretChatRequest;
 import iwish.common.chat.ListMessagesRequest;
 import iwish.common.chat.OpenDirectChatRequest;
@@ -64,6 +65,28 @@ public final class ChatService {
             }
         }
         return messages;
+    }
+
+    /** Unread counts and online status of the user's direct chats, one entry per room. */
+    public List<ChatRoomSummary> listRoomSummaries() {
+        Response response = connection.send(Request.of(MessageType.CHAT_LIST_ROOMS, null));
+        checkSuccess(response);
+        if (!(response.getPayload() instanceof List<?> items)) {
+            throw new ServiceException(ErrorCode.SERVER_ERROR, MSG_SERVER_ERROR);
+        }
+        List<ChatRoomSummary> summaries = new ArrayList<>();
+        for (Object item : items) {
+            if (item instanceof ChatRoomSummary summary) {
+                summaries.add(summary);
+            }
+        }
+        return summaries;
+    }
+
+    /** Tells the server the user has seen everything in the room. */
+    public void markRoomRead(int roomId) {
+        Response response = connection.send(Request.of(MessageType.CHAT_MARK_READ, Integer.valueOf(roomId)));
+        checkSuccess(response);
     }
 
     public ChatMessage sendMessage(int roomId, String body) {

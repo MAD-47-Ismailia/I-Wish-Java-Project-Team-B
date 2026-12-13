@@ -7,7 +7,25 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class SessionRegistry {
+    public interface PresenceListener {
+        void onPresenceChanged(int userId, boolean online);
+    }
     private final ConcurrentHashMap<Integer, ClientHandler> sessions = new ConcurrentHashMap<>();
+    private volatile PresenceListener presenceListener;
+
+    public void setPresenceListener(PresenceListener listener) {
+        this.presenceListener = listener;
+    }
+
+    private void notifyPresence(int userId, boolean online) {
+        PresenceListener listener = presenceListener;
+        if (listener != null) {
+            try {
+                listener.onPresenceChanged(userId, online);
+            } catch (RuntimeException ignored) {
+            }
+        }
+    }
 
     public void register(int userId, ClientHandler handler) {
         Objects.requireNonNull(handler, "handler");
@@ -16,17 +34,26 @@ public final class SessionRegistry {
             previous.sendQuietly(Event.of(MessageType.EVENT_SESSION_REPLACED));
             previous.closeFromRegistry();
         }
+        if (previous == null) {
+            notifyPresence(userId, true);
+        }
     }
 
     public boolean remove(int userId, ClientHandler handler) {
         if (handler == null) {
             return false;
         }
-        return sessions.remove(userId, handler);
+        boolean removed = sessions.remove(userId, handler);
+        if (removed) {
+            notifyPresence(userId, false);
+        }
+        return removed;
     }
 
     public void remove(int userId) {
-        sessions.remove(userId);
+        if (sessions.remove(userId) != null) {
+            notifyPresence(userId, false);
+        }
     }
 
     public boolean isOnline(int userId) {

@@ -64,7 +64,7 @@ public final class NotificationsState {
     }
 
     private static Notification asRead(Notification item) {
-        return new Notification(item.getNotificationId(), item.getType(), item.getMessage(), true);
+        return new Notification(item.getNotificationId(), item.getType(), item.getMessage(), true, item.getRelatedId());
     }
 
     private void recountUnread() {

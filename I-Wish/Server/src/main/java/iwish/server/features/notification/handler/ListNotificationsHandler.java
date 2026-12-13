@@ -22,7 +22,7 @@ public class ListNotificationsHandler implements RequestHandler {
         ArrayList<Notification> result = new ArrayList<>();
         for (NotificationRow row : useCase.list(userId)) {
             result.add(new Notification(row.getNotificationId(), row.getType().name(),
-                    row.getMessage(), row.isRead()));
+                    row.getMessage(), row.isRead(), row.getRelatedId()));
         }
         return Response.ok(request.getType(), request.getRequestId(), result);
     }

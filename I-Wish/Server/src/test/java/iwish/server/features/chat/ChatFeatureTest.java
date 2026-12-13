@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import iwish.common.chat.ChatMessage;
 import iwish.common.chat.ChatRoom;
+import iwish.common.chat.ChatRoomSummary;
 import iwish.common.chat.ChatRoomType;
 import iwish.common.chat.JoinSecretChatRequest;
 import iwish.common.chat.ListMessagesRequest;
@@ -139,6 +140,58 @@ class ChatFeatureTest {
         assertEquals(2, second.getMemberNames().size());
         assertEquals("Mariam Farouk", second.getMemberNames().get(5));
         assertTrue(!second.getMemberNames().containsKey(3), "the wish owner is never a member");
+    }
+
+    @Test
+    void listRooms_countsUnreadFromOtherPersonUntilMarkedRead() {
+        int roomId = ((ChatRoom) call(2, MessageType.CHAT_OPEN_DIRECT, new OpenDirectChatRequest(3)).getPayload()).getRoomId();
+        int seeded = summaryFor(3, roomId).getUnreadCount();
+        int seededForSender = summaryFor(2, roomId).getUnreadCount();
+        call(2, MessageType.CHAT_SEND_MESSAGE, new SendMessageRequest(roomId, "one"));
+        call(2, MessageType.CHAT_SEND_MESSAGE, new SendMessageRequest(roomId, "two"));
+
+        ChatRoomSummary forReceiver = summaryFor(3, roomId);
+        assertEquals(seeded + 2, forReceiver.getUnreadCount());
+        assertEquals(2, forReceiver.getOtherUserId());
+        assertEquals(seededForSender, summaryFor(2, roomId).getUnreadCount());
+
+        assertTrue(call(3, MessageType.CHAT_MARK_READ, Integer.valueOf(roomId)).isSuccess());
+        assertEquals(0, summaryFor(3, roomId).getUnreadCount());
+
+        call(2, MessageType.CHAT_SEND_MESSAGE, new SendMessageRequest(roomId, "three"));
+        assertEquals(1, summaryFor(3, roomId).getUnreadCount());
+    }
+
+    @Test
+    void listRooms_onlineFollowsSessionRegistry() {
+        int roomId = ((ChatRoom) call(2, MessageType.CHAT_OPEN_DIRECT, new OpenDirectChatRequest(3)).getPayload()).getRoomId();
+        assertTrue(!summaryFor(2, roomId).isOnline());
+
+        sessions.register(3, TestSessions.signedIn(3, dispatcher, sessions));
+        assertTrue(summaryFor(2, roomId).isOnline());
+
+        sessions.remove(3);
+        assertTrue(!summaryFor(2, roomId).isOnline());
+    }
+
+    @Test
+    void markRead_outsiderOrMalformed_refused() {
+        int roomId = ((ChatRoom) call(2, MessageType.CHAT_OPEN_DIRECT, new OpenDirectChatRequest(3)).getPayload()).getRoomId();
+
+        assertEquals(ErrorCode.NOT_FOUND, call(4, MessageType.CHAT_MARK_READ, Integer.valueOf(roomId)).getError());
+        assertEquals(ErrorCode.VALIDATION_FAILED, call(2, MessageType.CHAT_MARK_READ, "x").getError());
+    }
+
+    @SuppressWarnings("unchecked")
+    private ChatRoomSummary summaryFor(int userId, int roomId) {
+        Response response = call(userId, MessageType.CHAT_LIST_ROOMS, null);
+        assertTrue(response.isSuccess(), String.valueOf(response));
+        for (ChatRoomSummary summary : (List<ChatRoomSummary>) response.getPayload()) {
+            if (summary.getRoomId() == roomId) {
+                return summary;
+            }
+        }
+        throw new AssertionError("room " + roomId + " not listed");
     }
 
     @Test
