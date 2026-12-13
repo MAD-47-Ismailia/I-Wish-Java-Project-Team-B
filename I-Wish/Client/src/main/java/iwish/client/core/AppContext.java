@@ -10,6 +10,7 @@ import iwish.client.features.friends.application.FriendsService;
 import java.util.Objects;
 import iwish.client.features.chat.application.ChatService;
 import iwish.client.features.notification.application.NotificationService;
+import iwish.client.features.video.application.VideoService;
 import iwish.client.features.wishlist.application.WishlistService;
 
 public final class AppContext {
@@ -25,6 +26,7 @@ public final class AppContext {
     private final ChatService chatService;
     private final NotificationService notificationService;
     private final WishlistService wishlistService;
+    private final VideoService videoService;
 
     public AppContext(String[] args) {
         this(ClientConfig.load(args));
@@ -42,6 +44,7 @@ public final class AppContext {
         this.chatService = new ChatService(serverConnection, sessionHolder);
         this.notificationService = new NotificationService(serverConnection);
         this.wishlistService = new WishlistService(serverConnection);
+        this.videoService = new VideoService(serverConnection);
     }
 
     public void shutdown() {
@@ -87,5 +90,9 @@ public final class AppContext {
 
     public WishlistService getWishlistService() {
         return wishlistService;
+    }
+
+    public VideoService getVideoService() {
+        return videoService;
     }
 }
