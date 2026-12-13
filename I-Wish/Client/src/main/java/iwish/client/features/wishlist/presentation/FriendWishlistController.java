@@ -5,6 +5,7 @@ import iwish.client.core.navigation.ChatRoomArgs;
 import iwish.client.core.navigation.NavigationAware;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.navigation.VideoScreenArgs;
 import iwish.client.core.presentation.Motion;
 import iwish.client.features.friends.application.Friend;
 import iwish.client.features.wishlist.application.WishlistService;
@@ -109,6 +110,14 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
                 ChatRoomArgs.secret(friend.userId(), friend.displayName(), friend.avatar(), item.getWishItemId()));
     }
 
+    private void openVideoScreen(FriendWishItem item) {
+        if (item == null) {
+            return;
+        }
+        Screen screen = "BOUGHT".equals(item.getStatus()) ? Screen.VIDEO_PLAYER : Screen.SEND_VIDEO;
+        navigator.navigateTo(screen, VideoScreenArgs.forWishItem(item.getWishItemId(), item.getProductName()));
+    }
+
     @FXML
     private void onBackButtonClicked(ActionEvent event) {
         if (!navigator.back()) {
@@ -124,6 +133,7 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
         private final Label moneyLabel = new Label();
         private final ProgressBar progressBar = new ProgressBar(0.0);
         private final Button contributeButton = new Button("Contribute");
+        private final Button videoButton = new Button("Send Video");
         private final Button secretChatButton = new Button("Secret Chat");
         private final VBox card = new VBox();
 
@@ -139,11 +149,14 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
             progressBar.setMaxWidth(Double.MAX_VALUE);
 
             contributeButton.getStyleClass().add("primary-button");
+            videoButton.getStyleClass().add("primary-button");
             secretChatButton.getStyleClass().add("secondary-button");
             Motion.attachButtonEffects(contributeButton);
+            Motion.attachButtonEffects(videoButton);
             Motion.attachButtonEffects(secretChatButton);
 
             contributeButton.setOnAction(event -> openContribute());
+            videoButton.setOnAction(event -> openVideoScreen(getItem()));
             secretChatButton.setOnAction(event -> openSecretChat(getItem()));
 
             contributeButton.disableProperty().bind(Bindings.createBooleanBinding(
@@ -155,6 +168,8 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
                     },
                     state.busyProperty(),
                     itemProperty()));
+
+            videoButton.disableProperty().bind(state.busyProperty());
 
             secretChatButton.disableProperty().bind(Bindings.createBooleanBinding(
                     () -> state.busyProperty().get() || getItem() == null || friend == null,
@@ -171,7 +186,7 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
 
             Region buttonSpacer = new Region();
             HBox.setHgrow(buttonSpacer, Priority.ALWAYS);
-            HBox bottom = new HBox(8, buttonSpacer, secretChatButton, contributeButton);
+            HBox bottom = new HBox(8, buttonSpacer, secretChatButton, contributeButton, videoButton);
             bottom.setAlignment(Pos.CENTER_LEFT);
 
             card.getStyleClass().add("grid-card");
@@ -200,6 +215,16 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
                     + "  ·  " + WishlistUiSupport.formatPrice(remaining) + " left");
             progressBar.setProgress(0.0);
             Motion.animateProgress(progressBar, FriendWishlistState.progressFor(item));
+
+            String status = item.getStatus();
+            boolean showVideo = "FUNDED".equals(status) || "BOUGHT".equals(status);
+            contributeButton.setVisible(!showVideo);
+            contributeButton.setManaged(!showVideo);
+            videoButton.setVisible(showVideo);
+            videoButton.setManaged(showVideo);
+            if (showVideo) {
+                videoButton.setText("BOUGHT".equals(status) ? "Watch Video" : "Send Video");
+            }
 
             setText(null);
             setGraphic(card);

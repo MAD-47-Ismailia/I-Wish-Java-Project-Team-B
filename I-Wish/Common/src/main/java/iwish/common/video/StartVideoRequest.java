@@ -7,10 +7,20 @@ public final class StartVideoRequest implements Serializable {
 
     private final int wishItemId;
     private final int expectedSizeBytes;
+    private final boolean byCompletionId;
 
     public StartVideoRequest(int wishItemId, int expectedSizeBytes) {
+        this(wishItemId, expectedSizeBytes, false);
+    }
+
+    private StartVideoRequest(int wishItemId, int expectedSizeBytes, boolean byCompletionId) {
         this.wishItemId = wishItemId;
         this.expectedSizeBytes = expectedSizeBytes;
+        this.byCompletionId = byCompletionId;
+    }
+
+    public static StartVideoRequest forCompletion(int completionId, int expectedSizeBytes) {
+        return new StartVideoRequest(completionId, expectedSizeBytes, true);
     }
 
     public int getWishItemId() {
@@ -19,5 +29,9 @@ public final class StartVideoRequest implements Serializable {
 
     public int getExpectedSizeBytes() {
         return expectedSizeBytes;
+    }
+
+    public boolean isByCompletionId() {
+        return byCompletionId;
     }
 }

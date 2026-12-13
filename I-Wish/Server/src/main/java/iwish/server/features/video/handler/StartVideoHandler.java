@@ -25,7 +25,8 @@ public class StartVideoHandler implements RequestHandler {
             String uploadId = useCase.execute(
                     session.getUserId(),
                     payload.getWishItemId(),
-                    payload.getExpectedSizeBytes());
+                    payload.getExpectedSizeBytes(),
+                    payload.isByCompletionId());
             return Response.ok(request.getType(), request.getRequestId(), uploadId);
         } catch (VideoException e) {
             return VideoResponses.error(request, e);

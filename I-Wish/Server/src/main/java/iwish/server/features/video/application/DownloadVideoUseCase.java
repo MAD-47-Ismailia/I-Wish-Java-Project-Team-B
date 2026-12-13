@@ -40,7 +40,7 @@ public final class DownloadVideoUseCase {
     }
 
     public DownloadedVideo execute(int callerId, int wishItemId) {
-        VideoRecord video = authorizeVideo(callerId, wishItemId);
+        VideoRecord video = authorizeVideo(callerId, wishItemId, false);
         try {
             byte[] content = videoStorage.readVideo(video.filePath());
             return new DownloadedVideo(video.videoId(), video.sizeBytes(), content);
@@ -50,10 +50,14 @@ public final class DownloadVideoUseCase {
     }
 
     public DownloadedVideoChunk executeChunk(int callerId, int wishItemId, int chunkIndex) {
+        return executeChunk(callerId, wishItemId, chunkIndex, false);
+    }
+
+    public DownloadedVideoChunk executeChunk(int callerId, int targetId, int chunkIndex, boolean byCompletionId) {
         if (chunkIndex < 0) {
             throw new VideoException(VideoError.INVALID_CHUNK, "Chunk index must not be negative.");
         }
-        VideoRecord video = authorizeVideo(callerId, wishItemId);
+        VideoRecord video = authorizeVideo(callerId, targetId, byCompletionId);
         int totalChunks = (video.sizeBytes() + UploadSession.CHUNK_BYTES - 1) / UploadSession.CHUNK_BYTES;
         if (totalChunks == 0 || chunkIndex >= totalChunks) {
             throw new VideoException(VideoError.INVALID_CHUNK, "Chunk index out of range: " + chunkIndex);
@@ -63,12 +67,16 @@ public final class DownloadVideoUseCase {
             byte[] data = videoStorage.readChunk(video.filePath(), offset, UploadSession.CHUNK_BYTES);
             return new DownloadedVideoChunk(video.videoId(), video.sizeBytes(), chunkIndex, totalChunks, data);
         } catch (IOException e) {
-            throw new VideoDataException("Could not read gift video chunk for wish item " + wishItemId, e);
+            throw new VideoDataException("Could not read gift video chunk for wish item " + video.wishItemId(), e);
         }
     }
 
-    private VideoRecord authorizeVideo(int callerId, int wishItemId) {
+    private VideoRecord authorizeVideo(int callerId, int targetId, boolean byCompletionId) {
         return transactionRunner.inTransaction(() -> {
+            int wishItemId = byCompletionId
+                    ? videoRepository.findWishItemIdByCompletionId(targetId)
+                            .orElseThrow(() -> new VideoException(VideoError.VIDEO_NOT_FOUND))
+                    : targetId;
             VideoRecord video = videoRepository.findByWishItemId(wishItemId)
                     .orElseThrow(() -> new VideoException(VideoError.VIDEO_NOT_FOUND));
             int ownerId = wishlistApi.findOwnerId(wishItemId)

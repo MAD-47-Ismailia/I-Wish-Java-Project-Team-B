@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.media.MediaView?>
+
+<VBox styleClass="page" stylesheets="@../../../styles/contribution.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.video.presentation.VideoPlayerController">
+   <children>
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
+         <children>
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label fx:id="titleLabel" styleClass="page-title" text="Gift Video" />
+                  <Label styleClass="page-breadcrumb" text="i-Wish Desktop / Gift Video Player" />
+               </children>
+            </VBox>
+            <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" />
+         </children>
+      </HBox>
+      <VBox spacing="14.0" styleClass="conversation-panel" VBox.vgrow="ALWAYS">
+         <children>
+            <StackPane fx:id="videoContainer" minHeight="320.0" styleClass="contribution-item" VBox.vgrow="ALWAYS">
+               <children>
+                  <MediaView fx:id="mediaView" preserveRatio="true" />
+                  <VBox fx:id="loadingBox" alignment="CENTER" maxWidth="320.0" spacing="10.0">
+                     <children>
+                        <Label fx:id="statusLabel" styleClass="help-text" text="Downloading gift video..." wrapText="true" />
+                        <ProgressBar fx:id="downloadProgressBar" maxWidth="Infinity" progress="0.0" styleClass="contribution-progress" />
+                     </children>
+                  </VBox>
+               </children>
+            </StackPane>
+            <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+               <children>
+                  <Button fx:id="playPauseButton" onAction="#onPlayPauseClicked" styleClass="primary-button" text="Pause" />
+                  <Button fx:id="replayButton" onAction="#onReplayClicked" styleClass="secondary-button" text="Replay" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Label fx:id="timeLabel" styleClass="contribution-item-money" text="00:00 / 00:00" />
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+   </children>
+</VBox>

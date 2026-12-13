@@ -1,5 +1,6 @@
 package iwish.client.features.video.application;
 
+import iwish.client.core.navigation.VideoScreenArgs;
 import iwish.client.core.network.ServerTransport;
 import iwish.client.core.network.ServiceException;
 import iwish.common.protocol.ErrorCode;
@@ -45,6 +46,11 @@ public final class VideoService {
     }
 
     public int uploadVideo(int wishItemId, Path file, DoubleConsumer progressListener) {
+        return uploadVideo(VideoScreenArgs.forWishItem(wishItemId, ""), file, progressListener);
+    }
+
+    public int uploadVideo(VideoScreenArgs target, Path file, DoubleConsumer progressListener) {
+        Objects.requireNonNull(target, "target");
         String validationError = validator.validate(file);
         if (validationError != null) {
             throw new ServiceException(ErrorCode.VALIDATION_FAILED, validationError);
@@ -57,23 +63,33 @@ public final class VideoService {
             throw new ServiceException(ErrorCode.UPLOAD_INVALID, VideoFileValidator.MSG_NOT_READABLE);
         }
 
-        String uploadId = startUpload(wishItemId, expectedSizeBytes);
+        String uploadId = startUpload(target, expectedSizeBytes);
         sendChunks(file, uploadId, expectedSizeBytes, progressListener);
         return finishUpload(uploadId);
     }
 
     public Path downloadVideo(int wishItemId, DoubleConsumer progressListener) {
+        return downloadVideo(VideoScreenArgs.forWishItem(wishItemId, ""), progressListener);
+    }
+
+    public Path downloadVideo(VideoScreenArgs target, DoubleConsumer progressListener) {
+        Objects.requireNonNull(target, "target");
         try {
-            Path tempFile = Files.createTempFile("iwish-video-" + wishItemId + "-", ".mp4");
-            return downloadVideo(wishItemId, tempFile, progressListener);
+            Path tempFile = Files.createTempFile("iwish-video-" + target.getTargetId() + "-", ".mp4");
+            return downloadVideo(target, tempFile, progressListener);
         } catch (IOException ex) {
             throw new ServiceException(ErrorCode.SERVER_ERROR, MSG_SERVER_ERROR);
         }
     }
 
     public Path downloadVideo(int wishItemId, Path targetFile, DoubleConsumer progressListener) {
+        return downloadVideo(VideoScreenArgs.forWishItem(wishItemId, ""), targetFile, progressListener);
+    }
+
+    public Path downloadVideo(VideoScreenArgs target, Path targetFile, DoubleConsumer progressListener) {
+        Objects.requireNonNull(target, "target");
         Objects.requireNonNull(targetFile, "targetFile");
-        VideoChunkData firstChunk = fetchChunk(wishItemId, 0);
+        VideoChunkData firstChunk = fetchChunk(target, 0);
         int totalChunks = firstChunk.getTotalChunks();
         if (totalChunks <= 0) {
             throw new ServiceException(ErrorCode.SERVER_ERROR, MSG_SERVER_ERROR);
@@ -88,7 +104,7 @@ public final class VideoService {
                 writeChunk(out, firstChunk);
                 reportProgress(progressListener, 1, totalChunks);
                 for (int chunkIndex = 1; chunkIndex < totalChunks; chunkIndex++) {
-                    VideoChunkData chunk = fetchChunk(wishItemId, chunkIndex);
+                    VideoChunkData chunk = fetchChunk(target, chunkIndex);
                     if (chunk.getChunkIndex() != chunkIndex) {
                         throw new ServiceException(ErrorCode.SERVER_ERROR, MSG_SERVER_ERROR);
                     }
@@ -106,9 +122,11 @@ public final class VideoService {
         }
     }
 
-    private String startUpload(int wishItemId, int expectedSizeBytes) {
-        Response response = connection.send(Request.of(
-                MessageType.VIDEO_START, new StartVideoRequest(wishItemId, expectedSizeBytes)));
+    private String startUpload(VideoScreenArgs target, int expectedSizeBytes) {
+        StartVideoRequest payload = target.isByCompletionId()
+                ? StartVideoRequest.forCompletion(target.getTargetId(), expectedSizeBytes)
+                : new StartVideoRequest(target.getTargetId(), expectedSizeBytes);
+        Response response = connection.send(Request.of(MessageType.VIDEO_START, payload));
         checkSuccess(response);
         if (response.getPayload() instanceof String uploadId && !uploadId.isBlank()) {
             return uploadId;
@@ -147,9 +165,11 @@ public final class VideoService {
         throw new ServiceException(ErrorCode.SERVER_ERROR, MSG_SERVER_ERROR);
     }
 
-    private VideoChunkData fetchChunk(int wishItemId, int chunkIndex) {
-        Response response = connection.send(Request.of(
-                MessageType.VIDEO_DOWNLOAD, new DownloadVideoRequest(wishItemId, chunkIndex)));
+    private VideoChunkData fetchChunk(VideoScreenArgs target, int chunkIndex) {
+        DownloadVideoRequest payload = target.isByCompletionId()
+                ? DownloadVideoRequest.forCompletion(target.getTargetId(), chunkIndex)
+                : new DownloadVideoRequest(target.getTargetId(), chunkIndex);
+        Response response = connection.send(Request.of(MessageType.VIDEO_DOWNLOAD, payload));
         checkSuccess(response);
         if (response.getPayload() instanceof VideoChunkData chunkData && chunkData.getData() != null) {
             return chunkData;

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import iwish.client.core.navigation.VideoScreenArgs;
 import iwish.client.core.network.FakeTransport;
 import iwish.client.core.network.ServiceException;
 import iwish.common.protocol.ErrorCode;
@@ -136,6 +137,33 @@ class VideoServiceTest {
 
         assertEquals(ErrorCode.NOT_FOUND, ex.getErrorCode());
         assertEquals(VideoService.MSG_NOT_FOUND, ex.getMessage());
+    }
+
+    @Test
+    void uploadAndDownload_withCompletionTarget_setsByCompletionIdFlag() throws IOException {
+        byte[] data = sampleMp4(64);
+        Path videoFile = tempDir.resolve("completion.mp4");
+        Files.write(videoFile, data);
+
+        FakeTransport transport = new FakeTransport()
+                .on(MessageType.VIDEO_START, req -> Response.ok(req.getType(), req.getRequestId(), "upload-c"))
+                .on(MessageType.VIDEO_FINISH, req -> Response.ok(req.getType(), req.getRequestId(), Integer.valueOf(88)))
+                .on(MessageType.VIDEO_DOWNLOAD, req -> Response.ok(req.getType(), req.getRequestId(),
+                        new VideoChunkData(88, data.length, 0, 1, data)));
+        VideoService service = new VideoService(transport);
+
+        VideoScreenArgs args = VideoScreenArgs.forCompletion(12, "Gift");
+        int videoId = service.uploadVideo(args, videoFile, null);
+        Path out = service.downloadVideo(args, tempDir.resolve("dl.mp4"), null);
+
+        assertEquals(88, videoId);
+        assertArrayEquals(data, Files.readAllBytes(out));
+        StartVideoRequest startReq = (StartVideoRequest) transport.sent(MessageType.VIDEO_START).get(0).getPayload();
+        DownloadVideoRequest dlReq = (DownloadVideoRequest) transport.sent(MessageType.VIDEO_DOWNLOAD).get(0).getPayload();
+        assertTrue(startReq.isByCompletionId());
+        assertEquals(12, startReq.getWishItemId());
+        assertTrue(dlReq.isByCompletionId());
+        assertEquals(12, dlReq.getWishItemId());
     }
 
     private static byte[] sampleMp4(int length) {

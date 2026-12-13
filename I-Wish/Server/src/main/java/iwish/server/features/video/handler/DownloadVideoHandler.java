@@ -26,7 +26,8 @@ public class DownloadVideoHandler implements RequestHandler {
             DownloadedVideoChunk chunk = useCase.executeChunk(
                     session.getUserId(),
                     payload.getWishItemId(),
-                    payload.getChunkIndex());
+                    payload.getChunkIndex(),
+                    payload.isByCompletionId());
             return Response.ok(request.getType(), request.getRequestId(), VideoResponses.toDto(chunk));
         } catch (VideoException e) {
             return VideoResponses.error(request, e);

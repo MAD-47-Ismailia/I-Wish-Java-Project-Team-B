@@ -3,6 +3,7 @@ package iwish.client.features.wishlist.presentation;
 import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.navigation.VideoScreenArgs;
 import iwish.client.core.presentation.Motion;
 import iwish.client.features.wishlist.application.WishlistService;
 import iwish.common.wishlist.MyWishItem;
@@ -129,6 +130,14 @@ public final class WishlistController {
                 "Could not remove \"" + item.getProductName() + "\".");
     }
 
+    private void watchVideo(MyWishItem item) {
+        if (item == null) {
+            return;
+        }
+        navigator.navigateTo(Screen.VIDEO_PLAYER,
+                VideoScreenArgs.forWishItem(item.getWishItemId(), item.getProductName()));
+    }
+
     private void runMutation(
             String taskName,
             Callable<List<MyWishItem>> work,
@@ -159,6 +168,7 @@ public final class WishlistController {
         private final Label noteLabel = new Label();
         private final Button editNoteButton = new Button("Edit Note");
         private final Button removeButton = new Button("Remove");
+        private final Button watchVideoButton = new Button("Watch Video");
         private final VBox card = new VBox();
 
         private WishlistCardCell() {
@@ -171,10 +181,14 @@ public final class WishlistController {
             noteLabel.setWrapText(true);
             editNoteButton.getStyleClass().add("secondary-button");
             removeButton.getStyleClass().add("secondary-button");
+            watchVideoButton.getStyleClass().add("primary-button");
             Motion.attachButtonEffects(editNoteButton);
             Motion.attachButtonEffects(removeButton);
+            Motion.attachButtonEffects(watchVideoButton);
             editNoteButton.setOnAction(event -> editNote(getItem()));
             removeButton.setOnAction(event -> removeItem(getItem()));
+            watchVideoButton.setOnAction(event -> watchVideo(getItem()));
+            watchVideoButton.disableProperty().bind(state.busyProperty());
 
             bindOpenActionDisable(editNoteButton);
             bindOpenActionDisable(removeButton);
@@ -189,7 +203,7 @@ public final class WishlistController {
 
             Region bottomSpacer = new Region();
             HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
-            HBox bottom = new HBox(8, priceLabel, bottomSpacer, editNoteButton, removeButton);
+            HBox bottom = new HBox(8, priceLabel, bottomSpacer, editNoteButton, removeButton, watchVideoButton);
             bottom.setAlignment(Pos.CENTER_LEFT);
 
             card.getStyleClass().add("grid-card");
@@ -223,6 +237,13 @@ public final class WishlistController {
             priceLabel.setText(WishlistUiSupport.formatPrice(item.getTargetPrice()));
             String note = item.getNote();
             noteLabel.setText(note == null || note.isBlank() ? "No note added." : note);
+            boolean bought = "BOUGHT".equals(item.getStatus());
+            editNoteButton.setVisible(!bought);
+            editNoteButton.setManaged(!bought);
+            removeButton.setVisible(!bought);
+            removeButton.setManaged(!bought);
+            watchVideoButton.setVisible(bought);
+            watchVideoButton.setManaged(bought);
             setText(null);
             setGraphic(card);
         }

@@ -39,13 +39,21 @@ public final class StartVideoUseCase {
     }
 
     public String execute(int callerId, int wishItemId, int expectedSizeBytes) {
+        return execute(callerId, wishItemId, expectedSizeBytes, false);
+    }
+
+    public String execute(int callerId, int targetId, int expectedSizeBytes, boolean byCompletionId) {
         if (expectedSizeBytes > UploadSession.MAX_BYTES) {
             throw new VideoException(VideoError.VIDEO_TOO_LARGE);
         }
         if (expectedSizeBytes <= 0) {
             throw new VideoException(VideoError.UPLOAD_INVALID, "Video size must be between 1 byte and 20MB");
         }
-        transactionRunner.inTransaction(() -> {
+        int resolvedWishItemId = transactionRunner.inTransaction(() -> {
+            int wishItemId = byCompletionId
+                    ? videoRepository.findWishItemIdByCompletionId(targetId)
+                            .orElseThrow(() -> new VideoException(VideoError.ITEM_NOT_FOUND))
+                    : targetId;
             WishItemStatus status = wishlistApi.findStatus(wishItemId)
                     .orElseThrow(() -> new VideoException(VideoError.ITEM_NOT_FOUND));
             if (status != WishItemStatus.FUNDED) {
@@ -57,10 +65,10 @@ public final class StartVideoUseCase {
             if (!contributorLookup.isContributor(wishItemId, callerId)) {
                 throw new VideoException(VideoError.NOT_ALLOWED, "Only contributors can upload the gift video.");
             }
-            return null;
+            return wishItemId;
         });
         String uploadId = UUID.randomUUID().toString();
-        UploadSession session = new UploadSession(uploadId, wishItemId, callerId, expectedSizeBytes);
+        UploadSession session = new UploadSession(uploadId, resolvedWishItemId, callerId, expectedSizeBytes);
         sessionStore.put(session);
         return uploadId;
     }
