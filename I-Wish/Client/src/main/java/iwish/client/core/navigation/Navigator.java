@@ -22,12 +22,14 @@ import iwish.client.features.wishlist.presentation.WishlistController;
 import iwish.common.auth.User;
 import iwish.common.chat.ChatRoomType;
 import iwish.common.protocol.MessageType;
+import iwish.common.protocol.Event;
 import java.io.IOException;
 import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
@@ -99,6 +101,8 @@ public final class Navigator {
     private Runnable giftCompletedUnsub;
     private Runnable itemBoughtUnsub;
     private Runnable sessionReplacedUnsub;
+    private Runnable notificationReceivedUnsub;
+    private int newNotifications;
 
     public Navigator(Stage stage, AppContext appContext) {
         this.stage = Objects.requireNonNull(stage, "stage");
@@ -120,6 +124,7 @@ public final class Navigator {
 
         applyThemeClasses();
         subscribeToEvents();
+        subscribeToNotifications();
     }
 
     Navigator(NavigationRenderer customRenderer) {
@@ -308,6 +313,9 @@ public final class Navigator {
         }
         if (sessionReplacedUnsub != null) {
             sessionReplacedUnsub.run();
+        }
+        if (notificationReceivedUnsub != null) {
+            notificationReceivedUnsub.run();
         }
     }
 
@@ -569,6 +577,9 @@ public final class Navigator {
         if (appShell == null) {
             return;
         }
+        if (screen == Screen.NOTIFICATIONS) {
+            showNewNotifications(0);
+        }
         boolean showSidebar = !isResetBoundary(screen);
         if (showSidebar) {
             if (appShell.getLeft() == null) {
@@ -705,7 +716,31 @@ public final class Navigator {
                     }
                 }));
     }
+    private void subscribeToNotifications() {
+        notificationReceivedUnsub = appContext.getEventBus().subscribe(
+                MessageType.EVENT_NOTIFICATION_RECEIVED,
+                new Consumer<Event>() {
+                    @Override
+                    public void accept(Event event) {
+                        Platform.runLater(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (appContext.getSessionHolder().isLoggedIn() && currentScreen != Screen.NOTIFICATIONS) {
+                                    showNewNotifications(newNotifications + 1);
+                                }
+                            }
+                        });
+                    }
+                });
+    }
 
+    private void showNewNotifications(int count) {
+        newNotifications = count;
+        Label label = navLabels.get(Screen.NOTIFICATIONS);
+        if (label != null) {
+            label.setText(count > 0 ? "Notifications (" + count + ")" : "Notifications");
+        }
+    }
     private Object createController(Class<?> controllerClass) {
         if (controllerClass == LoginController.class) {
             return new LoginController(this, appContext.getAuthService());
@@ -741,7 +776,7 @@ public final class Navigator {
             return new ChatRoomController(this, appContext.getChatService(), appContext.getEventBus());
         }
         if (controllerClass == NotificationsController.class) {
-            return new NotificationsController(this, appContext.getNotificationService());
+            return new NotificationsController(this, appContext.getNotificationService(), appContext.getEventBus());
         }
         if (controllerClass == ContributeController.class) {
             return new ContributeController(this, appContext.getContributionService());

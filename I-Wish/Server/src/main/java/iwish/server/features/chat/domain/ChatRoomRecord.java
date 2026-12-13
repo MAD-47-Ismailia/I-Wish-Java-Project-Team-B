@@ -1,6 +1,9 @@
 package iwish.server.features.chat.domain;
 
 import iwish.common.chat.ChatRoomType;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class ChatRoomRecord {
     private final int roomId;
@@ -8,14 +11,27 @@ public final class ChatRoomRecord {
     private final Integer userLowId;   
     private final Integer userHighId;  
     private final Integer wishItemId;  
+    private final Map<Integer, String> memberNames;
 
     public ChatRoomRecord(int roomId, ChatRoomType type,
                           Integer userLowId, Integer userHighId, Integer wishItemId) {
+        this(roomId, type, userLowId, userHighId, wishItemId, null);
+    }
+
+    private ChatRoomRecord(int roomId, ChatRoomType type, Integer userLowId, Integer userHighId,
+                           Integer wishItemId, Map<Integer, String> memberNames) {
         this.roomId = roomId;
         this.type = type;
         this.userLowId = userLowId;
         this.userHighId = userHighId;
         this.wishItemId = wishItemId;
+        this.memberNames = memberNames == null
+                ? Collections.<Integer, String>emptyMap()
+                : Collections.unmodifiableMap(new LinkedHashMap<>(memberNames));
+    }
+
+    public ChatRoomRecord withMemberNames(Map<Integer, String> names) {
+        return new ChatRoomRecord(roomId, type, userLowId, userHighId, wishItemId, names);
     }
 
     public int getRoomId() { return roomId; }
@@ -23,4 +39,5 @@ public final class ChatRoomRecord {
     public Integer getUserLowId() { return userLowId; }
     public Integer getUserHighId() { return userHighId; }
     public Integer getWishItemId() { return wishItemId; }
+    public Map<Integer, String> getMemberNames() { return memberNames; }
 }

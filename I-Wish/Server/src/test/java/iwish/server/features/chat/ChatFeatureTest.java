@@ -121,6 +121,27 @@ class ChatFeatureTest {
     }
 
     @Test
+    void openDirect_includesBothMemberNames() {
+        ChatRoom room = (ChatRoom) call(2, MessageType.CHAT_OPEN_DIRECT, new OpenDirectChatRequest(3)).getPayload();
+
+        assertEquals(2, room.getMemberNames().size());
+        assertEquals("Abdelrahman Alfawakhry", room.getMemberNames().get(2));
+        assertEquals("Nada Amr", room.getMemberNames().get(3));
+    }
+
+    @Test
+    void secretChat_namesListJoinedMembersOnly() {
+        ChatRoom first = (ChatRoom) call(2, MessageType.CHAT_JOIN_SECRET, new JoinSecretChatRequest(3)).getPayload();
+        assertEquals(1, first.getMemberNames().size());
+        assertEquals("Abdelrahman Alfawakhry", first.getMemberNames().get(2));
+
+        ChatRoom second = (ChatRoom) call(5, MessageType.CHAT_JOIN_SECRET, new JoinSecretChatRequest(3)).getPayload();
+        assertEquals(2, second.getMemberNames().size());
+        assertEquals("Mariam Farouk", second.getMemberNames().get(5));
+        assertTrue(!second.getMemberNames().containsKey(3), "the wish owner is never a member");
+    }
+
+    @Test
     void malformedPayload_validationFailed() {
         assertEquals(ErrorCode.VALIDATION_FAILED, call(2, MessageType.CHAT_SEND_MESSAGE, "not a request").getError());
     }

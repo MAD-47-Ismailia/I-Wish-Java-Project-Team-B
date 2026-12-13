@@ -55,6 +55,6 @@ public class JoinSecretChatUseCase {
         if (!rooms.isMember(room.getRoomId(), userId)) {
             rooms.addMember(room.getRoomId(), userId);
         }
-        return room;
+        return RoomMemberNames.attach(rooms, room);
     }
 }

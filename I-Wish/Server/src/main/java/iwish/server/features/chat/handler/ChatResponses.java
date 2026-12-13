@@ -40,8 +40,8 @@ final class ChatResponses {
     static ChatRoom toDto(ChatRoomRecord room, int userId) {
         if (room.getType() == ChatRoomType.DIRECT) {
             int other = (userId == room.getUserLowId()) ? room.getUserHighId() : room.getUserLowId();
-            return new ChatRoom(room.getRoomId(), room.getType(), other, null);
+            return new ChatRoom(room.getRoomId(), room.getType(), other, null, room.getMemberNames());
         }
-        return new ChatRoom(room.getRoomId(), room.getType(), null, room.getWishItemId());
+        return new ChatRoom(room.getRoomId(), room.getType(), null, room.getWishItemId(), room.getMemberNames());
     }
 }

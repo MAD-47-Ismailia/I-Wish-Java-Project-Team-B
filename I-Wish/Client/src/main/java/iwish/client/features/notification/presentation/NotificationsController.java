@@ -1,23 +1,30 @@
 package iwish.client.features.notification.presentation;
 
+import iwish.client.core.event.EventBus;
 import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.navigation.ScreenLifecycle;
 import iwish.client.features.notification.application.NotificationService;
 import iwish.common.notification.Notification;
+import iwish.common.protocol.Event;
+import iwish.common.protocol.MessageType;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ToggleButton;
 
-public final class NotificationsController {
+public final class NotificationsController implements ScreenLifecycle {
     private final Navigator navigator;
     private final NotificationService notificationService;
+    private final EventBus eventBus;
     private final NotificationsState state = new NotificationsState();
+    private Runnable notificationReceivedUnsub;
 
     @FXML
     private ListView<Notification> notificationList;
@@ -40,9 +47,10 @@ public final class NotificationsController {
     @FXML
     private ToggleButton unreadOnlyToggle;
 
-    public NotificationsController(Navigator navigator, NotificationService notificationService) {
+    public NotificationsController(Navigator navigator, NotificationService notificationService, EventBus eventBus) {
         this.navigator = navigator;
         this.notificationService = notificationService;
+        this.eventBus = eventBus;
     }
 
     @FXML
@@ -56,7 +64,37 @@ public final class NotificationsController {
         state.unreadCountProperty().addListener((obs, oldCount, newCount) -> showUnread(newCount.intValue()));
 
         showUnread(state.unreadCountProperty().get());
+        subscribeToNewNotifications();
         loadNotifications();
+    }
+
+    @Override
+    public void onLeave() {
+        if (notificationReceivedUnsub != null) {
+            notificationReceivedUnsub.run();
+            notificationReceivedUnsub = null;
+        }
+    }
+
+    private void subscribeToNewNotifications() {
+        onLeave();
+        if (eventBus == null) {
+            return;
+        }
+        notificationReceivedUnsub = eventBus.subscribe(MessageType.EVENT_NOTIFICATION_RECEIVED, new Consumer<Event>() {
+            @Override
+            public void accept(Event event) {
+                if (!(event.getPayload() instanceof Notification notification)) {
+                    return;
+                }
+                Platform.runLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        state.addNotification(notification);
+                    }
+                });
+            }
+        });
     }
 
     private void loadNotifications() {

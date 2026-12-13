@@ -30,6 +30,20 @@ public final class NotificationsState {
         notifications.setAll(items);
     }
 
+    /** Adds a live notification at the top (newest first). Returns false if it is already listed. */
+    public boolean addNotification(Notification item) {
+        if (item == null) {
+            return false;
+        }
+        for (Notification existing : notifications) {
+            if (existing.getNotificationId() == item.getNotificationId()) {
+                return false;
+            }
+        }
+        notifications.add(0, item);
+        return true;
+    }
+
     public void markRead(long notificationId) {
         for (int i = 0; i < notifications.size(); i++) {
             Notification item = notifications.get(i);

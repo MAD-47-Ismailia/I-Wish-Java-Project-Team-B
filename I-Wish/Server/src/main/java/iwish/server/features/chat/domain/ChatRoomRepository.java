@@ -1,6 +1,7 @@
 package iwish.server.features.chat.domain;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface ChatRoomRepository {
@@ -13,4 +14,6 @@ public interface ChatRoomRepository {
     void addMember(int roomId, int userId);
 
     List<Integer> findMemberIds(int roomId);
+
+    Map<Integer, String> findUserNames(List<Integer> userIds);
 }

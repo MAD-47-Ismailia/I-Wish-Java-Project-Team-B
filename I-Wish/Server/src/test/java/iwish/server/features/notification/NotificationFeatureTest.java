@@ -16,12 +16,14 @@ import iwish.server.core.db.TransactionRunner;
 import iwish.server.core.net.RequestDispatcher;
 import iwish.server.core.net.SessionRegistry;
 import iwish.server.features.notification.api.NotificationApi;
+import iwish.server.features.notification.domain.NotificationPublisher;
 import java.io.Serializable;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -109,6 +111,43 @@ class NotificationFeatureTest {
                 call(1, MessageType.NOTIFICATION_MARK_READ, new MarkReadRequest(0, false)).getError());
     }
 
+    @Test
+    void savedNotice_pushedLiveToRecipient() {
+        RecordingPublisher publisher = new RecordingPublisher();
+        NotificationApi liveApi = new NotificationModule(tx, publisher).getApi();
+        int friendshipId = queryInt("SELECT MIN(FRIENDSHIP_ID) FROM FRIENDSHIPS");
+
+        liveApi.saveFriendAccepted(2, friendshipId, "Nada");
+
+        assertEquals(1, publisher.pushed.size());
+        assertEquals(Integer.valueOf(2), publisher.recipients.get(0));
+        Notification pushed = publisher.pushed.get(0);
+        assertEquals("FRIEND_ACCEPTED", pushed.getType());
+        assertEquals("Nada accepted your friend request", pushed.getMessage());
+        assertFalse(pushed.isRead());
+        assertEquals(list(2).get(0).getNotificationId(), pushed.getNotificationId());
+    }
+
+    @Test
+    void giftCompleted_pushedOnlyOnce() {
+        RecordingPublisher publisher = new RecordingPublisher();
+        NotificationApi liveApi = new NotificationModule(tx, publisher).getApi();
+        int completionId = queryInt("SELECT MIN(COMPLETION_ID) FROM GIFT_COMPLETIONS");
+        int before = list(1).size();
+
+        liveApi.saveGiftCompleted(1, completionId, "Coffee Maker");
+        liveApi.saveGiftCompleted(1, completionId, "Coffee Maker");
+
+        assertEquals(1, list(1).size() - before);
+        assertEquals(1, publisher.pushed.size());
+    }
+
+    @Test
+    void moduleWithoutSessions_pushesNothing() {
+        api.saveContributionRefunded(1, 0, "Smart Watch");
+        assertEquals("CONTRIBUTION_REFUNDED", list(1).get(0).getType());
+    }
+
     @SuppressWarnings("unchecked")
     private List<Notification> list(int userId) {
         Response response = call(userId, MessageType.NOTIFICATION_LIST, null);
@@ -122,6 +161,17 @@ class NotificationFeatureTest {
 
     private int queryInt(String sql) {
         return tx.withConnection(new QueryInt(sql));
+    }
+
+    private static class RecordingPublisher implements NotificationPublisher {
+        private final List<Integer> recipients = new ArrayList<>();
+        private final List<Notification> pushed = new ArrayList<>();
+
+        @Override
+        public void publish(int recipientId, Notification notification) {
+            recipients.add(recipientId);
+            pushed.add(notification);
+        }
     }
 
     private class SaveThenFail implements Runnable {

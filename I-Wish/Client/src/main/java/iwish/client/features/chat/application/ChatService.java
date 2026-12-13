@@ -21,6 +21,9 @@ import java.util.Optional;
 
 public final class ChatService {
 
+    /** How many messages the server returns per page (oldest first). */
+    public static final int PAGE_SIZE = 100;
+
     public static final String MSG_ROOM_NOT_FOUND = "This chat is not available.";
     public static final String MSG_NOT_FRIENDS = "You can only chat with your friends.";
     public static final String MSG_INVALID_MESSAGE = "Messages must be 1 to 1000 characters.";

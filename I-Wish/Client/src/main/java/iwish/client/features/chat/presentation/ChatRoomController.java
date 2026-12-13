@@ -63,6 +63,9 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
     private Label secretPill;
 
     @FXML
+    private Button loadOlderButton;
+
+    @FXML
     private ListView<ChatMessage> messageList;
 
     @FXML
@@ -93,6 +96,9 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
         errorLabel.textProperty().bind(state.errorProperty());
         messageInput.textProperty().bindBidirectional(state.draftProperty());
         sendButton.disableProperty().bind(state.busyProperty());
+        loadOlderButton.visibleProperty().bind(state.hasOlderProperty());
+        loadOlderButton.managedProperty().bind(state.hasOlderProperty());
+        loadOlderButton.disableProperty().bind(state.loadingOlderProperty());
 
         messageList.setItems(state.getMessages());
         messageList.setPlaceholder(emptyLabel);
@@ -158,12 +164,12 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                     @Override
                     public void accept(LoadedRoom loaded) {
                         state.busyProperty().set(false);
-                        Map<Integer, String> names = new HashMap<>();
-                        names.put(currentUserId, "You");
-                        if (loaded.room.getType() == ChatRoomType.DIRECT) {
+                        Map<Integer, String> names = namesFor(loaded.room, currentUserId);
+                        if (loaded.room.getType() == ChatRoomType.DIRECT && !names.containsKey(roomArgs.getFriendId())) {
                             names.put(roomArgs.getFriendId(), roomArgs.getFriendName());
                         }
                         open(loaded.room, roomArgs.getFriendName(), currentUserId, names, loaded.history);
+                        state.hasOlderProperty().set(loaded.history.size() >= ChatService.PAGE_SIZE);
                     }
                 },
                 new Consumer<Throwable>() {
@@ -226,7 +232,83 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
     public void onMessageReceived(ChatMessage message) {
         if (state.addMessage(message)) {
             scrollToBottom();
+            ChatRoom room = state.roomProperty().get();
+            if (room.getType() == ChatRoomType.GIFT_SECRET && !state.knowsMember(message.getSenderId())) {
+                refreshSecretMemberNames(room);
+            }
         }
+    }
+
+    @FXML
+    private void onLoadOlderButtonClicked() {
+        ChatRoom room = state.roomProperty().get();
+        final Long before = state.oldestMessageId();
+        if (room == null || before == null || state.loadingOlderProperty().get()) {
+            return;
+        }
+        final int roomId = room.getRoomId();
+        state.loadingOlderProperty().set(true);
+
+        BackgroundTask.run("chat-load-older",
+                new Callable<List<ChatMessage>>() {
+                    @Override
+                    public List<ChatMessage> call() {
+                        return chatService.listMessages(roomId, before);
+                    }
+                },
+                new Consumer<List<ChatMessage>>() {
+                    @Override
+                    public void accept(List<ChatMessage> page) {
+                        state.loadingOlderProperty().set(false);
+                        int added = state.prependOlder(page);
+                        state.hasOlderProperty().set(page.size() >= ChatService.PAGE_SIZE);
+                        if (added > 0) {
+                            messageList.scrollTo(added);
+                        }
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        state.loadingOlderProperty().set(false);
+                        state.errorProperty().set(messageOf(failure));
+                    }
+                });
+    }
+
+    /** Someone new joined the secret chat: ask the server again for the members' names. */
+    private void refreshSecretMemberNames(ChatRoom room) {
+        final Integer wishItemId = room.getWishItemId();
+        final int currentUserId = state.currentUserIdProperty().get();
+        if (wishItemId == null) {
+            return;
+        }
+        BackgroundTask.run("chat-refresh-members",
+                new Callable<ChatRoom>() {
+                    @Override
+                    public ChatRoom call() {
+                        return chatService.joinSecretChat(wishItemId);
+                    }
+                },
+                new Consumer<ChatRoom>() {
+                    @Override
+                    public void accept(ChatRoom refreshed) {
+                        state.setMemberNames(namesFor(refreshed, currentUserId));
+                        messageList.refresh();
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        // Keep the old names; the message itself is already shown.
+                    }
+                });
+    }
+
+    private static Map<Integer, String> namesFor(ChatRoom room, int currentUserId) {
+        Map<Integer, String> names = new HashMap<>(room.getMemberNames());
+        names.put(currentUserId, "You");
+        return names;
     }
 
     @FXML

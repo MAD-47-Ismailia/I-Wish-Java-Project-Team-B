@@ -46,7 +46,9 @@ public enum MessageType {
     EVENT_CHAT_MESSAGE_RECEIVED,
     EVENT_GIFT_COMPLETED,
     EVENT_ITEM_BOUGHT,
+    EVENT_NOTIFICATION_RECEIVED,
     EVENT_SESSION_REPLACED;
+    
 
     public boolean isEvent() {
         return name().startsWith("EVENT_");

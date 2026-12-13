@@ -41,6 +41,7 @@
                   <Label fx:id="secretPill" styleClass="secret-pill" text="Secret Chat" />
                </children>
             </HBox>
+            <Button fx:id="loadOlderButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onLoadOlderButtonClicked" styleClass="action-secondary" text="Load older messages" />
             <ListView fx:id="messageList" focusTraversable="false" styleClass="plain-list" VBox.vgrow="ALWAYS" />
             <VBox spacing="6.0">
                <children>
