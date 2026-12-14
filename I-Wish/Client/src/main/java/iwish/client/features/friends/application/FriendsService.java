@@ -56,9 +56,12 @@ public final class FriendsService {
         return listFriendRequests().size();
     }
 
-    public void sendFriendRequest(String email) {
+    /** Returns true when that person had already sent us a request, so we are now friends. */
+    public boolean sendFriendRequest(String email) {
         String normalized = email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
-        check(send(MessageType.FRIENDS_SEND_REQUEST, new SendFriendRequest(normalized)), MSG_NO_SUCH_USER);
+        Response response = send(MessageType.FRIENDS_SEND_REQUEST, new SendFriendRequest(normalized));
+        check(response, MSG_NO_SUCH_USER);
+        return Boolean.TRUE.equals(response.getPayload());
     }
 
     public void acceptFriendRequest(FriendRequest request) {
@@ -94,7 +97,8 @@ public final class FriendsService {
             case NOT_FOUND:
                 throw new ServiceException(code, notFoundMessage);
             case ALREADY_EXISTS:
-                throw new ServiceException(code, MSG_ALREADY_EXISTS);
+                String message = response.getMessage();
+                throw new ServiceException(code, message == null || message.isBlank() ? MSG_ALREADY_EXISTS : message);
             case NOT_FRIENDS:
                 throw new ServiceException(code, MSG_NOT_FRIENDS);
             case VALIDATION_FAILED:

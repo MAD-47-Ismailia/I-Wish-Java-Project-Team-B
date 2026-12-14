@@ -14,25 +14,33 @@ public final class SendFriendRequestUseCase {
     private final FriendshipRepository friendships;
     private final UserDirectory users;
     private final FriendNotifier notifier;
+    private final AcceptFriendUseCase accept;
 
-    public SendFriendRequestUseCase(FriendshipRepository friendships, UserDirectory users, FriendNotifier notifier) {
+    public SendFriendRequestUseCase(FriendshipRepository friendships, UserDirectory users,
+                                    FriendNotifier notifier, AcceptFriendUseCase accept) {
         this.friendships = Objects.requireNonNull(friendships, "friendships");
         this.users = Objects.requireNonNull(users, "users");
         this.notifier = Objects.requireNonNull(notifier, "notifier");
+        this.accept = Objects.requireNonNull(accept, "accept");
     }
 
-    public int execute(int requesterId, int recipientId) {
+    /** Returns true when the other person had already asked, so the two are now friends. */
+    public boolean execute(int requesterId, int recipientId) {
         UserPair pair = UserPair.of(requesterId, recipientId);
         if (!users.isActiveUser(recipientId)) {
             throw new FriendsException(FriendsError.USER_NOT_FOUND);
         }
-        int friendshipId = save(pair, requesterId, recipientId);
+        Optional<Friendship> existing = friendships.findByPair(pair);
+        if (existing.isPresent() && existing.get().isPendingFrom(recipientId)) {
+            accept.execute(requesterId, recipientId);
+            return true;
+        }
+        int friendshipId = save(existing, requesterId, recipientId);
         notifier.friendRequestSent(recipientId, friendshipId, FriendshipLookup.displayName(users, requesterId));
-        return friendshipId;
+        return false;
     }
 
-    private int save(UserPair pair, int requesterId, int recipientId) {
-        Optional<Friendship> existing = friendships.findByPair(pair);
+    private int save(Optional<Friendship> existing, int requesterId, int recipientId) {
         if (existing.isPresent()) {
             Friendship friendship = existing.get();
             friendship.requestAgain(requesterId);

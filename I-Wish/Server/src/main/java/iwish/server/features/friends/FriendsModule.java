@@ -48,13 +48,14 @@ public final class FriendsModule {
                 notifications.saveFriendAccepted(recipientId, friendshipId, friendName);
             }
         };
+        AcceptFriendUseCase accept = new AcceptFriendUseCase(friendships, users, events, notifier);
         this.handlers = new FriendsHandlers(
                 tx,
                 users,
                 new ListFriendsUseCase(friendships, users, sessions::isOnline),
                 new ListFriendRequestsUseCase(friendships, users),
-                new SendFriendRequestUseCase(friendships, users, notifier),
-                new AcceptFriendUseCase(friendships, users, events, notifier),
+                new SendFriendRequestUseCase(friendships, users, notifier, accept),
+                accept,
                 new DeclineFriendUseCase(friendships),
                 new RemoveFriendUseCase(friendships, events, refunds));
     }
