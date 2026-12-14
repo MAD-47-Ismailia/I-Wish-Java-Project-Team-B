@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.controlsfx.control.GridView?>
 
-<VBox styleClass="page" stylesheets="@../../../styles/chat.css, @../../../styles/friends.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.friends.presentation.FriendsController">
+<VBox fx:id="pageRoot" styleClass="page" stylesheets="@../../../styles/chat.css, @../../../styles/friends.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.friends.presentation.FriendsController">
    <children>
       <HBox alignment="CENTER_LEFT" spacing="12.0">
          <children>
