@@ -2,6 +2,8 @@ package iwish.server.core.db;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -43,6 +45,7 @@ public final class TransactionRunner {
                 conn.rollback();
             } else {
                 conn.commit();
+                runAfterCommit(state);
             }
             return result;
         } catch (Throwable primary) {
@@ -58,6 +61,16 @@ public final class TransactionRunner {
             currentTransaction.remove();
             cleanupConnection(conn, originalAutoCommit);
         }
+    }
+
+    public void afterCommit(Runnable action) {
+        Objects.requireNonNull(action, "action");
+        TransactionState active = currentTransaction.get();
+        if (active == null) {
+            action.run();
+            return;
+        }
+        active.afterCommit.add(action);
     }
 
     public Connection currentConnection() {
@@ -109,6 +122,15 @@ public final class TransactionRunner {
         return currentTransaction.get() != null;
     }
 
+    private static void runAfterCommit(TransactionState state) {
+        for (Runnable action : state.afterCommit) {
+            try {
+                action.run();
+            } catch (RuntimeException ignored) {
+            }
+        }
+    }
+
     private static void rollbackQuietly(Connection conn, Throwable primary) {
         try {
             conn.rollback();
@@ -135,6 +157,7 @@ public final class TransactionRunner {
         private final Connection connection;
         private final boolean originalAutoCommit;
         private boolean rollbackOnly;
+        private final List<Runnable> afterCommit = new ArrayList<>();
 
         private TransactionState(Connection connection, boolean originalAutoCommit) {
             this.connection = connection;

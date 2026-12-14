@@ -15,6 +15,7 @@ import iwish.server.features.contribution.handler.CreateContributionHandler;
 import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.notification.api.NotificationApi;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 public final class ContributionModule {
 
@@ -34,9 +35,16 @@ public final class ContributionModule {
     }
 
     public static RefundApi refundApi(TransactionRunner tx, NotificationApi notifications) {
+        return refundApi(tx, notifications, path -> { });
+    }
+
+    public static RefundApi refundApi(TransactionRunner tx, NotificationApi notifications,
+                                      Consumer<String> videoFileCleanup) {
         Objects.requireNonNull(tx, "tx");
         Objects.requireNonNull(notifications, "notifications");
-        return new RefundApiImpl(tx::inTransaction, new JdbcRefundRepository(new TransactionConnection(tx)), notifications);
+        Objects.requireNonNull(videoFileCleanup, "videoFileCleanup");
+        return new RefundApiImpl(tx::inTransaction, new JdbcRefundRepository(new TransactionConnection(tx)),
+                notifications, tx::afterCommit, videoFileCleanup);
     }
 
     public void register(RequestDispatcher dispatcher) {

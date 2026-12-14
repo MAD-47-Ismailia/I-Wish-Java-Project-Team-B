@@ -24,6 +24,7 @@ import iwish.server.features.contribution.ContributionModule;
 import iwish.server.features.contribution.api.RefundApi;
 import iwish.server.features.contribution.api.ContributionApi;
 import iwish.server.features.contribution.application.ContributionApiImpl;
+import iwish.server.features.video.data.VideoFileCleaner;
 import iwish.server.features.contribution.data.JdbcContributionRepository;
 import iwish.server.features.friends.FriendsModule;
 import iwish.server.features.friends.api.FriendsApi;
@@ -83,7 +84,8 @@ public final class AppContext {
         this.catalogRepository = new JdbcCatalogRepository(connections);
         this.manageCatalogUseCase = new ManageCatalogUseCase(transactionRunner, catalogRepository);
         this.notificationModule = new NotificationModule(transactionRunner, sessionRegistry);
-        this.refundApi = ContributionModule.refundApi(transactionRunner, notificationModule.getApi());
+        this.refundApi = ContributionModule.refundApi(
+                transactionRunner, notificationModule.getApi(), new VideoFileCleaner(config.getUploadsDirectory()));
         this.wishlistModule = new WishlistModule(transactionRunner, friendsApi, refundApi);
         this.wishlistApi = wishlistModule.getApi();
         this.chatModule = new ChatModule(transactionRunner, sessionRegistry, friendsApi, wishlistApi);
