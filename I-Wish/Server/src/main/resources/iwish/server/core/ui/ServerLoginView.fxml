@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane styleClass="srv-login-page" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.server.core.ui.ServerLoginController">
+   <children>
+      <VBox maxWidth="400.0" maxHeight="-Infinity" spacing="12.0" styleClass="srv-login-card">
+         <children>
+            <Label styleClass="srv-login-title" text="i-Wish Server Admin" />
+            <Label styleClass="srv-login-subtitle" text="Sign in as the server administrator to start the server." wrapText="true" />
+
+            <Label styleClass="srv-field-label" text="Email address" />
+            <TextField fx:id="emailField" promptText="admin@example.com" styleClass="srv-input" />
+
+            <Label styleClass="srv-field-label" text="Password" />
+            <StackPane>
+               <children>
+                  <PasswordField fx:id="passwordField" promptText="Enter your password" styleClass="srv-input" />
+                  <TextField fx:id="passwordTextField" managed="false" promptText="Enter your password" styleClass="srv-input" visible="false" />
+               </children>
+            </StackPane>
+            <CheckBox fx:id="showPasswordCheckBox" mnemonicParsing="false" text="Show password" />
+
+            <Label fx:id="errorLabel" managed="false" styleClass="srv-error" visible="false" wrapText="true" />
+
+            <Button fx:id="loginButton" defaultButton="true" maxWidth="Infinity" mnemonicParsing="false" onAction="#onLoginClicked" styleClass="srv-primary-button" text="Sign In" />
+         </children>
+      </VBox>
+   </children>
+</StackPane>

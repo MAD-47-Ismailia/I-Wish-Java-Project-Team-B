@@ -21,7 +21,7 @@ public final class UserRepository {
             "SELECT user_id, full_name, email, avatar, birth_date FROM users "
             + "WHERE user_id = ? AND is_active = TRUE AND deleted_at IS NULL";
     private static final String FIND_BY_EMAIL_SQL =
-            "SELECT user_id, full_name, email, password_hash, avatar, birth_date FROM users "
+            "SELECT user_id, full_name, email, password_hash, role, avatar, birth_date FROM users "
             + "WHERE email = ? AND is_active = TRUE AND deleted_at IS NULL";
     private static final String EXISTS_BY_EMAIL_SQL =
             "SELECT 1 FROM users WHERE email = ? FETCH FIRST 1 ROWS ONLY";
@@ -38,6 +38,11 @@ public final class UserRepository {
     private static final String UPDATE_BOTH_SQL =
             "UPDATE users SET avatar = ?, birth_date = ?, updated_at = CURRENT_TIMESTAMP "
             + "WHERE user_id = ? AND is_active = TRUE AND deleted_at IS NULL";
+    private static final String INSERT_ADMIN_SQL =
+            "INSERT INTO users (username, email, password_hash, full_name, role) VALUES (?, ?, ?, ?, 'ADMIN')";
+    private static final String UPDATE_PASSWORD_SQL =
+            "UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP "
+            + "WHERE email = ? AND is_active = TRUE AND deleted_at IS NULL";
 
     private final TransactionRunner transactionRunner;
 
@@ -68,7 +73,8 @@ public final class UserRepository {
                     if (!rs.next()) {
                         return Optional.empty();
                     }
-                    return Optional.of(new StoredUser(mapUser(rs), rs.getString("password_hash")));
+                    return Optional.of(new StoredUser(
+                            mapUser(rs), rs.getString("password_hash"), rs.getString("role")));
                 }
             }
         });
@@ -167,6 +173,35 @@ public final class UserRepository {
         });
     }
 
+    public void insertAdmin(String fullName, String email, String passwordHash) {
+        Objects.requireNonNull(fullName, "fullName");
+        Objects.requireNonNull(passwordHash, "passwordHash");
+        String normalizedEmail = normalizeEmail(email);
+        String trimmedName = fullName.trim();
+        transactionRunner.withConnectionVoid(conn -> {
+            String username = resolveUniqueUsername(conn, normalizedEmail);
+            try (PreparedStatement ps = conn.prepareStatement(INSERT_ADMIN_SQL)) {
+                ps.setString(1, username);
+                ps.setString(2, normalizedEmail);
+                ps.setString(3, passwordHash);
+                ps.setString(4, trimmedName);
+                ps.executeUpdate();
+            }
+        });
+    }
+
+    public void updatePasswordHash(String email, String passwordHash) {
+        Objects.requireNonNull(passwordHash, "passwordHash");
+        String normalizedEmail = normalizeEmail(email);
+        transactionRunner.withConnectionVoid(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(UPDATE_PASSWORD_SQL)) {
+                ps.setString(1, passwordHash);
+                ps.setString(2, normalizedEmail);
+                ps.executeUpdate();
+            }
+        });
+    }
+
     private static User mapUser(ResultSet rs) throws SQLException {
         byte[] avatar = rs.getBytes("avatar");
         Date sqlDate = rs.getDate("birth_date");
@@ -227,7 +262,10 @@ public final class UserRepository {
         }
     }
 
-    public record StoredUser(User user, String passwordHash) {
+    public record StoredUser(User user, String passwordHash, String role) {
+        public boolean isAdmin() {
+            return "ADMIN".equalsIgnoreCase(role);
+        }
     }
 
     public static final class DuplicateEmailException extends RuntimeException {

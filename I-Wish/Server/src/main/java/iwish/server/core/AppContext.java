@@ -1,5 +1,7 @@
 package iwish.server.core;
-
+import iwish.server.features.auth.application.AdminSeeder;
+import iwish.server.features.auth.application.ServerAdminAuthService;
+import java.util.Optional;
 import iwish.common.protocol.MessageType;
 import iwish.common.protocol.Response;
 import iwish.server.ServerConfig;
@@ -61,6 +63,8 @@ public final class AppContext {
     private final ContributionModule contributionModule;
     private final RequestDispatcher requestDispatcher;
     private final ServerCore serverCore;
+    private final ServerAdminAuthService adminAuthService;
+    private volatile String adminEmail = "";
 
     public AppContext() {
         this(new ServerConfig());
@@ -94,6 +98,8 @@ public final class AppContext {
         this.contributionModule = new ContributionModule(transactionRunner, friendsApi, notificationModule.getApi());
         this.requestDispatcher = new RequestDispatcher();
         this.serverCore = new ServerCore(config, requestDispatcher, sessionRegistry);
+                this.adminAuthService = createAdminAuthService();
+        
         registerHandlers();
     }
 
@@ -119,7 +125,25 @@ public final class AppContext {
 
       
     }
+    private ServerAdminAuthService createAdminAuthService() {
+        return new ServerAdminAuthService(
+                email -> email.equals(adminEmail)
+                        ? userRepository.findByEmail(email)
+                                .map(u -> new ServerAdminAuthService.AdminAccount(u.passwordHash(), u.role()))
+                        : Optional.empty(),
+                passwordHasher::verify);
+    }
 
+    public void seedAdmin() {
+        ServerConfig.AdminCredentials creds = config.loadAdminCredentials();
+        new AdminSeeder(userRepository, passwordHasher)
+                .ensureAdmin(creds.fullName(), creds.email(), creds.password());
+        this.adminEmail = creds.email();
+    }
+
+    public ServerAdminAuthService getAdminAuthService() {
+        return adminAuthService;
+    }
    
     public void initialize() {
         config.ensureDirectories();
