@@ -1,5 +1,7 @@
 package iwish.server;
-
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.Properties;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -49,7 +51,34 @@ public final class ServerConfig {
             throw new UncheckedIOException("Failed to create server runtime directories", ex);
         }
     }
+    public static final String ADMIN_FILE_NAME = "admin.properties";
 
+    public record AdminCredentials(String fullName, String email, String password) {
+    }
+
+    public AdminCredentials loadAdminCredentials() {
+        Path file = workingDirectory.resolve(ADMIN_FILE_NAME);
+        if (!Files.isRegularFile(file)) {
+            throw new IllegalStateException("Missing admin file: " + file
+                    + "\nCreate it with admin.fullName, admin.email and admin.password.");
+        }
+        Properties props = new Properties();
+        try (var reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            props.load(reader);
+        } catch (IOException ex) {
+            throw new UncheckedIOException("Failed to read " + file, ex);
+        }
+        String fullName = props.getProperty("admin.fullName", "Server Admin").trim();
+        String email = props.getProperty("admin.email", "").trim().toLowerCase(Locale.ROOT);
+        String password = props.getProperty("admin.password", "");
+        if (email.isEmpty() || !email.contains("@")) {
+            throw new IllegalStateException("admin.email in " + file + " is missing or invalid.");
+        }
+        if (password.length() < 8) {
+            throw new IllegalStateException("admin.password in " + file + " must be at least 8 characters.");
+        }
+        return new AdminCredentials(fullName, email, password);
+    }
     public int getPort() {
         return port;
     }

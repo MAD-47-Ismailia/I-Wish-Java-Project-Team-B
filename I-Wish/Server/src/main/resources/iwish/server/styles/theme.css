@@ -565,3 +565,11 @@
     -fx-stroke: -fx-success;
     -fx-stroke-width: 1.6;
 }
+.srv-login-page { -fx-background-color: #f6f7fb; -fx-alignment: center; }
+.srv-login-card { -fx-background-color: white; -fx-background-radius: 16; -fx-padding: 28; }
+.srv-login-title { -fx-font-size: 22px; -fx-font-weight: bold; }
+.srv-login-subtitle { -fx-text-fill: #6b7280; }
+.srv-field-label { -fx-font-weight: bold; }
+.srv-input { -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #cfd4dc; -fx-padding: 8 10; -fx-prompt-text-fill: #9aa0ad; }
+.srv-error { -fx-text-fill: #b42318; -fx-font-weight: bold; }
+.srv-primary-button { -fx-background-color: #ff6b81; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 10; }
