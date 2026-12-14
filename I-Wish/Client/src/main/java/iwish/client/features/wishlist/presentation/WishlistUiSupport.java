@@ -114,6 +114,13 @@ final class WishlistUiSupport {
         label.getStyleClass().add(isError ? "error-text" : "success-text");
     }
 
+    static String clearedMessage(int removed, int remaining) {
+        if (removed <= 0) {
+            return "No unbought items to clear.";
+        }
+        return "Cleared " + removed + " item(s). " + remaining + " item(s) remain.";
+    }
+
     static String formatPrice(BigDecimal price) {
         return price == null ? "EGP 0.00" : "EGP " + price.toPlainString();
     }
