@@ -6,23 +6,21 @@ import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.navigation.ScreenLifecycle;
 import iwish.client.core.presentation.AvatarView;
+import iwish.client.core.presentation.BirthDatePickerHelper;
 import iwish.client.core.presentation.Motion;
 import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.auth.application.AuthService;
-import iwish.client.features.auth.application.AuthValidator;
 import iwish.client.features.auth.application.AvatarImageProcessor;
+import iwish.client.features.auth.application.BirthDateValidator;
 import iwish.common.auth.User;
 import java.io.File;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Objects;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
@@ -34,10 +32,12 @@ import javafx.stage.Window;
 
 public final class ProfileController implements ScreenLifecycle {
 
+    private static final String DEFAULT_BIRTH_DATE_HINT =
+            "Add your birthday so friends can celebrate. You can set it only once.";
+
     private final Navigator navigator;
     private final AuthService authService;
     private final SessionHolder sessionHolder;
-    private final AuthValidator validator = new AuthValidator();
     private final AvatarImageProcessor avatarProcessor = new AvatarImageProcessor();
     private final ProfileState state = new ProfileState();
 
@@ -131,7 +131,7 @@ public final class ProfileController implements ScreenLifecycle {
         birthDatePicker.disableProperty().bind(state.busyProperty());
         logoutButton.disableProperty().bind(state.busyProperty());
 
-        configureBirthDatePicker();
+        BirthDatePickerHelper.configure(birthDatePicker, this::onBirthDateValidationError);
         bindFeedbackLabels();
 
         sessionUnsub = sessionHolder.addListener(user -> Platform.runLater(() -> applyUserToView(user)));
@@ -226,11 +226,13 @@ public final class ProfileController implements ScreenLifecycle {
 
         LocalDate birthDateToSave = null;
         if (state.birthDateEditableProperty().get()) {
-            birthDateToSave = readAndValidateBirthDate();
-            if (state.birthDateErrorProperty().get() != null && !state.birthDateErrorProperty().get().isEmpty()) {
+            BirthDateValidator.Result result = validateBirthDate();
+            if (!result.isValid()) {
+                birthDatePicker.requestFocus();
                 Motion.shake(birthDatePicker);
                 return;
             }
+            birthDateToSave = result.date();
         }
 
         byte[] avatarToSend = avatarStaged && !stagedRemoveAvatar ? stagedAvatarBytes : null;
@@ -315,46 +317,20 @@ public final class ProfileController implements ScreenLifecycle {
         avatarView.setAvatar(user.getAvatar(), user.getFullName());
         if (user.getBirthDate() != null) {
             birthDatePicker.setValue(user.getBirthDate());
+            state.birthDateErrorProperty().set("");
         }
     }
 
-    private void configureBirthDatePicker() {
-        birthDatePicker.setDayCellFactory(picker -> new DateCell() {
-            @Override
-            public void updateItem(LocalDate item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    return;
-                }
-                if (item.isAfter(LocalDate.now())) {
-                    setDisable(true);
-                }
-            }
-        });
-    }
-
-    private LocalDate readAndValidateBirthDate() {
+    private BirthDateValidator.Result validateBirthDate() {
         String rawText = birthDatePicker.getEditor().getText();
-        LocalDate candidate = birthDatePicker.getValue();
-        if (rawText != null && !rawText.trim().isEmpty()) {
-            try {
-                candidate = LocalDate.parse(rawText.trim(), DateTimeFormatter.ISO_LOCAL_DATE);
-                birthDatePicker.setValue(candidate);
-            } catch (DateTimeParseException ex) {
-                state.birthDateErrorProperty().set("Use yyyy-mm-dd format for birth date.");
-                return null;
-            }
-        } else {
-            candidate = null;
+        if (rawText == null || rawText.trim().isEmpty()) {
             birthDatePicker.setValue(null);
         }
+        return BirthDatePickerHelper.validate(birthDatePicker, this::onBirthDateValidationError);
+    }
 
-        String validationError = validator.validateOptionalBirthDate(candidate);
-        if (validationError != null) {
-            state.birthDateErrorProperty().set(validationError);
-            return null;
-        }
-        return candidate;
+    private void onBirthDateValidationError(String error) {
+        state.birthDateErrorProperty().set(error == null ? "" : error);
     }
 
     private void bindFeedbackLabels() {
@@ -382,9 +358,11 @@ public final class ProfileController implements ScreenLifecycle {
             boolean hasError = newVal != null && !newVal.isBlank();
             birthDateHintLabel.getStyleClass().removeAll("field-hint", "field-hint-error");
             birthDateHintLabel.getStyleClass().add(hasError ? "field-hint-error" : "field-hint");
-            birthDateHintLabel.setText(hasError
-                    ? newVal
-                    : "Add your birthday so friends can celebrate. You can set it only once.");
+            birthDateHintLabel.setText(hasError ? newVal : DEFAULT_BIRTH_DATE_HINT);
+            birthDatePicker.getStyleClass().remove("standalone-input-error");
+            if (hasError) {
+                birthDatePicker.getStyleClass().add("standalone-input-error");
+            }
         });
     }
 

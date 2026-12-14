@@ -24,9 +24,9 @@ public final class JdbcUserDirectory implements UserDirectory {
     private static final String EXISTS =
                         "SELECT 1 FROM USERS WHERE USER_ID = ? AND " + REGULAR_USER;
 
-    private static final String PROFILES_PREFIX =
-            "SELECT USER_ID, USERNAME, FULL_NAME, AVATAR_URL, EMAIL FROM USERS WHERE " + ACTIVE + " AND USER_ID IN (";
-
+       private static final String PROFILES_PREFIX =
+            "SELECT USER_ID, USERNAME, FULL_NAME, AVATAR_URL, EMAIL, AVATAR FROM USERS WHERE "
+            + ACTIVE + " AND USER_ID IN (";
     private static final String ID_BY_EMAIL =
             "SELECT USER_ID FROM USERS WHERE EMAIL = ? AND " + REGULAR_USER;
     private final Supplier<Connection> connections;
@@ -62,12 +62,13 @@ public final class JdbcUserDirectory implements UserDirectory {
             Map<Integer, UserProfile> profiles = new HashMap<>();
             try (ResultSet row = statement.executeQuery()) {
                 while (row.next()) {
-                    UserProfile profile = new UserProfile(
+                                    UserProfile profile = new UserProfile(
                             row.getInt("USER_ID"),
                             row.getString("USERNAME"),
                             row.getString("FULL_NAME"),
                             row.getString("AVATAR_URL"),
-                            row.getString("EMAIL"));
+                            row.getString("EMAIL"),
+                            row.getBytes("AVATAR"));
                     profiles.put(profile.userId(), profile);
                 }
             }

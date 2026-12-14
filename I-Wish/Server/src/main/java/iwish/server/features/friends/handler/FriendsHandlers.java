@@ -53,8 +53,8 @@ public final class FriendsHandlers {
         return run(request, () -> {
             ArrayList<FriendDto> result = new ArrayList<>();
             for (FriendView view : listFriends.execute(session.getUserId())) {
-                result.add(new FriendDto(view.profile().userId(), view.profile().fullName(),
-                        view.profile().email(), view.online()));
+                            result.add(new FriendDto(view.profile().userId(), view.profile().fullName(),
+                        view.profile().email(), view.online(), view.profile().avatar()));
             }
             return result;
         });
@@ -64,8 +64,8 @@ public final class FriendsHandlers {
         return run(request, () -> {
             ArrayList<FriendRequestDto> result = new ArrayList<>();
             for (FriendRequestView view : listRequests.execute(session.getUserId())) {
-                result.add(new FriendRequestDto(view.friendshipId(), view.requester().userId(),
-                        view.requester().fullName(), view.requester().email()));
+                               result.add(new FriendRequestDto(view.friendshipId(), view.requester().userId(),
+                        view.requester().fullName(), view.requester().email(), view.requester().avatar()));
             }
             return result;
         });

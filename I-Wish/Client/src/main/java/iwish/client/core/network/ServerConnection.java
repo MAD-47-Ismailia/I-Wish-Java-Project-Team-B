@@ -38,6 +38,7 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
     private DataOutputStream dataOut;
     private Thread readerThread;
     private volatile boolean connected;
+    private volatile Runnable onConnectionLost;
 
     public ServerConnection(ClientConfig config, ResponseRouter responseRouter, EventBus eventBus) {
         this.config = Objects.requireNonNull(config, "config");
@@ -109,7 +110,8 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
         } catch (IOException ex) {
             responseRouter.remove(request.getRequestId());
             LOGGER.log(Level.WARNING, "I/O failure sending " + request.getType(), ex);
-            close();
+                    close();
+            notifyConnectionLost();            
             throw new ServiceException(UserMessages.GENERIC, ex);
         }
     }
@@ -171,13 +173,18 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
         } catch (EOFException ignored) {
         } catch (IOException | ClassNotFoundException ex) {
             LOGGER.log(Level.WARNING, "Reader loop terminated: " + ex.getMessage(), ex);
-        } finally {
+        }   finally {
+            boolean lost = false;
             synchronized (this) {
                 if (this.socket == activeSocket) {
                     connected = false;
                     closeQuietly();
                     responseRouter.failAll(new IOException("Connection closed"));
+                    lost = true;
                 }
+            }
+            if (lost) {
+                notifyConnectionLost();
             }
         }
     }
@@ -192,6 +199,21 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
                 s.close();
             } catch (IOException ignored) {
             }
+        }
+    }
+        public void setOnConnectionLost(Runnable listener) {
+        this.onConnectionLost = listener;
+    }
+
+    private void notifyConnectionLost() {
+        Runnable listener = onConnectionLost;
+        if (listener == null) {
+            return;
+        }
+        try {
+            listener.run();
+        } catch (RuntimeException ex) {
+            LOGGER.log(Level.WARNING, "Connection-lost listener failed", ex);
         }
     }
 }
