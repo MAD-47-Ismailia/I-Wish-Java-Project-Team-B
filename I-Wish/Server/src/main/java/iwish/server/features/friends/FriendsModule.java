@@ -6,6 +6,7 @@ import iwish.server.core.db.TransactionConnection;
 import iwish.server.core.db.TransactionRunner;
 import iwish.server.core.net.RequestDispatcher;
 import iwish.server.core.net.SessionRegistry;
+import iwish.server.features.contribution.api.RefundApi;
 import iwish.server.features.friends.application.AcceptFriendUseCase;
 import iwish.server.features.friends.application.DeclineFriendUseCase;
 import iwish.server.features.friends.application.ListFriendRequestsUseCase;
@@ -26,10 +27,12 @@ public final class FriendsModule {
 
     private final FriendsHandlers handlers;
 
-    public FriendsModule(TransactionRunner tx, SessionRegistry sessions, NotificationApi notifications) {
+    public FriendsModule(TransactionRunner tx, SessionRegistry sessions, NotificationApi notifications,
+                         RefundApi refunds) {
         Objects.requireNonNull(tx, "tx");
         Objects.requireNonNull(sessions, "sessions");
         Objects.requireNonNull(notifications, "notifications");
+        Objects.requireNonNull(refunds, "refunds");
         TransactionConnection connections = new TransactionConnection(tx);
         FriendshipRepository friendships = new JdbcFriendshipRepository(connections);
         UserDirectory users = new JdbcUserDirectory(connections);
@@ -53,7 +56,7 @@ public final class FriendsModule {
                 new SendFriendRequestUseCase(friendships, users, notifier),
                 new AcceptFriendUseCase(friendships, users, events, notifier),
                 new DeclineFriendUseCase(friendships),
-                new RemoveFriendUseCase(friendships, events));
+                new RemoveFriendUseCase(friendships, events, refunds));
     }
 
     public void register(RequestDispatcher dispatcher) {

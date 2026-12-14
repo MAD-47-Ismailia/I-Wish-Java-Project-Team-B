@@ -22,8 +22,11 @@ import iwish.server.core.db.TransactionConnection;
 import iwish.server.core.db.TransactionRunner;
 import iwish.server.core.net.RequestDispatcher;
 import iwish.server.core.net.SessionRegistry;
+import iwish.server.features.contribution.ContributionModule;
+import iwish.server.features.contribution.api.RefundApi;
 import iwish.server.features.friends.application.FriendsApiImpl;
 import iwish.server.features.friends.data.JdbcFriendshipRepository;
+import iwish.server.features.notification.NotificationModule;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.nio.file.Path;
@@ -50,7 +53,8 @@ class WishlistFeatureTest {
         TransactionConnection connections = new TransactionConnection(tx);
         sessions = new SessionRegistry();
         dispatcher = new RequestDispatcher();
-        new WishlistModule(tx, new FriendsApiImpl(new JdbcFriendshipRepository(connections)))
+        RefundApi refunds = ContributionModule.refundApi(tx, new NotificationModule(tx).getApi());
+        new WishlistModule(tx, new FriendsApiImpl(new JdbcFriendshipRepository(connections)), refunds)
                 .register(dispatcher);
     }
 
@@ -109,7 +113,7 @@ class WishlistFeatureTest {
         assertEquals("OPEN", updatedItem.getStatus());
 
         assertEquals(ErrorCode.ITEM_LOCKED,
-                call(2, MessageType.WISHLIST_DELETE_ITEM, new DeleteWishItemRequest(1)).getError());
+                call(5, MessageType.WISHLIST_DELETE_ITEM, new DeleteWishItemRequest(7)).getError());
 
         Response deleted = call(4, MessageType.WISHLIST_DELETE_ITEM, new DeleteWishItemRequest(wishItemId));
         assertTrue(deleted.isSuccess(), String.valueOf(deleted));
@@ -119,14 +123,15 @@ class WishlistFeatureTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void clearWishlist_deletesOnlyUnlockedItems() {
-        Response cleared = call(2, MessageType.WISHLIST_CLEAR, null);
+    void clearWishlist_deletesEverythingExceptBoughtItems() {
+        Response cleared = call(5, MessageType.WISHLIST_CLEAR, null);
         assertTrue(cleared.isSuccess(), String.valueOf(cleared));
         assertEquals(1, (Integer) cleared.getPayload());
 
-        List<MyWishItem> remaining = (List<MyWishItem>) call(2, MessageType.WISHLIST_LIST_MINE, null).getPayload();
+        List<MyWishItem> remaining = (List<MyWishItem>) call(5, MessageType.WISHLIST_LIST_MINE, null).getPayload();
         assertEquals(1, remaining.size());
-        assertEquals(1, remaining.get(0).getWishItemId());
+        assertEquals(7, remaining.get(0).getWishItemId());
+        assertEquals("BOUGHT", remaining.get(0).getStatus());
     }
 
     @Test

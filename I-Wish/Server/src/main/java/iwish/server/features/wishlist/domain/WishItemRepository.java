@@ -23,6 +23,8 @@ public interface WishItemRepository {
 
     int clearWithoutContributions(int ownerId);
 
+    boolean deleteActive(int wishItemId, int ownerId);
+
     boolean markFunded(int wishItemId);
 
     boolean markBought(int wishItemId);

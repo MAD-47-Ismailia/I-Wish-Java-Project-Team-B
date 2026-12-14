@@ -9,6 +9,7 @@ import iwish.common.wishlist.MyWishItem;
 import iwish.server.features.wishlist.domain.CatalogRepository.ProductRow;
 import iwish.server.features.wishlist.domain.WishItemRepository.FriendWishItemRow;
 import iwish.server.features.wishlist.domain.WishItemRepository.MyWishItemRow;
+import iwish.server.features.wishlist.domain.WishItemStatus;
 import iwish.server.features.wishlist.domain.WishlistError;
 import iwish.server.features.wishlist.domain.WishlistException;
 
@@ -34,6 +35,7 @@ final class WishlistResponses {
             case DUPLICATE_WISH_ITEM:
                 return ErrorCode.ALREADY_EXISTS;
             case HAS_CONTRIBUTIONS:
+            case ITEM_BOUGHT:
                 return ErrorCode.ITEM_LOCKED;
             case NOT_FRIENDS:
                 return ErrorCode.NOT_FRIENDS;
@@ -63,7 +65,11 @@ final class WishlistResponses {
                 row.targetPrice(),
                 row.priority(),
                 row.note(),
-                row.status().name());
+                ownerVisibleStatus(row.status()));
+    }
+
+    private static String ownerVisibleStatus(WishItemStatus status) {
+        return status == WishItemStatus.FUNDED ? WishItemStatus.OPEN.name() : status.name();
     }
 
     static FriendWishItem toDto(FriendWishItemRow row) {

@@ -4,6 +4,7 @@ import iwish.common.protocol.MessageType;
 import iwish.server.core.db.TransactionConnection;
 import iwish.server.core.db.TransactionRunner;
 import iwish.server.core.net.RequestDispatcher;
+import iwish.server.features.contribution.api.RefundApi;
 import iwish.server.features.friends.api.FriendsApi;
 import iwish.server.features.wishlist.api.WishlistApi;
 import iwish.server.features.wishlist.application.AddWishItemUseCase;
@@ -37,9 +38,10 @@ public class WishlistModule {
     private final ClearWishlistUseCase clearWishlist;
     private final ListFriendWishlistUseCase listFriendWishlist;
 
-    public WishlistModule(TransactionRunner tx, FriendsApi friendsApi) {
+    public WishlistModule(TransactionRunner tx, FriendsApi friendsApi, RefundApi refunds) {
         Objects.requireNonNull(tx, "tx");
         Objects.requireNonNull(friendsApi, "friendsApi");
+        Objects.requireNonNull(refunds, "refunds");
 
         TransactionConnection connections = new TransactionConnection(tx);
         CatalogRepository catalogRepository = new JdbcCatalogRepository(connections);
@@ -50,8 +52,8 @@ public class WishlistModule {
         this.listMyWishlist = new ListMyWishlistUseCase(tx, wishItemRepository);
         this.addWishItem = new AddWishItemUseCase(tx, catalogRepository, wishItemRepository);
         this.updateWishItem = new UpdateWishItemUseCase(tx, wishItemRepository);
-        this.deleteWishItem = new DeleteWishItemUseCase(tx, wishItemRepository);
-        this.clearWishlist = new ClearWishlistUseCase(tx, wishItemRepository);
+        this.deleteWishItem = new DeleteWishItemUseCase(tx, wishItemRepository, refunds);
+        this.clearWishlist = new ClearWishlistUseCase(tx, wishItemRepository, refunds);
         this.listFriendWishlist = new ListFriendWishlistUseCase(tx, friendsApi::areFriends, wishItemRepository);
     }
 

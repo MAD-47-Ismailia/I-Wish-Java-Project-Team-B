@@ -56,16 +56,15 @@ public final class CreateContributionUseCase {
         Contribution saved = contributions.insert(Contribution.create(wishItemId, contributorId, amount));
         boolean fullyFunded = funding == FundingResult.FULLY_FUNDED;
         if (fullyFunded) {
-            completeGift(wishItemId, ownerId);
+            completeGift(wishItemId);
         }
         return new ContributionReceipt(saved.id(), wishItemId, saved.amount(), fullyFunded);
     }
 
-    private void completeGift(int wishItemId, int ownerId) {
+    private void completeGift(int wishItemId) {
         int completionId = completions.insert(wishItemId);
         String itemName = wishItems.findItemName(wishItemId);
         Set<Integer> recipients = new LinkedHashSet<>();
-        recipients.add(ownerId);
         for (Contribution contribution : contributions.findAllByWishItemId(wishItemId)) {
             recipients.add(contribution.contributorId());
         }

@@ -19,6 +19,7 @@ import iwish.server.features.auth.handler.RegisterHandler;
 import iwish.server.features.auth.handler.UpdateProfileHandler;
 import iwish.server.features.chat.ChatModule;
 import iwish.server.features.contribution.ContributionModule;
+import iwish.server.features.contribution.api.RefundApi;
 import iwish.server.features.contribution.api.ContributionApi;
 import iwish.server.features.contribution.application.ContributionApiImpl;
 import iwish.server.features.contribution.data.JdbcContributionRepository;
@@ -52,6 +53,7 @@ public final class AppContext {
     private final WishlistModule wishlistModule;
     private final WishlistApi wishlistApi;
     private final ContributionApi contributionApi;
+    private final RefundApi refundApi;
     private final NotificationModule notificationModule;
     private final ChatModule chatModule;
     private final VideoModule videoModule;
@@ -76,9 +78,10 @@ public final class AppContext {
         this.friendsApi = new FriendsApiImpl(new JdbcFriendshipRepository(connections));
         this.catalogRepository = new JdbcCatalogRepository(connections);
         this.manageCatalogUseCase = new ManageCatalogUseCase(transactionRunner, catalogRepository);
-        this.wishlistModule = new WishlistModule(transactionRunner, friendsApi);
-        this.wishlistApi = wishlistModule.getApi();
         this.notificationModule = new NotificationModule(transactionRunner, sessionRegistry);
+        this.refundApi = ContributionModule.refundApi(transactionRunner, notificationModule.getApi());
+        this.wishlistModule = new WishlistModule(transactionRunner, friendsApi, refundApi);
+        this.wishlistApi = wishlistModule.getApi();
         this.chatModule = new ChatModule(transactionRunner, sessionRegistry, friendsApi, wishlistApi);
         this.contributionApi = new ContributionApiImpl(new JdbcContributionRepository(connections));
         this.videoModule = new VideoModule(
@@ -87,7 +90,7 @@ public final class AppContext {
                 contributionApi,
                 notificationModule.getApi(),
                 config.getUploadsDirectory());
-        this.friendsModule = new FriendsModule(transactionRunner, sessionRegistry, notificationModule.getApi());
+        this.friendsModule = new FriendsModule(transactionRunner, sessionRegistry, notificationModule.getApi(), refundApi);
         this.contributionModule = new ContributionModule(transactionRunner, friendsApi, notificationModule.getApi());
         this.requestDispatcher = new RequestDispatcher();
         this.serverCore = new ServerCore(config, requestDispatcher, sessionRegistry);

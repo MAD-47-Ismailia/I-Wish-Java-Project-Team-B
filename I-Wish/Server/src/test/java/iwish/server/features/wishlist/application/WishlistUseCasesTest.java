@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import iwish.server.features.contribution.api.RefundApi;
 import iwish.server.features.wishlist.api.WishlistApi.FundingOutcome;
 import iwish.server.features.wishlist.data.JdbcCatalogRepository;
 import iwish.server.features.wishlist.data.JdbcWishItemRepository;
@@ -20,6 +21,8 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +38,7 @@ class WishlistUseCasesTest {
     private ListMyWishlistUseCase listMyWishlist;
     private AddWishItemUseCase addWishItem;
     private UpdateWishItemUseCase updateWishItem;
+    private RecordingRefunds refunds;
     private DeleteWishItemUseCase deleteWishItem;
     private ClearWishlistUseCase clearWishlist;
     private ListFriendWishlistUseCase listFriendWishlist;
@@ -65,8 +69,9 @@ class WishlistUseCasesTest {
         listMyWishlist = new ListMyWishlistUseCase(wishItemRepository);
         addWishItem = new AddWishItemUseCase(catalogRepository, wishItemRepository);
         updateWishItem = new UpdateWishItemUseCase(wishItemRepository);
-        deleteWishItem = new DeleteWishItemUseCase(wishItemRepository);
-        clearWishlist = new ClearWishlistUseCase(wishItemRepository);
+        refunds = new RecordingRefunds();
+        deleteWishItem = new DeleteWishItemUseCase(wishItemRepository, refunds);
+        clearWishlist = new ClearWishlistUseCase(wishItemRepository, refunds);
         listFriendWishlist = new ListFriendWishlistUseCase(
                 (callerId, friendId) -> (callerId == 1 && friendId == 2) || (callerId == 2 && friendId == 1),
                 wishItemRepository);
@@ -130,12 +135,8 @@ class WishlistUseCasesTest {
         assertEquals(FundingOutcome.ADDED, wishlistApi.addToCollected(wish1, new BigDecimal("40.00")));
         insertContribution(wish1, 2, new BigDecimal("40.00"));
 
-        WishlistException blockedDelete = assertThrows(
-                WishlistException.class,
-                () -> deleteWishItem.execute(1, wish1));
-        assertEquals(WishlistError.HAS_CONTRIBUTIONS, blockedDelete.error());
-
-        assertEquals(1, clearWishlist.execute(1));
+        deleteWishItem.execute(1, wish2);
+        assertEquals(List.of(wish2), refunds.refundedItems);
         assertEquals(1, listMyWishlist.execute(1).size());
         assertEquals(wish1, listMyWishlist.execute(1).get(0).wishItemId());
 
@@ -147,6 +148,29 @@ class WishlistUseCasesTest {
         assertTrue(wishlistApi.markBought(wish1));
         assertFalse(wishlistApi.markBought(wish1));
         assertEquals(WishItemStatus.BOUGHT, wishlistApi.findStatus(wish1).orElseThrow());
+
+        WishlistException lockedDelete = assertThrows(
+                WishlistException.class,
+                () -> deleteWishItem.execute(1, wish1));
+        assertEquals(WishlistError.ITEM_BOUGHT, lockedDelete.error());
+        assertEquals(0, clearWishlist.execute(1));
+        assertEquals(List.of(wish2), refunds.refundedItems);
+        assertEquals(1, listMyWishlist.execute(1).size());
+    }
+
+    private static final class RecordingRefunds implements RefundApi {
+        private final List<Integer> refundedItems = new ArrayList<>();
+
+        @Override
+        public int refundItem(int wishItemId) {
+            refundedItems.add(wishItemId);
+            return 0;
+        }
+
+        @Override
+        public int refundBetweenFriends(int userId, int otherUserId) {
+            return 0;
+        }
     }
 
     private void insertContribution(int wishItemId, int contributorId, BigDecimal amount) throws SQLException {

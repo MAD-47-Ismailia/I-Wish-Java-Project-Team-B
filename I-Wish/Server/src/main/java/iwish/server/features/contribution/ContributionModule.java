@@ -4,9 +4,12 @@ import iwish.common.protocol.MessageType;
 import iwish.server.core.db.TransactionConnection;
 import iwish.server.core.db.TransactionRunner;
 import iwish.server.core.net.RequestDispatcher;
+import iwish.server.features.contribution.api.RefundApi;
 import iwish.server.features.contribution.application.CreateContributionUseCase;
+import iwish.server.features.contribution.application.RefundApiImpl;
 import iwish.server.features.contribution.data.JdbcContributionRepository;
 import iwish.server.features.contribution.data.JdbcGiftCompletionRepository;
+import iwish.server.features.contribution.data.JdbcRefundRepository;
 import iwish.server.features.contribution.data.JdbcWishItemFunding;
 import iwish.server.features.contribution.handler.CreateContributionHandler;
 import iwish.server.features.friends.api.FriendsApi;
@@ -28,6 +31,12 @@ public final class ContributionModule {
                 new JdbcContributionRepository(connections),
                 new JdbcGiftCompletionRepository(connections),
                 notifications::saveGiftCompleted);
+    }
+
+    public static RefundApi refundApi(TransactionRunner tx, NotificationApi notifications) {
+        Objects.requireNonNull(tx, "tx");
+        Objects.requireNonNull(notifications, "notifications");
+        return new RefundApiImpl(tx::inTransaction, new JdbcRefundRepository(new TransactionConnection(tx)), notifications);
     }
 
     public void register(RequestDispatcher dispatcher) {

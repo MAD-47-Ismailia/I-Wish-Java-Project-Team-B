@@ -66,6 +66,9 @@ public final class JdbcWishItemRepository implements WishItemRepository {
             "DELETE FROM wish_items WHERE wish_item_id = ? AND owner_id = ? "
             + "AND NOT EXISTS (SELECT 1 FROM CONTRIBUTIONS c WHERE c.WISH_ITEM_ID = wish_items.wish_item_id)";
 
+    private static final String DELETE_ACTIVE =
+            "DELETE FROM wish_items WHERE wish_item_id = ? AND owner_id = ? AND status <> 'BOUGHT'";
+
     private static final String CLEAR_WITHOUT_CONTRIB =
             "DELETE FROM wish_items WHERE owner_id = ? "
             + "AND NOT EXISTS (SELECT 1 FROM CONTRIBUTIONS c WHERE c.WISH_ITEM_ID = wish_items.wish_item_id)";
@@ -178,6 +181,17 @@ public final class JdbcWishItemRepository implements WishItemRepository {
     @Override
     public boolean deleteIfNoContributions(int wishItemId, int ownerId) {
         try (PreparedStatement preparedStatement = connections.get().prepareStatement(DELETE_IF_NO_CONTRIB)) {
+            preparedStatement.setInt(1, wishItemId);
+            preparedStatement.setInt(2, ownerId);
+            return preparedStatement.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new WishlistDataException("Could not delete wish item " + wishItemId, e);
+        }
+    }
+
+    @Override
+    public boolean deleteActive(int wishItemId, int ownerId) {
+        try (PreparedStatement preparedStatement = connections.get().prepareStatement(DELETE_ACTIVE)) {
             preparedStatement.setInt(1, wishItemId);
             preparedStatement.setInt(2, ownerId);
             return preparedStatement.executeUpdate() == 1;
