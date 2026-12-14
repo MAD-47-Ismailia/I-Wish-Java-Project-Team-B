@@ -7,8 +7,6 @@ import iwish.server.features.wishlist.domain.WishlistException;
 import java.util.Objects;
 
 public final class UpdateWishItemUseCase {
-    private static final int MAX_NOTE_LENGTH = 255;
-
     private final TransactionRunner transactionRunner;
     private final WishItemRepository wishItemRepository;
 
@@ -23,22 +21,18 @@ public final class UpdateWishItemUseCase {
     }
 
     public void execute(int ownerId, int wishItemId, String note) {
-        String normalizedNote = normalizeNote(note);
+        execute(ownerId, wishItemId, null, note);
+    }
+
+    public void execute(int ownerId, int wishItemId, Integer priority, String note) {
+        if (priority != null) {
+            WishlistInputValidator.validatePriority(priority);
+        }
+        String normalizedNote = WishlistInputValidator.normalizeNote(note);
         WishlistTransactions.runVoid(transactionRunner, () -> {
-            if (!wishItemRepository.updateNote(wishItemId, ownerId, normalizedNote)) {
+            if (!wishItemRepository.updateItem(wishItemId, ownerId, priority, normalizedNote)) {
                 throw new WishlistException(WishlistError.WISH_ITEM_NOT_FOUND);
             }
         });
-    }
-
-    private static String normalizeNote(String note) {
-        if (note == null || note.isBlank()) {
-            return null;
-        }
-        String trimmed = note.trim();
-        if (trimmed.length() > MAX_NOTE_LENGTH) {
-            throw new WishlistException(WishlistError.INVALID_INPUT, "Note cannot exceed 255 characters.");
-        }
-        return trimmed;
     }
 }

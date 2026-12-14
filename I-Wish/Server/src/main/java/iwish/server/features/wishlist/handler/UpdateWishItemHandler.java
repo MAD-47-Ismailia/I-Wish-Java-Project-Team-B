@@ -22,7 +22,7 @@ public class UpdateWishItemHandler implements RequestHandler {
             return WishlistResponses.malformed(request);
         }
         try {
-            useCase.execute(session.getUserId(), payload.getWishItemId(), payload.getNote());
+            useCase.execute(session.getUserId(), payload.getWishItemId(), payload.getPriority(), payload.getNote());
             return Response.ok(request.getType(), request.getRequestId());
         } catch (WishlistException e) {
             return WishlistResponses.error(request, e);

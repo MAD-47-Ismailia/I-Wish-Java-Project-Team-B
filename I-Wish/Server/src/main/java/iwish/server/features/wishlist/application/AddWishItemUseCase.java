@@ -9,10 +9,6 @@ import iwish.server.features.wishlist.domain.WishlistException;
 import java.util.Objects;
 
 public final class AddWishItemUseCase {
-    private static final int MIN_PRIORITY = 1;
-    private static final int MAX_PRIORITY = 5;
-    private static final int MAX_NOTE_LENGTH = 255;
-
     private final TransactionRunner transactionRunner;
     private final CatalogRepository catalogRepository;
     private final WishItemRepository wishItemRepository;
@@ -33,10 +29,8 @@ public final class AddWishItemUseCase {
     }
 
     public int execute(int ownerId, int productId, int priority, String note) {
-        if (priority < MIN_PRIORITY || priority > MAX_PRIORITY) {
-            throw new WishlistException(WishlistError.INVALID_INPUT, "Priority must be between 1 and 5.");
-        }
-        String normalizedNote = normalizeNote(note);
+        WishlistInputValidator.validatePriority(priority);
+        String normalizedNote = WishlistInputValidator.normalizeNote(note);
         return WishlistTransactions.run(transactionRunner, () -> {
             ProductRow product = catalogRepository.findActiveById(productId)
                     .orElseThrow(() -> new WishlistException(WishlistError.PRODUCT_NOT_FOUND));
@@ -46,16 +40,5 @@ public final class AddWishItemUseCase {
                 throw new WishlistException(WishlistError.DUPLICATE_WISH_ITEM);
             }
         });
-    }
-
-    private static String normalizeNote(String note) {
-        if (note == null || note.isBlank()) {
-            return null;
-        }
-        String trimmed = note.trim();
-        if (trimmed.length() > MAX_NOTE_LENGTH) {
-            throw new WishlistException(WishlistError.INVALID_INPUT, "Note cannot exceed 255 characters.");
-        }
-        return trimmed;
     }
 }

@@ -59,6 +59,10 @@ public final class JdbcWishItemRepository implements WishItemRepository {
             "UPDATE wish_items SET note = ?, updated_at = CURRENT_TIMESTAMP "
             + "WHERE wish_item_id = ? AND owner_id = ?";
 
+    private static final String UPDATE_ITEM =
+            "UPDATE wish_items SET priority = ?, note = ?, updated_at = CURRENT_TIMESTAMP "
+            + "WHERE wish_item_id = ? AND owner_id = ?";
+
     private static final String HAS_CONTRIBUTIONS =
             "SELECT 1 FROM CONTRIBUTIONS WHERE WISH_ITEM_ID = ? FETCH FIRST 1 ROWS ONLY";
 
@@ -163,6 +167,22 @@ public final class JdbcWishItemRepository implements WishItemRepository {
             return preparedStatement.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new WishlistDataException("Could not update note for wish item " + wishItemId, e);
+        }
+    }
+
+    @Override
+    public boolean updateItem(int wishItemId, int ownerId, Integer priority, String note) {
+        if (priority == null) {
+            return updateNote(wishItemId, ownerId, note);
+        }
+        try (PreparedStatement preparedStatement = connections.get().prepareStatement(UPDATE_ITEM)) {
+            preparedStatement.setInt(1, priority);
+            preparedStatement.setString(2, note);
+            preparedStatement.setInt(3, wishItemId);
+            preparedStatement.setInt(4, ownerId);
+            return preparedStatement.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new WishlistDataException("Could not update wish item " + wishItemId, e);
         }
     }
 

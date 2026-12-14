@@ -35,16 +35,12 @@ public class CatalogAdminController {
     @FXML private TableColumn<ProductRow, String> categoryColumn;
     @FXML private TableColumn<ProductRow, String> descriptionColumn;
     @FXML private TableColumn<ProductRow, String> priceColumn;
-    @FXML private TableColumn<ProductRow, String> sourceColumn;
     @FXML private TableColumn<ProductRow, String> activeColumn;
 
     @FXML private TextField nameField;
     @FXML private TextArea descriptionField;
     @FXML private ComboBox<CategoryRow> categoryComboBox;
     @FXML private TextField priceField;
-    @FXML private TextField imagePathField;
-    @FXML private ComboBox<String> sourceComboBox;
-    @FXML private TextField externalIdField;
     @FXML private CheckBox activeCheckBox;
     @FXML private Label errorLabel;
 
@@ -67,7 +63,6 @@ public class CatalogAdminController {
         descriptionColumn.setCellValueFactory(cell ->
                 new SimpleStringProperty(nullToEmpty(cell.getValue().description())));
         priceColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().price().toPlainString()));
-        sourceColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().source()));
         activeColumn.setCellValueFactory(cell ->
                 new SimpleStringProperty(cell.getValue().active() ? "Active" : "Inactive"));
 
@@ -120,9 +115,9 @@ public class CatalogAdminController {
                     nameField.getText(),
                     descriptionField.getText(),
                     price,
-                    imagePathField.getText(),
-                    sourceComboBox.getValue(),
-                    externalIdField.getText(),
+                    null,
+                    "ADMIN",
+                    null,
                     activeCheckBox.isSelected());
             refreshCatalog();
             clearForm();
@@ -150,9 +145,9 @@ public class CatalogAdminController {
                     nameField.getText(),
                     descriptionField.getText(),
                     price,
-                    imagePathField.getText(),
-                    sourceComboBox.getValue(),
-                    externalIdField.getText());
+                    selected.imageUrl(),
+                    selected.source(),
+                    selected.externalId());
             if (selected.active() != activeCheckBox.isSelected()) {
                 manageCatalogUseCase.setActive(selected.productId(), activeCheckBox.isSelected());
             }
@@ -202,8 +197,7 @@ public class CatalogAdminController {
             }
             return contains(product.name(), needle)
                     || contains(product.categoryName(), needle)
-                    || contains(product.description(), needle)
-                    || contains(product.source(), needle);
+                    || contains(product.description(), needle);
         });
         int count = filteredProducts.size();
         itemCountLabel.setText(count + (count == 1 ? " Item" : " Items"));
@@ -220,9 +214,6 @@ public class CatalogAdminController {
         nameField.setText(selected.name());
         descriptionField.setText(nullToEmpty(selected.description()));
         priceField.setText(selected.price().toPlainString());
-        imagePathField.setText(nullToEmpty(selected.imageUrl()));
-        sourceComboBox.setValue(selected.source());
-        externalIdField.setText(nullToEmpty(selected.externalId()));
         activeCheckBox.setSelected(selected.active());
         categoryComboBox.getItems().stream()
                 .filter(cat -> cat.categoryId() == selected.categoryId())
@@ -237,9 +228,6 @@ public class CatalogAdminController {
         nameField.clear();
         descriptionField.clear();
         priceField.clear();
-        imagePathField.clear();
-        sourceComboBox.setValue("ADMIN");
-        externalIdField.clear();
         activeCheckBox.setSelected(true);
         errorLabel.setText("");
         setSelectionButtonsDisabled(true);

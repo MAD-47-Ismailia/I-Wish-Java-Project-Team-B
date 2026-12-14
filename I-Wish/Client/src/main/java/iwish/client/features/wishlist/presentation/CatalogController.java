@@ -4,11 +4,13 @@ import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.presentation.Motion;
+import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.wishlist.application.WishlistService;
 import iwish.common.wishlist.CatalogProduct;
 import iwish.common.wishlist.MyWishItem;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import javafx.beans.binding.Bindings;
 import javafx.collections.ListChangeListener;
 import javafx.collections.SetChangeListener;
@@ -17,6 +19,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
@@ -26,8 +29,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import org.controlsfx.control.GridCell;
-import org.controlsfx.control.GridView;
 
 public final class CatalogController {
 
@@ -35,6 +36,9 @@ public final class CatalogController {
     private final WishlistService wishlistService;
     private final CatalogState state = new CatalogState();
     private final ToggleGroup categoryGroup = new ToggleGroup();
+
+    @FXML
+    private VBox pageRoot;
 
     @FXML
     private TextField searchField;
@@ -49,7 +53,10 @@ public final class CatalogController {
     private Label countLabel;
 
     @FXML
-    private GridView<CatalogProduct> catalogGridView;
+    private ScrollPane catalogScroll;
+
+    @FXML
+    private FlowPane catalogFlow;
 
     @FXML
     private VBox emptyBox;
@@ -73,7 +80,12 @@ public final class CatalogController {
 
     @FXML
     private void initialize() {
-        WishlistUiSupport.configureGrid(catalogGridView, state.getVisibleItems(), grid -> new CatalogCardCell());
+        WishlistUiSupport.configureCardGrid(
+                catalogScroll,
+                catalogFlow,
+                state.getVisibleItems(),
+                this::createCatalogCard,
+                ResponsiveLayout.WISH_CARD_HEIGHT);
         WishlistUiSupport.bindStatusLabel(statusLabel, state.statusTextProperty(), state.statusIsErrorProperty());
         if (searchField != null) {
             searchField.textProperty().bindBidirectional(state.searchQueryProperty());
@@ -148,7 +160,7 @@ public final class CatalogController {
             clearFiltersButton.setManaged(filtering);
         }
         boolean empty = visible == 0 && !state.busyProperty().get();
-        WishlistUiSupport.toggleEmptyState(emptyBox, catalogGridView, empty);
+        WishlistUiSupport.toggleEmptyState(emptyBox, catalogScroll, empty);
         if (emptyTitleLabel != null && emptySubtitleLabel != null) {
             boolean filteredOut = empty && total > 0 && filtering;
             emptyTitleLabel.setText(filteredOut ? "No matching gifts" : "No catalog items available");
@@ -190,14 +202,26 @@ public final class CatalogController {
         if (product == null || state.busyProperty().get() || state.isInWishlist(product.getProductId())) {
             return;
         }
+        Optional<WishlistUiSupport.WishItemFormResult> choice = WishlistUiSupport.wishItemDialog(
+                pageRoot,
+                "Add to Wish List",
+                product.getName() + "  ·  " + WishlistUiSupport.formatPrice(product.getPrice()),
+                WishlistService.DEFAULT_PRIORITY,
+                "",
+                "Add to Wish List");
+        if (choice.isEmpty()) {
+            return;
+        }
+        WishlistUiSupport.WishItemFormResult form = choice.get();
         state.busyProperty().set(true);
         state.setSuccess("");
         BackgroundTask.run("wishlist-add",
-                () -> wishlistService.addToWishlist(product.getProductId(), null),
+                () -> wishlistService.addToWishlist(product.getProductId(), form.priority(), form.note()),
                 wishItemId -> {
                     state.busyProperty().set(false);
                     state.markAdded(product.getProductId());
-                    state.setSuccess("Added \"" + product.getName() + "\" to your wish list.");
+                    state.setSuccess("Added \"" + product.getName()
+                            + "\" (Priority " + form.priority() + ") to your wish list.");
                 },
                 error -> {
                     state.busyProperty().set(false);
@@ -216,70 +240,45 @@ public final class CatalogController {
     private record CatalogLoadData(List<CatalogProduct> catalog, List<MyWishItem> mine) {
     }
 
-    private final class CatalogCardCell extends GridCell<CatalogProduct> {
-        private final Label categoryLabel = new Label();
-        private final Label nameLabel = new Label();
-        private final Label priceLabel = new Label();
-        private final Label descriptionLabel = new Label();
-        private final Button addButton = new Button("Add to Wish List");
-        private final VBox card = new VBox();
+    private VBox createCatalogCard(CatalogProduct item) {
+        Label categoryLabel = new Label(item.getCategoryName());
+        categoryLabel.getStyleClass().add("card-chip");
 
-        private CatalogCardCell() {
-            categoryLabel.getStyleClass().add("card-chip");
-            nameLabel.getStyleClass().add("grid-card-title");
-            nameLabel.setWrapText(true);
-            priceLabel.getStyleClass().add("grid-card-price");
-            descriptionLabel.getStyleClass().add("grid-card-note");
-            descriptionLabel.setWrapText(true);
-            addButton.getStyleClass().addAll("primary-button", "card-action-btn");
-            Motion.attachButtonEffects(addButton);
-            addButton.setOnAction(event -> addItem(getItem()));
+        Label nameLabel = new Label(item.getName());
+        nameLabel.getStyleClass().add("grid-card-title");
+        nameLabel.setWrapText(true);
 
-            state.getWishlistProductIds().addListener((SetChangeListener<Integer>) change -> updateButtonState(getItem()));
-            addButton.disableProperty().bind(Bindings.createBooleanBinding(
-                    () -> {
-                        CatalogProduct current = getItem();
-                        return state.busyProperty().get()
-                                || current == null
-                                || state.isInWishlist(current.getProductId());
-                    },
-                    state.busyProperty(),
-                    itemProperty(),
-                    state.getWishlistProductIds()));
+        Label priceLabel = new Label(WishlistUiSupport.formatPrice(item.getPrice()));
+        priceLabel.getStyleClass().add("grid-card-price");
 
-            Region vSpacer = new Region();
-            VBox.setVgrow(vSpacer, Priority.ALWAYS);
+        String description = item.getDescription();
+        Label descriptionLabel = new Label(description == null || description.isBlank() ? "No description." : description);
+        descriptionLabel.getStyleClass().add("grid-card-note");
+        descriptionLabel.setWrapText(true);
 
-            HBox bottom = new HBox(8, priceLabel, new Region(), addButton);
-            HBox.setHgrow(bottom.getChildren().get(1), Priority.ALWAYS);
-            bottom.setAlignment(Pos.CENTER_LEFT);
+        Button addButton = new Button();
+        addButton.getStyleClass().addAll("primary-button", "card-action-btn");
+        Motion.attachButtonEffects(addButton);
+        addButton.setOnAction(event -> addItem(item));
+        addButton.textProperty().bind(Bindings.createStringBinding(
+                () -> state.isInWishlist(item.getProductId()) ? "In Wish List" : "Add to Wish List",
+                state.getWishlistProductIds()));
+        addButton.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> state.busyProperty().get() || state.isInWishlist(item.getProductId()),
+                state.busyProperty(),
+                state.getWishlistProductIds()));
 
-            card.getStyleClass().add("grid-card");
-            card.getChildren().addAll(categoryLabel, nameLabel, descriptionLabel, vSpacer, bottom);
-            card.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        }
+        Region vSpacer = new Region();
+        VBox.setVgrow(vSpacer, Priority.ALWAYS);
 
-        private void updateButtonState(CatalogProduct product) {
-            boolean inWishlist = product != null && state.isInWishlist(product.getProductId());
-            addButton.setText(inWishlist ? "In Wish List" : "Add to Wish List");
-        }
+        Region bottomSpacer = new Region();
+        HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
+        HBox bottom = new HBox(8, priceLabel, bottomSpacer, addButton);
+        bottom.setAlignment(Pos.CENTER_LEFT);
 
-        @Override
-        protected void updateItem(CatalogProduct item, boolean empty) {
-            super.updateItem(item, empty);
-            if (empty || item == null) {
-                setText(null);
-                setGraphic(null);
-                return;
-            }
-            categoryLabel.setText(item.getCategoryName());
-            nameLabel.setText(item.getName());
-            priceLabel.setText(WishlistUiSupport.formatPrice(item.getPrice()));
-            String description = item.getDescription();
-            descriptionLabel.setText(description == null || description.isBlank() ? "No description." : description);
-            updateButtonState(item);
-            setText(null);
-            setGraphic(card);
-        }
+        VBox card = new VBox();
+        card.getStyleClass().add("grid-card");
+        card.getChildren().addAll(categoryLabel, nameLabel, descriptionLabel, vSpacer, bottom);
+        return card;
     }
 }

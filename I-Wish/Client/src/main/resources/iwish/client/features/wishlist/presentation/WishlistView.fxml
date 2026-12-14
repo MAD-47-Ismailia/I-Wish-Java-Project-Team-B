@@ -2,10 +2,11 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import org.controlsfx.control.GridView?>
 
 <VBox fx:id="pageRoot" styleClass="page" stylesheets="@../../../styles/wishlist.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.wishlist.presentation.WishlistController">
    <children>
@@ -17,7 +18,7 @@
                   <Label styleClass="page-breadcrumb" text="i-Wish Desktop / My Wish List" />
                </children>
             </VBox>
-            <Button fx:id="clearUnpaidButton" onAction="#onClearUnpaidButtonClicked" styleClass="secondary-button" text="Clear unpaid" />
+            <Button fx:id="clearUnpaidButton" onAction="#onClearUnpaidButtonClicked" styleClass="secondary-button" text="Clear unbought" />
             <Button onAction="#onBrowseCatalogButtonClicked" styleClass="primary-button" text="Browse catalog" />
          </children>
       </HBox>
@@ -30,7 +31,11 @@
             </HBox>
             <StackPane VBox.vgrow="ALWAYS">
                <children>
-                  <GridView fx:id="wishlistGridView" styleClass="card-grid-view" />
+                  <ScrollPane fx:id="wishlistScroll" fitToWidth="true" styleClass="card-scroll">
+                     <content>
+                        <FlowPane fx:id="wishlistFlow" />
+                     </content>
+                  </ScrollPane>
                   <VBox fx:id="emptyBox" alignment="CENTER" managed="false" spacing="10.0" styleClass="empty-state-box" visible="false">
                      <children>
                         <Label styleClass="grid-card-title" text="Your wish list is empty" />

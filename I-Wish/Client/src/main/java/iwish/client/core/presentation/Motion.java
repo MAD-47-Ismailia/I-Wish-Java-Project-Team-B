@@ -18,14 +18,13 @@ import javafx.animation.TranslateTransition;
 import javafx.scene.Node;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ProgressBar;
-import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
 import javafx.util.Duration;
 
 
 public final class Motion {
 
+    private static final String SCALE_TRANSITION_KEY = "iwish.motion.scale";
     private static volatile boolean enabled = true;
 
     private Motion() {
@@ -99,12 +98,9 @@ public final class Motion {
         if (button == null) {
             return;
         }
-        DropShadow focusGlow = new DropShadow(14, Color.rgb(255, 107, 129, 0.55));
-        button.focusedProperty().addListener((obs, o, focused) ->
-                button.setEffect(Boolean.TRUE.equals(focused) && enabled ? focusGlow : null));
-
         button.hoverProperty().addListener((obs, o, hovered) -> {
             if (!enabled || button.isDisabled()) {
+                stopScaleTransition(button);
                 button.setScaleX(1.0);
                 button.setScaleY(1.0);
                 return;
@@ -117,7 +113,7 @@ public final class Motion {
                 return;
             }
             if (Boolean.TRUE.equals(pressed)) {
-                scaleTo(button, 0.97, 80);
+                scaleTo(button, 1.0, 70);
             } else {
                 scaleTo(button, button.isHover() ? 1.025 : 1.0, 100);
             }
@@ -219,9 +215,18 @@ public final class Motion {
     }
 
     private static void scaleTo(Node node, double scale, double millis) {
+        stopScaleTransition(node);
         ScaleTransition st = new ScaleTransition(Duration.millis(millis), node);
         st.setToX(scale);
         st.setToY(scale);
+        node.getProperties().put(SCALE_TRANSITION_KEY, st);
         st.play();
+    }
+
+    private static void stopScaleTransition(Node node) {
+        Object existing = node.getProperties().get(SCALE_TRANSITION_KEY);
+        if (existing instanceof ScaleTransition transition) {
+            transition.stop();
+        }
     }
 }

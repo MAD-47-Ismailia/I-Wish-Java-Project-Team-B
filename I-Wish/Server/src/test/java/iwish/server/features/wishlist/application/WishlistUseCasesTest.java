@@ -116,6 +116,16 @@ class WishlistUseCasesTest {
 
         updateWishItem.execute(1, wishId, "Updated note");
         assertEquals("Updated note", listMyWishlist.execute(1).get(0).note());
+        assertEquals(1, listMyWishlist.execute(1).get(0).priority());
+
+        updateWishItem.execute(1, wishId, 5, "Low priority note");
+        assertEquals(5, listMyWishlist.execute(1).get(0).priority());
+        assertEquals("Low priority note", listMyWishlist.execute(1).get(0).note());
+
+        WishlistException badPriority = assertThrows(
+                WishlistException.class,
+                () -> updateWishItem.execute(1, wishId, 0, "Invalid"));
+        assertEquals(WishlistError.INVALID_INPUT, badPriority.error());
 
         deleteWishItem.execute(1, wishId);
         assertTrue(listMyWishlist.execute(1).isEmpty());
