@@ -24,7 +24,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -33,7 +32,7 @@ import javafx.stage.Window;
 public final class ProfileController implements ScreenLifecycle {
 
     private static final String DEFAULT_BIRTH_DATE_HINT =
-            "Add your birthday so friends can celebrate. You can set it only once.";
+            "Add your birthday so friends can celebrate.";
 
     private final Navigator navigator;
     private final AuthService authService;
@@ -60,9 +59,6 @@ public final class ProfileController implements ScreenLifecycle {
     private Label emailLabel;
 
     @FXML
-    private Label friendsCountLabel;
-
-    @FXML
     private Button changePhotoButton;
 
     @FXML
@@ -76,12 +72,6 @@ public final class ProfileController implements ScreenLifecycle {
 
     @FXML
     private Label birthDateHintLabel;
-
-    @FXML
-    private HBox birthDateReadOnlyBox;
-
-    @FXML
-    private Label birthDateValueLabel;
 
     @FXML
     private Label errorLabel;
@@ -114,13 +104,7 @@ public final class ProfileController implements ScreenLifecycle {
         avatarView.setSize(ResponsiveLayout.AVATAR_PROFILE);
         fullNameLabel.textProperty().bind(state.fullNameProperty());
         emailLabel.textProperty().bind(state.emailProperty());
-        friendsCountLabel.textProperty().bind(state.friendsCountTextProperty());
-        birthDateValueLabel.textProperty().bind(state.formattedBirthDateProperty());
 
-        birthDateEditorBox.visibleProperty().bind(state.birthDateEditableProperty());
-        birthDateEditorBox.managedProperty().bind(state.birthDateEditableProperty());
-        birthDateReadOnlyBox.visibleProperty().bind(state.birthDateEditableProperty().not());
-        birthDateReadOnlyBox.managedProperty().bind(state.birthDateEditableProperty().not());
 
         removePhotoButton.visibleProperty().bind(state.hasAvatarProperty());
         removePhotoButton.managedProperty().bind(state.hasAvatarProperty());
@@ -147,7 +131,6 @@ public final class ProfileController implements ScreenLifecycle {
         Motion.staggerIn(List.of(avatarContainer, birthDateEditorBox, saveButton), 45);
 
         refreshProfileFromServer();
-        loadFriendsCount();
     }
 
     @Override
@@ -224,16 +207,14 @@ public final class ProfileController implements ScreenLifecycle {
         }
         clearFeedback();
 
-        LocalDate birthDateToSave = null;
-        if (state.birthDateEditableProperty().get()) {
-            BirthDateValidator.Result result = validateBirthDate();
-            if (!result.isValid()) {
-                birthDatePicker.requestFocus();
-                Motion.shake(birthDatePicker);
-                return;
-            }
-            birthDateToSave = result.date();
+        BirthDateValidator.Result result = validateBirthDate();
+        if (!result.isValid()) {
+            birthDatePicker.requestFocus();
+            Motion.shake(birthDatePicker);
+            return;
         }
+        LocalDate picked = result.date();
+        LocalDate birthDateToSave = picked != null && !picked.equals(state.birthDateProperty().get()) ? picked : null;
 
         byte[] avatarToSend = avatarStaged && !stagedRemoveAvatar ? stagedAvatarBytes : null;
         boolean removeAvatarToSend = avatarStaged && stagedRemoveAvatar;
@@ -296,14 +277,6 @@ public final class ProfileController implements ScreenLifecycle {
                     }
                 },
                 failure -> sessionHolder.getCurrentUser().ifPresent(this::applyUserToView));
-    }
-
-    private void loadFriendsCount() {
-        state.friendsLoadingProperty().set(true);
-        BackgroundTask.run("profile-friends-count",
-                () -> null,
-                count -> state.setFriendsCount((Integer) count),
-                failure -> state.setFriendsFailure());
     }
 
     private void applyUserToView(User user) {

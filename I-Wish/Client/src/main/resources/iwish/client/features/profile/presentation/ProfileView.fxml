@@ -28,11 +28,6 @@
                               <Label styleClass="card-subtitle" text="Manage your profile photo and birthday reminder." wrapText="true" />
                            </children>
                         </VBox>
-                        <HBox alignment="CENTER" styleClass="profile-stat-chip">
-                           <children>
-                              <Label fx:id="friendsCountLabel" styleClass="profile-stat-text" text="-" />
-                           </children>
-                        </HBox>
                      </children>
                   </HBox>
 
@@ -63,22 +58,9 @@
                      <children>
                         <Label styleClass="field-label" text="Birth date" />
                         <DatePicker fx:id="birthDatePicker" maxWidth="Infinity" promptText="yyyy-mm-dd" styleClass="flat-date-picker" />
-                        <Label fx:id="birthDateHintLabel" styleClass="field-hint" text="Add your birthday so friends can celebrate. You can set it only once." wrapText="true" />
+                        <Label fx:id="birthDateHintLabel" styleClass="field-hint" text="Add your birthday so friends can celebrate." wrapText="true" />
                      </children>
                   </VBox>
-
-                  <HBox fx:id="birthDateReadOnlyBox" alignment="CENTER_LEFT" managed="false" spacing="10.0" styleClass="profile-locked-box" visible="false">
-                     <children>
-                        <Region styleClass="input-icon, lock-icon" />
-                        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
-                           <children>
-                              <Label styleClass="field-label" text="Birth date" />
-                              <Label fx:id="birthDateValueLabel" styleClass="profile-birth-value" text="Not set" />
-                              <Label styleClass="field-hint" text="Birth date can't be changed" wrapText="true" />
-                           </children>
-                        </VBox>
-                     </children>
-                  </HBox>
 
                   <Label fx:id="errorLabel" managed="false" styleClass="error-banner" visible="false" wrapText="true" />
                   <Label fx:id="statusLabel" managed="false" styleClass="success-banner" visible="false" wrapText="true" />

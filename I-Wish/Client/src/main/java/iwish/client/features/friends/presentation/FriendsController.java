@@ -242,6 +242,7 @@ public final class FriendsController implements ScreenLifecycle {
             emailLabel.getStyleClass().add("contact-presence");
             statusLabel.getStyleClass().add("contact-presence");
             messageBtn.getStyleClass().add("secondary-button");
+            messageBtn.setMinWidth(Region.USE_PREF_SIZE);
             Motion.attachButtonEffects(messageBtn);
 
             messageBtn.setOnAction(event -> {

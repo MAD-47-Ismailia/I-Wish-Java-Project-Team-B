@@ -9,36 +9,18 @@ import org.junit.jupiter.api.Test;
 class ProfileStateTest {
 
     @Test
-    void applyUser_birthDateEmptyVsSet_formatsAndShowsEditorOnlyWhenEmpty() {
+    void applyUser_copiesNameEmailPhotoAndBirthDate() {
         ProfileState state = new ProfileState();
 
-        User withoutBirthDate = new User(1, "Maya Lin", "maya@iwish.com", null, null);
-        state.applyUser(withoutBirthDate);
+        state.applyUser(new User(1, "Maya Lin", "maya@iwish.com", null, null));
         assertEquals("Maya Lin", state.fullNameProperty().get());
         assertEquals("maya@iwish.com", state.emailProperty().get());
-        assertEquals("Not set", state.formattedBirthDateProperty().get());
-        assertTrue(state.birthDateEditableProperty().get());
+        assertNull(state.birthDateProperty().get());
         assertFalse(state.hasAvatarProperty().get());
 
-        User withBirthDate = new User(1, "Maya Lin", "maya@iwish.com", new byte[]{1, 2, 3}, LocalDate.of(2003, 2, 26));
-        state.applyUser(withBirthDate);
-        assertEquals("26 February 2003", state.formattedBirthDateProperty().get());
-        assertFalse(state.birthDateEditableProperty().get());
+        LocalDate birthDate = LocalDate.of(2003, 2, 26);
+        state.applyUser(new User(1, "Maya Lin", "maya@iwish.com", new byte[]{1, 2, 3}, birthDate));
+        assertEquals(birthDate, state.birthDateProperty().get());
         assertTrue(state.hasAvatarProperty().get());
-    }
-
-    @Test
-    void setFriendsCount_successAndFailure_updatesTextSafely() {
-        ProfileState state = new ProfileState();
-        state.friendsLoadingProperty().set(true);
-        state.setFriendsCount(12);
-        assertFalse(state.friendsLoadingProperty().get());
-        assertEquals("12 friends", state.friendsCountTextProperty().get());
-
-        state.setFriendsCount(1);
-        assertEquals("1 friend", state.friendsCountTextProperty().get());
-
-        state.setFriendsFailure();
-        assertEquals("-", state.friendsCountTextProperty().get());
     }
 }

@@ -172,7 +172,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void updateProfile_avatarAndOneTimeBirthDate_persistsAndRejectsSecondBirthDate() throws Exception {
+    void updateProfile_avatarAndBirthDate_persistsAndAllowsChangingBirthDate() throws Exception {
         User created = authService.register("Tariq", "tariq@example.com", "Pass1234");
         byte[] avatar1 = samplePngBytes(80, 80, Color.MAGENTA);
 
@@ -191,11 +191,11 @@ class AuthServiceTest {
                 created.getId(), new UpdateProfileRequest(null, false, birthDate));
         assertEquals(birthDate, setBirth.getBirthDate());
 
-        AuthService.AuthException lockedEx = assertThrows(AuthService.AuthException.class,
-                () -> authService.updateProfile(created.getId(),
-                        new UpdateProfileRequest(null, false, LocalDate.of(2000, 1, 1))));
-        assertEquals(ErrorCode.VALIDATION_FAILED, lockedEx.getErrorCode());
-        assertEquals(birthDate, authService.getProfile(created.getId()).getBirthDate());
+        LocalDate changed = LocalDate.of(2000, 1, 1);
+        User changedBirth = authService.updateProfile(
+                created.getId(), new UpdateProfileRequest(null, false, changed));
+        assertEquals(changed, changedBirth.getBirthDate());
+        assertEquals(changed, authService.getProfile(created.getId()).getBirthDate());
     }
 
     @Test
