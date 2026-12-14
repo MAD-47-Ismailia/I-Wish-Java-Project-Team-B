@@ -738,6 +738,13 @@ public final class Navigator {
                         playConfetti();
                     }
                 }));
+                appContext.getServerConnection().setOnConnectionLost(() -> Platform.runLater(() -> {
+            if (appContext.getSessionHolder().isLoggedIn()) {
+                appContext.getSessionHolder().clear();
+                clearHistory();
+                navigateTo(Screen.CONNECTION_LOST, Screen.CONNECTION_LOST);
+            }
+        }));
         sessionReplacedUnsub = appContext.getEventBus().subscribe(
                 MessageType.EVENT_SESSION_REPLACED,
                 event -> Platform.runLater(() -> {
@@ -747,8 +754,12 @@ public final class Navigator {
                         navigateTo(Screen.SESSION_REPLACED, Screen.SESSION_REPLACED);
                     }
                 }));
+         
         sessionHolderUnsub = appContext.getSessionHolder().addListener(
                 user -> Platform.runLater(this::refreshSidebarProfile));
+                if (appContext != null) {
+            appContext.getServerConnection().setOnConnectionLost(null);
+        }
     }
 
     private Object createController(Class<?> controllerClass) {
