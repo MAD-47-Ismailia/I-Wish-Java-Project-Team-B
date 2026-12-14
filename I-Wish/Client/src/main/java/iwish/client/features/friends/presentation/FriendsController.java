@@ -15,7 +15,6 @@ import iwish.client.features.friends.application.Friend;
 import iwish.client.features.friends.application.FriendsService;
 import iwish.common.chat.PresenceChange;
 import iwish.common.protocol.MessageType;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -244,7 +243,7 @@ public final class FriendsController implements ScreenLifecycle {
             nameLabel.getStyleClass().add("contact-name");
             emailLabel.getStyleClass().add("contact-presence");
             statusLabel.getStyleClass().add("contact-presence");
-            birthdayLabel.managedProperty().bind(birthdayLabel.visibleProperty());
+            birthdayLabel.getStyleClass().add("contact-presence");
             messageBtn.getStyleClass().add("secondary-button");
             messageBtn.setMinWidth(Region.USE_PREF_SIZE);
             Motion.attachButtonEffects(messageBtn);
@@ -311,12 +310,7 @@ public final class FriendsController implements ScreenLifecycle {
             nameLabel.setText(friend.displayName());
             emailLabel.setText(friend.email());
             statusLabel.setText(friend.online() ? "Online" : "Offline");
-            LocalDate today = LocalDate.now();
-            int days = Birthdays.daysUntil(friend.birthDate(), today);
-            birthdayLabel.setText(Birthdays.label(friend.birthDate(), today));
-            birthdayLabel.setVisible(days >= 0);
-            birthdayLabel.getStyleClass().setAll("label",
-                    days >= 0 && days <= Birthdays.SOON_DAYS ? "birthday-soon" : "contact-presence");
+            birthdayLabel.setText(Birthdays.label(friend.birthDate()));
             updateSelectionStyle(selectedFriend.get());
             setText(null);
             setGraphic(card);
