@@ -11,12 +11,19 @@
 
 <VBox styleClass="page" stylesheets="@../../../styles/chat.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.chat.presentation.ChatRoomController">
    <children>
-      <VBox spacing="4.0">
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
          <children>
-            <Label styleClass="page-title" text="Chats" />
-            <Label fx:id="breadcrumbLabel" styleClass="page-breadcrumb" />
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="page-title" text="Chats" />
+                  <Label fx:id="breadcrumbLabel" styleClass="page-breadcrumb" />
+               </children>
+            </VBox>
+            <Button fx:id="leaveButton" onAction="#onLeaveButtonClicked" styleClass="secondary-button" text="Leave chat" />
+            <Button fx:id="deleteChatButton" onAction="#onDeleteChatButtonClicked" styleClass="secondary-button" text="Delete chat" />
+            <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" />
          </children>
-      </VBox>
+      </HBox>
       <VBox styleClass="primary-panel" VBox.vgrow="ALWAYS">
          <children>
             <HBox alignment="CENTER_LEFT" spacing="12.0">
@@ -58,7 +65,7 @@
             </VBox>
             <HBox spacing="12.0">
                <children>
-                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onBackButtonClicked" styleClass="action-secondary" text="Back" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="deleteMessageButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onDeleteMessageButtonClicked" styleClass="action-secondary" text="Delete message" HBox.hgrow="ALWAYS" />
                   <Button fx:id="sendButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onSendButtonClicked" styleClass="action-primary" text="Send" HBox.hgrow="ALWAYS" />
                </children>
             </HBox>

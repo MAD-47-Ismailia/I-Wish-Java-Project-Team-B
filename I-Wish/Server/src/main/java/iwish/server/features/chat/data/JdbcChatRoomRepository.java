@@ -53,9 +53,11 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
                     + "VALUES ('GIFT_SECRET', ?, ?)", wishItemId, createdBy);
     }
 
+    /** True only for an active member: someone who left (left_at set) is not a member until they join again. */
     @Override
     public boolean isMember(int roomId, int userId) {
-        String sql = "SELECT 1 FROM chat_room_members WHERE chat_room_id = ? AND user_id = ?";
+        String sql = "SELECT 1 FROM chat_room_members "
+                   + "WHERE chat_room_id = ? AND user_id = ? AND left_at IS NULL";
         try (PreparedStatement ps = connections.get().prepareStatement(sql)) {
             ps.setInt(1, roomId);
             ps.setInt(2, userId);
@@ -67,13 +69,29 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
         }
     }
 
+    /**
+     * Adds the user, or lets them back in when a row from an earlier visit exists (left_at is cleared
+     * and joined_at restarts). A kept cleared_before_message_id still hides what they cleared.
+     */
     @Override
     public void addMember(int roomId, int userId) {
-        String sql = "INSERT INTO chat_room_members (chat_room_id, user_id) VALUES (?, ?)";
-        try (PreparedStatement ps = connections.get().prepareStatement(sql)) {
-            ps.setInt(1, roomId);
-            ps.setInt(2, userId);
-            ps.executeUpdate();
+        String rejoin = "UPDATE chat_room_members SET left_at = NULL, joined_at = CURRENT_TIMESTAMP "
+                      + "WHERE chat_room_id = ? AND user_id = ?";
+        String insert = "INSERT INTO chat_room_members (chat_room_id, user_id) VALUES (?, ?)";
+        try {
+            int changed;
+            try (PreparedStatement ps = connections.get().prepareStatement(rejoin)) {
+                ps.setInt(1, roomId);
+                ps.setInt(2, userId);
+                changed = ps.executeUpdate();
+            }
+            if (changed == 0) {
+                try (PreparedStatement ps = connections.get().prepareStatement(insert)) {
+                    ps.setInt(1, roomId);
+                    ps.setInt(2, userId);
+                    ps.executeUpdate();
+                }
+            }
         } catch (SQLException e) {
             throw new IllegalStateException("Failed to add member", e);
         }

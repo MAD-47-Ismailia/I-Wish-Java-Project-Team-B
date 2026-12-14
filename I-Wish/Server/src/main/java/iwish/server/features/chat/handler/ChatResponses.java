@@ -29,8 +29,11 @@ final class ChatResponses {
                 return ErrorCode.NOT_FOUND;
             case NOT_FRIENDS:
                 return ErrorCode.NOT_FRIENDS;
+            case ROOM_READ_ONLY:
+                return ErrorCode.ROOM_READ_ONLY;
             case CANNOT_CHAT_WITH_SELF:
             case INVALID_MESSAGE:
+            case CANNOT_LEAVE:
                 return ErrorCode.VALIDATION_FAILED;
             default:
                 return ErrorCode.SERVER_ERROR;
@@ -40,8 +43,9 @@ final class ChatResponses {
     static ChatRoom toDto(ChatRoomRecord room, int userId) {
         if (room.getType() == ChatRoomType.DIRECT) {
             int other = (userId == room.getUserLowId()) ? room.getUserHighId() : room.getUserLowId();
-            return new ChatRoom(room.getRoomId(), room.getType(), other, null, room.getMemberNames());
+            return new ChatRoom(room.getRoomId(), room.getType(), other, null, room.getMemberNames(), false);
         }
-        return new ChatRoom(room.getRoomId(), room.getType(), null, room.getWishItemId(), room.getMemberNames());
+        return new ChatRoom(room.getRoomId(), room.getType(), null, room.getWishItemId(),
+                room.getMemberNames(), room.isReadOnly());
     }
 }

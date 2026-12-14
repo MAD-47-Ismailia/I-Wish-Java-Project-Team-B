@@ -7,6 +7,7 @@ import iwish.client.core.navigation.NavigationAware;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.navigation.ScreenLifecycle;
+import iwish.client.core.network.ServiceException;
 import iwish.client.core.presentation.AvatarView;
 import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.chat.application.ChatService;
@@ -14,16 +15,23 @@ import iwish.client.features.chat.application.ChatValidator;
 import iwish.common.chat.ChatMessage;
 import iwish.common.chat.ChatRoom;
 import iwish.common.chat.ChatRoomType;
+import iwish.common.chat.MessageDeletedEvent;
+import iwish.common.protocol.ErrorCode;
 import iwish.common.protocol.Event;
 import iwish.common.protocol.MessageType;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
@@ -37,6 +45,7 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
     private final ChatValidator validator = new ChatValidator();
     private final ChatRoomState state = new ChatRoomState();
     private Runnable messageReceivedUnsub;
+    private Runnable messageDeletedUnsub;
 
     @FXML
     private Label breadcrumbLabel;
@@ -83,6 +92,15 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
     @FXML
     private Button sendButton;
 
+    @FXML
+    private Button deleteMessageButton;
+
+    @FXML
+    private Button deleteChatButton;
+
+    @FXML
+    private Button leaveButton;
+
     public ChatRoomController(Navigator navigator, ChatService chatService, EventBus eventBus) {
         this.navigator = navigator;
         this.chatService = chatService;
@@ -95,7 +113,23 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
         titleLabel.textProperty().bind(state.titleProperty());
         errorLabel.textProperty().bind(state.errorProperty());
         messageInput.textProperty().bindBidirectional(state.draftProperty());
-        sendButton.disableProperty().bind(state.busyProperty());
+        sendButton.disableProperty().bind(state.busyProperty().or(state.readOnlyProperty()));
+        messageInput.disableProperty().bind(state.readOnlyProperty());
+        BooleanBinding secretRoom = Bindings.createBooleanBinding(
+                () -> state.roomProperty().get() != null
+                        && state.roomProperty().get().getType() == ChatRoomType.GIFT_SECRET,
+                state.roomProperty());
+        leaveButton.visibleProperty().bind(secretRoom);
+        leaveButton.managedProperty().bind(secretRoom);
+        leaveButton.disableProperty().bind(state.busyProperty());
+        state.readOnlyProperty().addListener((obs, was, now) -> applyReadOnlyTexts());
+        deleteMessageButton.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> !canDelete(messageList.getSelectionModel().getSelectedItem()),
+                messageList.getSelectionModel().selectedItemProperty(),
+                state.currentUserIdProperty(), state.busyProperty()));
+        deleteChatButton.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> state.roomProperty().get() == null || state.busyProperty().get(),
+                state.roomProperty(), state.busyProperty()));
         loadOlderButton.visibleProperty().bind(state.hasOlderProperty());
         loadOlderButton.managedProperty().bind(state.hasOlderProperty());
         loadOlderButton.disableProperty().bind(state.loadingOlderProperty());
@@ -137,6 +171,10 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
         if (messageReceivedUnsub != null) {
             messageReceivedUnsub.run();
             messageReceivedUnsub = null;
+        }
+        if (messageDeletedUnsub != null) {
+            messageDeletedUnsub.run();
+            messageDeletedUnsub = null;
         }
     }
 
@@ -198,6 +236,21 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                 });
             }
         });
+        // The other side deleted one of their messages: show it as deleted here without a reload.
+        messageDeletedUnsub = eventBus.subscribe(MessageType.EVENT_CHAT_MESSAGE_DELETED, new Consumer<Event>() {
+            @Override
+            public void accept(Event event) {
+                if (!(event.getPayload() instanceof MessageDeletedEvent deleted)) {
+                    return;
+                }
+                Platform.runLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        state.markDeleted(deleted.getRoomId(), deleted.getMessageId());
+                    }
+                });
+            }
+        });
     }
 
     public void open(ChatRoom room, String title, int currentUserId,
@@ -225,9 +278,27 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
         }
         noticeTextLabel.setVisible(secret);
         noticeTextLabel.setManaged(secret);
+        state.readOnlyProperty().set(room.isReadOnly());
+        applyReadOnlyTexts();
 
         state.getMessages().setAll(history);
         scrollToBottom();
+    }
+
+    /** Read-only (gift bought): say so in the header and in the empty input, instead of leaving it silently locked. */
+    private void applyReadOnlyTexts() {
+        ChatRoom room = state.roomProperty().get();
+        if (room == null || room.getType() != ChatRoomType.GIFT_SECRET) {
+            return;
+        }
+        boolean readOnly = state.readOnlyProperty().get();
+        presenceLabel.setText(readOnly
+                ? "Secret Gift Chat • Read only"
+                : "Secret Gift Chat • Contributors only");
+        noticeTextLabel.setText(readOnly
+                ? ChatService.MSG_ROOM_READ_ONLY
+                : "Messages here are completely invisible to the wish owner.");
+        messageInput.setPromptText(readOnly ? "This chat is read-only" : "Write a message...");
     }
 
     public void onMessageReceived(ChatMessage message) {
@@ -373,8 +444,147 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                     public void accept(Throwable failure) {
                         state.busyProperty().set(false);
                         state.errorProperty().set(messageOf(failure));
+                        if (failure instanceof ServiceException serviceFailure
+                                && serviceFailure.getErrorCode() == ErrorCode.ROOM_READ_ONLY) {
+                            // The gift was bought while this screen was open.
+                            state.readOnlyProperty().set(true);
+                        }
                     }
                 });
+    }
+
+    /** Only your own, not yet deleted messages can be deleted. */
+    private boolean canDelete(ChatMessage message) {
+        return message != null
+                && !message.isDeleted()
+                && message.getSenderId() == state.currentUserIdProperty().get()
+                && !state.busyProperty().get();
+    }
+
+    @FXML
+    private void onDeleteMessageButtonClicked() {
+        final ChatMessage selected = messageList.getSelectionModel().getSelectedItem();
+        ChatRoom room = state.roomProperty().get();
+        if (room == null || !canDelete(selected)) {
+            return;
+        }
+        if (!confirm("Delete message", "Delete this message?",
+                "It will show as deleted for everyone in this chat.")) {
+            return;
+        }
+        final int roomId = room.getRoomId();
+        state.busyProperty().set(true);
+        BackgroundTask.run("chat-delete-message",
+                new Callable<Boolean>() {
+                    @Override
+                    public Boolean call() {
+                        chatService.deleteMessage(roomId, selected.getMessageId());
+                        return Boolean.TRUE;
+                    }
+                },
+                new Consumer<Boolean>() {
+                    @Override
+                    public void accept(Boolean done) {
+                        state.busyProperty().set(false);
+                        state.markDeleted(selected.getMessageId());
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        state.busyProperty().set(false);
+                        state.errorProperty().set(messageOf(failure));
+                    }
+                });
+    }
+
+    @FXML
+    private void onDeleteChatButtonClicked() {
+        ChatRoom room = state.roomProperty().get();
+        if (room == null) {
+            return;
+        }
+        if (!confirm("Delete chat", "Delete this chat?",
+                "All messages will be removed from your view only. The other person keeps their copy.")) {
+            return;
+        }
+        final int roomId = room.getRoomId();
+        state.busyProperty().set(true);
+        BackgroundTask.run("chat-delete-chat",
+                new Callable<Boolean>() {
+                    @Override
+                    public Boolean call() {
+                        chatService.deleteChat(roomId);
+                        return Boolean.TRUE;
+                    }
+                },
+                new Consumer<Boolean>() {
+                    @Override
+                    public void accept(Boolean done) {
+                        state.busyProperty().set(false);
+                        state.clearMessages();
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        state.busyProperty().set(false);
+                        state.errorProperty().set(messageOf(failure));
+                    }
+                });
+    }
+
+    @FXML
+    private void onLeaveButtonClicked() {
+        ChatRoom room = state.roomProperty().get();
+        if (room == null || room.getType() != ChatRoomType.GIFT_SECRET) {
+            return;
+        }
+        ButtonType leaveOnly = new ButtonType("Leave");
+        ButtonType leaveAndClear = new ButtonType("Leave and clear my history");
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                "You will stop receiving messages from this secret chat. "
+                        + "You can join it again later from the friend's wishlist.",
+                leaveOnly, leaveAndClear, ButtonType.CANCEL);
+        alert.setTitle("Leave chat");
+        alert.setHeaderText("Leave this secret chat?");
+        Optional<ButtonType> answer = alert.showAndWait();
+        if (answer.isEmpty() || answer.get() == ButtonType.CANCEL) {
+            return;
+        }
+        final boolean clearHistory = answer.get() == leaveAndClear;
+        final int roomId = room.getRoomId();
+        state.busyProperty().set(true);
+        BackgroundTask.run("chat-leave-secret",
+                new Callable<Boolean>() {
+                    @Override
+                    public Boolean call() {
+                        chatService.leaveSecretChat(roomId, clearHistory);
+                        return Boolean.TRUE;
+                    }
+                },
+                new Consumer<Boolean>() {
+                    @Override
+                    public void accept(Boolean done) {
+                        state.busyProperty().set(false);
+                        onBackButtonClicked();
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                        state.busyProperty().set(false);
+                        state.errorProperty().set(messageOf(failure));
+                    }
+                });
+    }
+
+    private static boolean confirm(String title, String header, String text) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, text, ButtonType.OK, ButtonType.CANCEL);
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        Optional<ButtonType> answer = alert.showAndWait();
+        return answer.isPresent() && answer.get() == ButtonType.OK;
     }
 
     @FXML

@@ -25,6 +25,11 @@ public class JoinSecretChatUseCase {
         this.wishlist = wishlist;
     }
 
+    /**
+     * Joins the item's secret chat, creating it on first use. Someone who left before is let back in
+     * (their membership is reactivated). The answer says when the room is read-only (item BOUGHT),
+     * so the client can disable its input; joining a bought item's room is still allowed to read it.
+     */
     public ChatRoomRecord join(int userId, int wishItemId) {
         return tx.inTransaction(() -> joinRoom(userId, wishItemId));
     }
@@ -55,6 +60,6 @@ public class JoinSecretChatUseCase {
         if (!rooms.isMember(room.getRoomId(), userId)) {
             rooms.addMember(room.getRoomId(), userId);
         }
-        return RoomMemberNames.attach(rooms, room);
+        return RoomMemberNames.attach(rooms, room).withReadOnly(SecretRoomRules.isReadOnly(wishlist, room));
     }
 }
