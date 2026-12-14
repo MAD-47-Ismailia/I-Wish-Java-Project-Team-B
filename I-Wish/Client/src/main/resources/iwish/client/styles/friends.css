@@ -29,3 +29,16 @@
     -fx-font-size: 12px;
     -fx-text-fill: -color-success;
 }
+
+.birthday-soon {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-primary;
+}
+
+.birthday-reminder {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+    -fx-line-spacing: 4;
+}

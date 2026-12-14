@@ -1,5 +1,6 @@
 package iwish.server.features.friends.domain;
 
+import java.time.LocalDate;
 import java.util.Objects;
 
 public final class UserProfile {
@@ -9,6 +10,7 @@ public final class UserProfile {
     private final String avatarUrl;
     private final String email;
     private final byte[] avatar;
+    private final LocalDate birthDate;
 
     public UserProfile(int userId, String username, String fullName, String avatarUrl) {
         this(userId, username, fullName, avatarUrl, "", null);
@@ -19,12 +21,18 @@ public final class UserProfile {
     }
 
     public UserProfile(int userId, String username, String fullName, String avatarUrl, String email, byte[] avatar) {
+        this(userId, username, fullName, avatarUrl, email, avatar, null);
+    }
+
+    public UserProfile(int userId, String username, String fullName, String avatarUrl, String email, byte[] avatar,
+                       LocalDate birthDate) {
         this.userId = userId;
         this.username = Objects.requireNonNull(username, "username");
         this.fullName = Objects.requireNonNull(fullName, "fullName");
         this.avatarUrl = avatarUrl;
         this.email = email == null ? "" : email;
         this.avatar = avatar == null || avatar.length == 0 ? null : avatar.clone();
+        this.birthDate = birthDate;
     }
 
     public int userId() {
@@ -50,5 +58,10 @@ public final class UserProfile {
     /** Profile picture bytes (PNG/JPG) or null when the user has none. */
     public byte[] avatar() {
         return avatar == null ? null : avatar.clone();
+    }
+
+    /** Birth date, or null when the user has not set one. */
+    public LocalDate birthDate() {
+        return birthDate;
     }
 }

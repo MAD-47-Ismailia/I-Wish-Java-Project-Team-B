@@ -198,7 +198,7 @@ public final class FriendWishlistController implements NavigationAware<Friend>, 
         if (friend == null || friend.userId() != change.getUserId() || friend.online() == change.isOnline()) {
             return;
         }
-        friend = new Friend(friend.userId(), friend.displayName(), friend.email(), change.isOnline(), friend.avatar());
+        friend = friend.withOnline(change.isOnline());
         presenceDot.getStyleClass().setAll(friend.online() ? "presence-dot-online" : "presence-dot-offline");
         String text = friendMetaLabel.getText() == null ? "" : friendMetaLabel.getText();
         int cut = text.indexOf(" • ");

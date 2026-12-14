@@ -10,10 +10,12 @@ import iwish.client.core.presentation.AvatarView;
 import iwish.client.core.presentation.DialogStyle;
 import iwish.client.core.presentation.Motion;
 import iwish.client.core.presentation.ResponsiveLayout;
+import iwish.client.features.friends.application.Birthdays;
 import iwish.client.features.friends.application.Friend;
 import iwish.client.features.friends.application.FriendsService;
 import iwish.common.chat.PresenceChange;
 import iwish.common.protocol.MessageType;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -234,6 +236,7 @@ public final class FriendsController implements ScreenLifecycle {
         private final Label nameLabel = new Label();
         private final Label emailLabel = new Label();
         private final Label statusLabel = new Label();
+        private final Label birthdayLabel = new Label();
         private final Button messageBtn = new Button("Chat");
         private final HBox card = new HBox(12.0);
 
@@ -241,6 +244,7 @@ public final class FriendsController implements ScreenLifecycle {
             nameLabel.getStyleClass().add("contact-name");
             emailLabel.getStyleClass().add("contact-presence");
             statusLabel.getStyleClass().add("contact-presence");
+            birthdayLabel.managedProperty().bind(birthdayLabel.visibleProperty());
             messageBtn.getStyleClass().add("secondary-button");
             messageBtn.setMinWidth(Region.USE_PREF_SIZE);
             Motion.attachButtonEffects(messageBtn);
@@ -256,7 +260,7 @@ public final class FriendsController implements ScreenLifecycle {
             StackPane avatarWithDot = new StackPane(avatar, dot);
             StackPane.setAlignment(dot, Pos.BOTTOM_RIGHT);
 
-            VBox info = new VBox(2.0, nameLabel, emailLabel, statusLabel);
+            VBox info = new VBox(2.0, nameLabel, emailLabel, statusLabel, birthdayLabel);
             info.setMinWidth(0);
             HBox.setHgrow(info, Priority.ALWAYS);
 
@@ -307,6 +311,12 @@ public final class FriendsController implements ScreenLifecycle {
             nameLabel.setText(friend.displayName());
             emailLabel.setText(friend.email());
             statusLabel.setText(friend.online() ? "Online" : "Offline");
+            LocalDate today = LocalDate.now();
+            int days = Birthdays.daysUntil(friend.birthDate(), today);
+            birthdayLabel.setText(Birthdays.label(friend.birthDate(), today));
+            birthdayLabel.setVisible(days >= 0);
+            birthdayLabel.getStyleClass().setAll("label",
+                    days >= 0 && days <= Birthdays.SOON_DAYS ? "birthday-soon" : "contact-presence");
             updateSelectionStyle(selectedFriend.get());
             setText(null);
             setGraphic(card);

@@ -54,7 +54,8 @@ public final class FriendsHandlers {
             ArrayList<FriendDto> result = new ArrayList<>();
             for (FriendView view : listFriends.execute(session.getUserId())) {
                             result.add(new FriendDto(view.profile().userId(), view.profile().fullName(),
-                        view.profile().email(), view.online(), view.profile().avatar()));
+                        view.profile().email(), view.online(), view.profile().avatar(),
+                        view.profile().birthDate()));
             }
             return result;
         });

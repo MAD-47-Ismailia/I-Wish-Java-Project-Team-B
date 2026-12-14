@@ -34,8 +34,7 @@ public final class FriendsState {
                 if (current.online() == online) {
                     return null;
                 }
-                Friend updated = new Friend(
-                        current.userId(), current.displayName(), current.email(), online, current.avatar());
+                Friend updated = current.withOnline(online);
                 friends.set(i, updated);
                 return updated;
             }

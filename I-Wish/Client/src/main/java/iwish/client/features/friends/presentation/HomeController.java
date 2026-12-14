@@ -41,6 +41,9 @@ public final class HomeController implements ScreenLifecycle {
     private Label emptyLabel;
 
     @FXML
+    private Label birthdaysLabel;
+
+    @FXML
     private Label errorLabel;
 
     public HomeController(Navigator navigator, FriendsService friendsService, EventBus eventBus) {
@@ -69,6 +72,7 @@ public final class HomeController implements ScreenLifecycle {
         pendingRequestsLabel.textProperty().bind(
                 state.pendingRequestCountProperty().map(count -> state.pendingRequestsText()));
         errorLabel.textProperty().bind(state.errorProperty());
+        birthdaysLabel.textProperty().bind(state.birthdayReminderProperty());
         Motion.enterCard(onlineFriendsListView.getParent());
         subscribeToPresence();
         refresh();

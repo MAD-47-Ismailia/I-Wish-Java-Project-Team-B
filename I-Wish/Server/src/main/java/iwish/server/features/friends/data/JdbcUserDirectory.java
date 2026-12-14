@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -25,7 +26,7 @@ public final class JdbcUserDirectory implements UserDirectory {
                         "SELECT 1 FROM USERS WHERE USER_ID = ? AND " + REGULAR_USER;
 
        private static final String PROFILES_PREFIX =
-            "SELECT USER_ID, USERNAME, FULL_NAME, AVATAR_URL, EMAIL, AVATAR FROM USERS WHERE "
+            "SELECT USER_ID, USERNAME, FULL_NAME, AVATAR_URL, EMAIL, AVATAR, BIRTH_DATE FROM USERS WHERE "
             + ACTIVE + " AND USER_ID IN (";
     private static final String ID_BY_EMAIL =
             "SELECT USER_ID FROM USERS WHERE EMAIL = ? AND " + REGULAR_USER;
@@ -68,7 +69,8 @@ public final class JdbcUserDirectory implements UserDirectory {
                             row.getString("FULL_NAME"),
                             row.getString("AVATAR_URL"),
                             row.getString("EMAIL"),
-                            row.getBytes("AVATAR"));
+                            row.getBytes("AVATAR"),
+                            toLocalDate(row.getDate("BIRTH_DATE")));
                     profiles.put(profile.userId(), profile);
                 }
             }
@@ -88,5 +90,9 @@ public final class JdbcUserDirectory implements UserDirectory {
         } catch (SQLException e) {
             throw new FriendsDataException("Could not look up a user by email", e);
         }
+    }
+
+    private static LocalDate toLocalDate(java.sql.Date date) {
+        return date == null ? null : date.toLocalDate();
     }
 }

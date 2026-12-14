@@ -36,7 +36,8 @@ public final class FriendsService {
         List<Friend> friends = new ArrayList<>();
         for (Object item : readList(send(MessageType.FRIENDS_LIST, null), MSG_SERVER_ERROR)) {
             if (item instanceof FriendDto dto) {
-                friends.add(new Friend(dto.userId(), dto.fullName(), dto.email(), dto.online(), dto.avatar()));
+                friends.add(new Friend(dto.userId(), dto.fullName(), dto.email(), dto.online(), dto.avatar(),
+                        dto.birthDate()));
             }
         }
         return friends;
