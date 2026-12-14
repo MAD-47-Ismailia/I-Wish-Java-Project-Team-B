@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.function.Supplier;
 
 public class JdbcChatDeletionRepository implements ChatDeletionRepository {
@@ -32,22 +33,25 @@ public class JdbcChatDeletionRepository implements ChatDeletionRepository {
     public void clearRoomFor(int roomId, int userId) {
         long newest = newestMessageId(roomId);
         String update = "UPDATE chat_room_members SET cleared_before_message_id = ?, "
-                      + "last_read_at = CURRENT_TIMESTAMP WHERE chat_room_id = ? AND user_id = ?";
+                      + "last_read_at = ? WHERE chat_room_id = ? AND user_id = ?";
         String insert = "INSERT INTO chat_room_members (chat_room_id, user_id, last_read_at, cleared_before_message_id) "
-                      + "VALUES (?, ?, CURRENT_TIMESTAMP, ?)";
+                      + "VALUES (?, ?, ?, ?)";
         try {
+            Timestamp readUpTo = RoomClock.readMarker(connections.get(), roomId);
             int changed;
             try (PreparedStatement ps = connections.get().prepareStatement(update)) {
                 ps.setLong(1, newest);
-                ps.setInt(2, roomId);
-                ps.setInt(3, userId);
+                ps.setTimestamp(2, readUpTo);
+                ps.setInt(3, roomId);
+                ps.setInt(4, userId);
                 changed = ps.executeUpdate();
             }
             if (changed == 0) {
                 try (PreparedStatement ps = connections.get().prepareStatement(insert)) {
                     ps.setInt(1, roomId);
                     ps.setInt(2, userId);
-                    ps.setLong(3, newest);
+                    ps.setTimestamp(3, readUpTo);
+                    ps.setLong(4, newest);
                     ps.executeUpdate();
                 }
             }
