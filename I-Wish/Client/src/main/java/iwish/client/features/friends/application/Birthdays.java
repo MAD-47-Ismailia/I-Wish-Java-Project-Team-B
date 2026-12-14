@@ -30,13 +30,9 @@ public final class Birthdays {
         return (int) ChronoUnit.DAYS.between(today, next);
     }
 
-    /** Short text for a friend card, or "" when the birth date is unknown. Cards highlight it when soon. */
-    public static String label(LocalDate birthDate, LocalDate today) {
-        int days = daysUntil(birthDate, today);
-        if (days < 0) {
-            return "";
-        }
-        return days == 0 ? "Birthday today!" : "Birthday: " + DAY.format(birthDate);
+    /** Friend card text, e.g. "Birthday: 4 Feb". */
+    public static String label(LocalDate birthDate) {
+        return "Birthday: " + (birthDate == null ? "not set" : DAY.format(birthDate));
     }
 
     /** Friends whose birthday is within {@link #SOON_DAYS} days, soonest first. */

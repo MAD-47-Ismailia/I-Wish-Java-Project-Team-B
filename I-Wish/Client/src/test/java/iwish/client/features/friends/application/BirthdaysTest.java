@@ -29,11 +29,10 @@ class BirthdaysTest {
     }
 
     @Test
-    void label_todayOrDate() {
-        assertEquals("Birthday today!", Birthdays.label(LocalDate.of(2000, 12, 15), TODAY));
-        assertEquals("Birthday: 16 Dec", Birthdays.label(LocalDate.of(2000, 12, 16), TODAY));
-        assertEquals("Birthday: 4 Feb", Birthdays.label(LocalDate.of(2004, 2, 4), TODAY));
-        assertEquals("", Birthdays.label(null, TODAY));
+    void label_showsDayAndMonth() {
+        assertEquals("Birthday: 15 Dec", Birthdays.label(LocalDate.of(2000, 12, 15)));
+        assertEquals("Birthday: 4 Feb", Birthdays.label(LocalDate.of(2004, 2, 4)));
+        assertEquals("Birthday: not set", Birthdays.label(null));
     }
 
     @Test
