@@ -11,6 +11,8 @@ import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.auth.application.AuthService;
 import iwish.client.features.auth.application.AuthValidator;
 import iwish.client.features.auth.application.AvatarImageProcessor;
+import iwish.client.core.presentation.BirthDatePickerHelper;
+import iwish.client.features.auth.application.BirthDateValidator;
 import iwish.common.protocol.ErrorCode;
 import java.io.File;
 import java.time.LocalDate;
@@ -179,8 +181,7 @@ public final class RegisterController implements ScreenLifecycle {
         removeAvatarLink.visibleProperty().bind(state.hasAvatarProperty());
         removeAvatarLink.managedProperty().bind(state.hasAvatarProperty());
 
-        configureBirthDatePicker();
-
+BirthDatePickerHelper.configure(birthDatePicker, this::showBirthDateError);
         state.showPasswordProperty().addListener((obs, wasSelected, isSelected) -> {
             boolean show = Boolean.TRUE.equals(isSelected);
             Motion.swapPasswordNodes(show, passwordField, passwordTextField);
@@ -372,20 +373,11 @@ public final class RegisterController implements ScreenLifecycle {
         Motion.shake(registerCard);
     }
 
-    private void configureBirthDatePicker() {
-        birthDatePicker.setDayCellFactory(picker -> new DateCell() {
-            @Override
-            public void updateItem(LocalDate item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    return;
-                }
-                if (item.isAfter(LocalDate.now())) {
-                    setDisable(true);
-                }
-            }
-        });
-    }
+private void showBirthDateError(String error) {
+    birthDateErrorShown = error != null;
+    state.birthDateErrorProperty().set(error == null ? "" : error);
+    applyHint(birthDateHint, defaultBirthDateHint, error, birthDatePicker);
+}
 
     private void attachValidationListeners() {
         fullNameField.focusedProperty().addListener((obs, w, focused) -> {

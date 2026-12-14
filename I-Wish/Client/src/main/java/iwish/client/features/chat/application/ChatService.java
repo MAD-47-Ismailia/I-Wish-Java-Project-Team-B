@@ -3,6 +3,7 @@ package iwish.client.features.chat.application;
 import iwish.client.core.SessionHolder;
 import iwish.client.core.network.ServerTransport;
 import iwish.client.core.network.ServiceException;
+import iwish.client.core.network.UserMessages;
 import iwish.common.auth.User;
 import iwish.common.chat.ChatMessage;
 import iwish.common.chat.ChatRoom;
@@ -33,7 +34,7 @@ public final class ChatService {
     public static final String MSG_INVALID_MESSAGE = "Messages must be 1 to 1000 characters.";
     public static final String MSG_ROOM_READ_ONLY = "This gift was already bought, so this chat is read-only.";
     public static final String MSG_NOT_SIGNED_IN = "Please sign in first.";
-    public static final String MSG_SERVER_ERROR = "Something went wrong on the server. Please try again.";
+    public static final String MSG_SERVER_ERROR = UserMessages.GENERIC;
 
     private final ServerTransport connection;
     private final SessionHolder sessionHolder;

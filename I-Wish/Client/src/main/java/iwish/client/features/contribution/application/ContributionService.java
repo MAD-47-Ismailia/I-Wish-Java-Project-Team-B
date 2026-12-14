@@ -2,6 +2,7 @@ package iwish.client.features.contribution.application;
 
 import iwish.client.core.network.ServerTransport;
 import iwish.client.core.network.ServiceException;
+import iwish.client.core.network.UserMessages;
 import iwish.client.features.friends.application.Friend;
 import iwish.client.features.friends.application.FriendsService;
 import iwish.common.contribution.ContributeRequest;
@@ -23,7 +24,7 @@ public final class ContributionService {
     public static final String MSG_NOT_FRIENDS = "You can only contribute to a friend's wish list.";
     public static final String MSG_NOT_OPEN = "This item is no longer collecting money.";
     public static final String MSG_EXCEEDS = "The amount is more than what is left.";
-    public static final String MSG_SERVER_ERROR = "Something went wrong on the server. Please try again.";
+    public static final String MSG_SERVER_ERROR = UserMessages.GENERIC;
 
     private final ServerTransport connection;
     private final FriendsService friendsService;

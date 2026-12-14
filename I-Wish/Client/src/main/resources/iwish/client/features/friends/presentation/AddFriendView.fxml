@@ -27,7 +27,7 @@
          <children>
             <Label styleClass="conversation-title" text="Send a friend request" />
             <Label styleClass="field-label" text="Friend's email" />
-            <TextField fx:id="emailField" onAction="#onSendButtonClicked" promptText="name@example.com" styleClass="field-input" />
+            <TextField fx:id="emailField" onAction="#onSendButtonClicked" styleClass="field-input" />
             <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
             <Label fx:id="infoLabel" styleClass="success-text" wrapText="true" />
             <Button fx:id="sendButton" onAction="#onSendButtonClicked" styleClass="primary-button" text="Send request" />

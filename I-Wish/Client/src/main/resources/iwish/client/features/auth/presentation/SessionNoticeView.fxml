@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.Region?>
@@ -20,9 +19,8 @@
                      </children>
                   </StackPane>
                   <Label fx:id="noticeTitleLabel" styleClass="card-title" text="Session replaced" wrapText="true" />
-                  <Label fx:id="noticeMessageLabel" styleClass="card-subtitle" text="Your account was signed in on another device." textAlignment="CENTER" wrapText="true" />
+                  <Label fx:id="noticeMessageLabel" styleClass="card-subtitle" text="Your account was signed in on another device. Please sign in again." textAlignment="CENTER" wrapText="true" />
                   <Button fx:id="signInAgainButton" defaultButton="true" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSignInAgainButtonClicked" styleClass="primary-button" text="Sign in again" />
-                  <Hyperlink fx:id="changeServerLink" managed="false" onAction="#onChangeServerClicked" styleClass="link-primary" text="Change server address" visible="false" />
                </children>
             </VBox>
          </children>

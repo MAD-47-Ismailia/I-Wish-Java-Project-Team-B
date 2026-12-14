@@ -105,38 +105,19 @@ public final class AuthValidator {
         return validateBirthDate(birthDate, LocalDate.now());
     }
 
+    public String validateBirthDate(LocalDate birthDate, LocalDate today) {
+        if (birthDate == null) {
+            return BirthDateValidator.MSG_FORMAT;
+        }
+        return BirthDateValidator.validateDate(birthDate, today);
+    }
+
     public String validateOptionalBirthDate(LocalDate birthDate) {
-        return validateOptionalBirthDate(birthDate, LocalDate.now());
+        return BirthDateValidator.validateDate(birthDate);
     }
 
     public String validateOptionalBirthDate(LocalDate birthDate, LocalDate today) {
-        if (birthDate == null) {
-            return null;
-        }
-        LocalDate effectiveToday = today == null ? LocalDate.now() : today;
-        if (birthDate.isAfter(effectiveToday)) {
-            return "Birth date cannot be in the future.";
-        }
-        if (birthDate.isBefore(LocalDate.of(1900, 1, 1))) {
-            return "Birth date cannot be earlier than 1900-01-01.";
-        }
-        return null;
-    }
-
-    public String validateBirthDate(LocalDate birthDate, LocalDate today) {
-        if (birthDate == null || today == null) {
-            return MSG_BIRTH_DATE;
-        }
-        if (birthDate.isAfter(today)) {
-            return MSG_BIRTH_DATE;
-        }
-        if (birthDate.isAfter(today.minusYears(MIN_AGE_YEARS))) {
-            return MSG_BIRTH_DATE;
-        }
-        if (birthDate.isBefore(today.minusYears(MAX_AGE_YEARS))) {
-            return MSG_BIRTH_DATE;
-        }
-        return null;
+        return BirthDateValidator.validateDate(birthDate, today);
     }
 
     public String validateAvatar(File file) {

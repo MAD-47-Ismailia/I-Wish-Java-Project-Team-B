@@ -21,10 +21,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public final class ServerConnection implements ServerTransport, AutoCloseable {
 
-    private static final String CONNECTION_ERROR_MSG = "Cannot reach server. Check that it is running.";
+    private static final Logger LOGGER = Logger.getLogger(ServerConnection.class.getName());
 
     private final ClientConfig config;
     private final ResponseRouter responseRouter;
@@ -64,8 +66,10 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
             this.readerThread = reader;
             reader.start();
         } catch (IOException ex) {
+            LOGGER.log(Level.WARNING,
+                    "Failed to connect to " + config.getHost() + ":" + config.getPort(), ex);
             closeQuietly();
-            throw new ServiceException(CONNECTION_ERROR_MSG, ex);
+            throw new ServiceException(UserMessages.GENERIC, ex);
         }
     }
 
@@ -83,26 +87,30 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
         try {
             synchronized (writeLock) {
                 if (!connected || dataOut == null) {
-                    throw new IOException("Not connected to server");
+                    throw new IOException("Socket not open");
                 }
                 writeFrame(dataOut, request);
             }
             return pending.get(ClientConfig.REQUEST_TIMEOUT_MS, TimeUnit.MILLISECONDS);
         } catch (TimeoutException ex) {
             responseRouter.remove(request.getRequestId());
-            throw new ServiceException("Server took too long to respond. Please try again.", ex);
+            LOGGER.log(Level.WARNING, "Timed out waiting for response to " + request.getType(), ex);
+            throw new ServiceException(UserMessages.GENERIC, ex);
         } catch (InterruptedException ex) {
             responseRouter.remove(request.getRequestId());
             Thread.currentThread().interrupt();
-            throw new ServiceException("Request interrupted.", ex);
+            LOGGER.log(Level.WARNING, "Interrupted waiting for response to " + request.getType(), ex);
+            throw new ServiceException(UserMessages.GENERIC, ex);
         } catch (ExecutionException ex) {
             responseRouter.remove(request.getRequestId());
             Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-            throw new ServiceException(CONNECTION_ERROR_MSG, cause);
+            LOGGER.log(Level.WARNING, "Request failed for " + request.getType(), cause);
+            throw new ServiceException(UserMessages.GENERIC, cause);
         } catch (IOException ex) {
             responseRouter.remove(request.getRequestId());
+            LOGGER.log(Level.WARNING, "I/O failure sending " + request.getType(), ex);
             close();
-            throw new ServiceException(CONNECTION_ERROR_MSG, ex);
+            throw new ServiceException(UserMessages.GENERIC, ex);
         }
     }
 
@@ -119,7 +127,6 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
         return connected && s != null && s.isConnected() && !s.isClosed();
     }
 
-    
     public static void writeFrame(DataOutputStream out, Message message) throws IOException {
         Objects.requireNonNull(out, "out");
         Objects.requireNonNull(message, "message");
@@ -137,7 +144,6 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
         out.flush();
     }
 
-  
     public static Object readFrame(DataInputStream in) throws IOException, ClassNotFoundException {
         Objects.requireNonNull(in, "in");
         int length = in.readInt();
@@ -164,12 +170,13 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
             }
         } catch (EOFException ignored) {
         } catch (IOException | ClassNotFoundException ex) {
+            LOGGER.log(Level.WARNING, "Reader loop terminated: " + ex.getMessage(), ex);
         } finally {
             synchronized (this) {
                 if (this.socket == activeSocket) {
                     connected = false;
                     closeQuietly();
-                    responseRouter.failAll(new IOException("Disconnected from server"));
+                    responseRouter.failAll(new IOException("Connection closed"));
                 }
             }
         }
