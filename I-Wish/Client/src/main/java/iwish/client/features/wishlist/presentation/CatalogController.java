@@ -10,6 +10,7 @@ import iwish.common.wishlist.MyWishItem;
 import java.util.List;
 import java.util.Objects;
 import javafx.beans.binding.Bindings;
+import javafx.collections.ListChangeListener;
 import javafx.collections.SetChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -17,6 +18,10 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Toggle;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -29,12 +34,34 @@ public final class CatalogController {
     private final Navigator navigator;
     private final WishlistService wishlistService;
     private final CatalogState state = new CatalogState();
+    private final ToggleGroup categoryGroup = new ToggleGroup();
+
+    @FXML
+    private TextField searchField;
+
+    @FXML
+    private Button clearFiltersButton;
+
+    @FXML
+    private FlowPane categoryFilterPane;
+
+    @FXML
+    private Label countLabel;
 
     @FXML
     private GridView<CatalogProduct> catalogGridView;
 
     @FXML
-    private TextField noteField;
+    private VBox emptyBox;
+
+    @FXML
+    private Label emptyTitleLabel;
+
+    @FXML
+    private Label emptySubtitleLabel;
+
+    @FXML
+    private Button emptyResetButton;
 
     @FXML
     private Label statusLabel;
@@ -46,30 +73,115 @@ public final class CatalogController {
 
     @FXML
     private void initialize() {
-        WishlistUiSupport.configureGrid(catalogGridView, state.getItems(), grid -> new CatalogCardCell());
+        WishlistUiSupport.configureGrid(catalogGridView, state.getVisibleItems(), grid -> new CatalogCardCell());
         WishlistUiSupport.bindStatusLabel(statusLabel, state.statusTextProperty(), state.statusIsErrorProperty());
-        if (noteField != null) {
-            noteField.disableProperty().bind(state.busyProperty());
+        if (searchField != null) {
+            searchField.textProperty().bindBidirectional(state.searchQueryProperty());
         }
+        categoryGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+            if (newToggle == null) {
+                if (oldToggle != null) {
+                    oldToggle.setSelected(true);
+                } else {
+                    state.setSelectedCategory(CatalogState.ALL_CATEGORIES);
+                }
+                return;
+            }
+            Object data = newToggle.getUserData();
+            if (data instanceof String category) {
+                state.setSelectedCategory(category);
+            }
+        });
+        state.selectedCategoryProperty().addListener((obs, oldCat, newCat) -> syncCategorySelection(newCat));
+        state.getCategories().addListener((ListChangeListener<String>) change -> rebuildCategoryChips());
+        state.getVisibleItems().addListener((ListChangeListener<CatalogProduct>) change -> refreshFilterUi());
+        rebuildCategoryChips();
+        refreshFilterUi();
         load();
+    }
+
+    private void rebuildCategoryChips() {
+        if (categoryFilterPane == null) {
+            return;
+        }
+        categoryFilterPane.getChildren().clear();
+        categoryGroup.getToggles().clear();
+        String activeCategory = state.selectedCategoryProperty().get();
+        for (String category : state.getCategories()) {
+            ToggleButton chip = new ToggleButton(category);
+            chip.getStyleClass().add("filter-chip-btn");
+            chip.setUserData(category);
+            chip.setToggleGroup(categoryGroup);
+            if (category.equalsIgnoreCase(activeCategory)) {
+                chip.setSelected(true);
+            }
+            categoryFilterPane.getChildren().add(chip);
+        }
+    }
+
+    private void syncCategorySelection(String activeCategory) {
+        for (Toggle toggle : categoryGroup.getToggles()) {
+            if (toggle.getUserData() instanceof String category && category.equalsIgnoreCase(activeCategory)) {
+                if (!toggle.isSelected()) {
+                    toggle.setSelected(true);
+                }
+                return;
+            }
+        }
+    }
+
+    private void refreshFilterUi() {
+        int total = state.getItems().size();
+        int visible = state.getVisibleItems().size();
+        boolean filtering = state.hasActiveFilter();
+        if (countLabel != null) {
+            if (total == 0) {
+                countLabel.setText("");
+            } else if (filtering) {
+                countLabel.setText(visible + " of " + total + " gifts");
+            } else {
+                countLabel.setText(total + (total == 1 ? " gift" : " gifts"));
+            }
+        }
+        if (clearFiltersButton != null) {
+            clearFiltersButton.setVisible(filtering);
+            clearFiltersButton.setManaged(filtering);
+        }
+        boolean empty = visible == 0 && !state.busyProperty().get();
+        WishlistUiSupport.toggleEmptyState(emptyBox, catalogGridView, empty);
+        if (emptyTitleLabel != null && emptySubtitleLabel != null) {
+            boolean filteredOut = empty && total > 0 && filtering;
+            emptyTitleLabel.setText(filteredOut ? "No matching gifts" : "No catalog items available");
+            emptySubtitleLabel.setText(filteredOut
+                    ? "Try a different search keyword or select All categories."
+                    : "Ask the server admin to add or activate catalog items.");
+            if (emptyResetButton != null) {
+                emptyResetButton.setVisible(filteredOut);
+                emptyResetButton.setManaged(filteredOut);
+            }
+        }
+    }
+
+    @FXML
+    private void onClearFiltersClicked(ActionEvent event) {
+        state.clearFilters();
     }
 
     private void load() {
         state.busyProperty().set(true);
         state.setSuccess("Loading catalog...");
+        refreshFilterUi();
         BackgroundTask.run("catalog-load",
                 () -> new CatalogLoadData(wishlistService.listCatalog(), wishlistService.listMyWishlist()),
                 data -> {
                     state.busyProperty().set(false);
                     state.setCatalog(data.catalog(), data.mine());
-                    if (data.catalog().isEmpty()) {
-                        state.setSuccess("No active catalog items available right now.");
-                    } else {
-                        state.setSuccess("");
-                    }
+                    refreshFilterUi();
+                    state.setSuccess("");
                 },
                 error -> {
                     state.busyProperty().set(false);
+                    refreshFilterUi();
                     state.setError(WishlistUiSupport.errorMessage(error, "Could not load the catalog."));
                 });
     }
@@ -78,17 +190,13 @@ public final class CatalogController {
         if (product == null || state.busyProperty().get() || state.isInWishlist(product.getProductId())) {
             return;
         }
-        String note = noteField == null ? null : noteField.getText();
         state.busyProperty().set(true);
         state.setSuccess("");
         BackgroundTask.run("wishlist-add",
-                () -> wishlistService.addToWishlist(product.getProductId(), note),
+                () -> wishlistService.addToWishlist(product.getProductId(), null),
                 wishItemId -> {
                     state.busyProperty().set(false);
                     state.markAdded(product.getProductId());
-                    if (noteField != null) {
-                        noteField.clear();
-                    }
                     state.setSuccess("Added \"" + product.getName() + "\" to your wish list.");
                 },
                 error -> {
@@ -123,7 +231,7 @@ public final class CatalogController {
             priceLabel.getStyleClass().add("grid-card-price");
             descriptionLabel.getStyleClass().add("grid-card-note");
             descriptionLabel.setWrapText(true);
-            addButton.getStyleClass().add("primary-button");
+            addButton.getStyleClass().addAll("primary-button", "card-action-btn");
             Motion.attachButtonEffects(addButton);
             addButton.setOnAction(event -> addItem(getItem()));
 

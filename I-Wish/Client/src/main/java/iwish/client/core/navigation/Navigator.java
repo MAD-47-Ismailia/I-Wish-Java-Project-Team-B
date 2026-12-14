@@ -20,6 +20,8 @@ import iwish.client.features.friends.presentation.FriendsController;
 import iwish.client.features.friends.presentation.HomeController;
 import iwish.client.features.notification.presentation.NotificationsController;
 import iwish.client.features.profile.presentation.ProfileController;
+import iwish.client.features.video.presentation.SendVideoController;
+import iwish.client.features.video.presentation.VideoPlayerController;
 import iwish.client.features.wishlist.presentation.CatalogController;
 import iwish.client.features.wishlist.presentation.FriendWishlistController;
 import iwish.client.features.wishlist.presentation.WishlistController;
@@ -151,6 +153,11 @@ public final class Navigator {
         }
         if (effectiveScreen == Screen.FRIEND_WISHLIST && !(effectiveArgs instanceof Friend)) {
             effectiveScreen = Screen.FRIENDS;
+            effectiveArgs = null;
+        }
+        if ((effectiveScreen == Screen.SEND_VIDEO || effectiveScreen == Screen.VIDEO_PLAYER)
+                && !(effectiveArgs instanceof VideoScreenArgs)) {
+            effectiveScreen = Screen.NOTIFICATIONS;
             effectiveArgs = null;
         }
 
@@ -661,6 +668,7 @@ public final class Navigator {
         return switch (screen) {
             case ADD_FRIEND, FRIEND_REQUESTS, FRIEND_WISHLIST -> Screen.FRIENDS;
             case CHAT_ROOM -> Screen.CHAT_LIST;
+            case SEND_VIDEO, VIDEO_PLAYER -> Screen.NOTIFICATIONS;
             default -> screen;
         };
     }
@@ -788,6 +796,12 @@ public final class Navigator {
         }
         if (controllerClass == ContributeController.class) {
             return new ContributeController(this, appContext.getContributionService());
+        }
+        if (controllerClass == SendVideoController.class) {
+            return new SendVideoController(this, appContext.getVideoService());
+        }
+        if (controllerClass == VideoPlayerController.class) {
+            return new VideoPlayerController(this, appContext.getVideoService());
         }
         try {
             return controllerClass.getDeclaredConstructor().newInstance();

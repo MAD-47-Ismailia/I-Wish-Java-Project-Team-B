@@ -7,14 +7,24 @@ public final class DownloadVideoRequest implements Serializable {
 
     private final int wishItemId;
     private final int chunkIndex;
+    private final boolean byCompletionId;
 
     public DownloadVideoRequest(int wishItemId) {
-        this(wishItemId, 0);
+        this(wishItemId, 0, false);
     }
 
     public DownloadVideoRequest(int wishItemId, int chunkIndex) {
+        this(wishItemId, chunkIndex, false);
+    }
+
+    private DownloadVideoRequest(int wishItemId, int chunkIndex, boolean byCompletionId) {
         this.wishItemId = wishItemId;
         this.chunkIndex = chunkIndex;
+        this.byCompletionId = byCompletionId;
+    }
+
+    public static DownloadVideoRequest forCompletion(int completionId, int chunkIndex) {
+        return new DownloadVideoRequest(completionId, chunkIndex, true);
     }
 
     public int getWishItemId() {
@@ -23,5 +33,9 @@ public final class DownloadVideoRequest implements Serializable {
 
     public int getChunkIndex() {
         return chunkIndex;
+    }
+
+    public boolean isByCompletionId() {
+        return byCompletionId;
     }
 }

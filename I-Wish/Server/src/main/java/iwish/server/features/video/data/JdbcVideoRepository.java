@@ -26,6 +26,9 @@ public final class JdbcVideoRepository implements VideoRepository {
             "INSERT INTO GIFT_VIDEOS (COMPLETION_ID, UPLOADED_BY, FILE_PATH, SIZE_BYTES) "
             + "VALUES (?, ?, ?, ?)";
 
+    private static final String FIND_WISH_ITEM_BY_COMPLETION =
+            "SELECT WISH_ITEM_ID FROM GIFT_COMPLETIONS WHERE COMPLETION_ID = ?";
+
     private static final String FIND_BY_ITEM =
             "SELECT v.VIDEO_ID, v.COMPLETION_ID, gc.WISH_ITEM_ID, v.UPLOADED_BY, v.FILE_PATH, v.SIZE_BYTES "
             + "FROM GIFT_VIDEOS v "
@@ -70,6 +73,21 @@ public final class JdbcVideoRepository implements VideoRepository {
             }
         } catch (SQLException e) {
             throw new VideoDataException("Could not save gift video for wish item " + wishItemId, e);
+        }
+    }
+
+    @Override
+    public Optional<Integer> findWishItemIdByCompletionId(int completionId) {
+        try (PreparedStatement preparedStatement = connections.get().prepareStatement(FIND_WISH_ITEM_BY_COMPLETION)) {
+            preparedStatement.setInt(1, completionId);
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (!resultSet.next()) {
+                    return Optional.empty();
+                }
+                return Optional.of(resultSet.getInt(1));
+            }
+        } catch (SQLException e) {
+            throw new VideoDataException("Could not resolve wish item for completion " + completionId, e);
         }
     }
 

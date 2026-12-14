@@ -5,6 +5,7 @@ import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.navigation.ScreenLifecycle;
+import iwish.client.core.navigation.VideoScreenArgs;
 import iwish.client.features.notification.application.NotificationService;
 import iwish.common.notification.Notification;
 import iwish.common.protocol.Event;
@@ -185,12 +186,27 @@ public final class NotificationsController implements ScreenLifecycle {
             case "FRIEND_ACCEPTED":
                 navigator.navigateTo(Screen.FRIENDS, null);
                 break;
+            case "GIFT_COMPLETED":
+                if (notification.getRelatedId() != null) {
+                    navigator.navigateTo(Screen.SEND_VIDEO,
+                            VideoScreenArgs.forCompletion(
+                                    notification.getRelatedId().intValue(), notification.getMessage()));
+                } else {
+                    infoLabel.setText("Open your friend's wish list to send the gift video.");
+                    infoLabel.setVisible(true);
+                    infoLabel.setManaged(true);
+                }
+                break;
             case "GIFT_RECEIVED":
-                navigator.navigateTo(Screen.WISHLIST, null);
+                if (notification.getRelatedId() != null) {
+                    navigator.navigateTo(Screen.VIDEO_PLAYER,
+                            VideoScreenArgs.forCompletion(
+                                    notification.getRelatedId().intValue(), notification.getMessage()));
+                } else {
+                    navigator.navigateTo(Screen.WISHLIST, null);
+                }
                 break;
             default:
-                // GIFT_COMPLETED needs the gift video screen and CONTRIBUTION_REFUNDED needs
-                // the item id; the Notification payload has neither yet.
                 infoLabel.setText(NotificationCell.actionFor(type) + " is not available yet.");
                 infoLabel.setVisible(true);
                 infoLabel.setManaged(true);

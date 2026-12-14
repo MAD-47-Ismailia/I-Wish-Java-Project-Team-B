@@ -92,6 +92,20 @@ class NavigatorTest {
         assertEquals(Screen.HOME, navigator.getCurrentScreen().orElseThrow());
     }
 
+    @Test
+    void navigateTo_videoScreensWithoutArgs_fallBackToNotifications() {
+        List<Screen> renderedScreens = new ArrayList<>();
+        Navigator navigator = new Navigator((screen, args, animate) -> {
+            renderedScreens.add(screen);
+            return new Object();
+        });
+
+        assertDoesNotThrow(() -> navigator.navigateTo(Screen.SEND_VIDEO, null));
+        assertDoesNotThrow(() -> navigator.navigateTo(Screen.VIDEO_PLAYER, null));
+        assertEquals(List.of(Screen.NOTIFICATIONS, Screen.NOTIFICATIONS), renderedScreens);
+        assertEquals(Screen.NOTIFICATIONS, navigator.getCurrentScreen().orElseThrow());
+    }
+
     private static final class RecordingController implements NavigationAware<ChatRoomArgs> {
         private ChatRoomArgs lastArgs;
 

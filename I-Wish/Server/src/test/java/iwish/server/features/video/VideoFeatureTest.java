@@ -169,6 +169,35 @@ class VideoFeatureTest {
         }
     }
 
+    @Test
+    void completionId_startAndDownload_resolvesWishItemFromGiftCompletions() {
+        markWishItemFunded(1);
+        int completionId = tx.inTransaction(() -> {
+            try (PreparedStatement ps = connections.get().prepareStatement(
+                    "INSERT INTO GIFT_COMPLETIONS (WISH_ITEM_ID) VALUES (1)",
+                    java.sql.Statement.RETURN_GENERATED_KEYS)) {
+                ps.executeUpdate();
+                try (java.sql.ResultSet keys = ps.getGeneratedKeys()) {
+                    assertTrue(keys.next());
+                    return keys.getInt(1);
+                }
+            } catch (SQLException ex) {
+                throw new IllegalStateException(ex);
+            }
+        });
+
+        byte[] mp4 = createSampleMp4(128);
+        Response startResp = call(5, MessageType.VIDEO_START, StartVideoRequest.forCompletion(completionId, mp4.length));
+        assertTrue(startResp.isSuccess(), String.valueOf(startResp));
+        String uploadId = (String) startResp.getPayload();
+        assertTrue(call(5, MessageType.VIDEO_CHUNK, new VideoChunkRequest(uploadId, 0, mp4)).isSuccess());
+        assertTrue(call(5, MessageType.VIDEO_FINISH, new FinishVideoRequest(uploadId)).isSuccess());
+
+        Response dlResp = call(2, MessageType.VIDEO_DOWNLOAD, DownloadVideoRequest.forCompletion(completionId, 0));
+        assertTrue(dlResp.isSuccess(), String.valueOf(dlResp));
+        assertArrayEquals(mp4, ((VideoChunkData) dlResp.getPayload()).getData());
+    }
+
     private void markWishItemFunded(int wishItemId) {
         tx.inTransaction(() -> {
             try (PreparedStatement ps = connections.get()
