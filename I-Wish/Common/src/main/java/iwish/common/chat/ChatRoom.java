@@ -39,7 +39,6 @@ public final class ChatRoom implements Serializable {
     public Integer getOtherUserId() { return otherUserId; }
     public Integer getWishItemId() { return wishItemId; }
 
-    /** Display names of the room's members, keyed by user id. Empty when the server sent none. */
     public Map<Integer, String> getMemberNames() {
         return Collections.unmodifiableMap(memberNames);
     }

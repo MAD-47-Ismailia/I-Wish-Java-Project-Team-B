@@ -18,7 +18,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
 public final class ChatRoomState {
-
     private final ObjectProperty<ChatRoom> room = new SimpleObjectProperty<>();
     private final IntegerProperty currentUserId = new SimpleIntegerProperty();
     private final Map<Integer, String> memberNames = new HashMap<>();
@@ -46,10 +45,6 @@ public final class ChatRoomState {
         return true;
     }
 
-    /**
-     * Puts an older page above the current messages, skipping duplicates and other rooms.
-     * Returns how many messages were added, so the list can keep its scroll position.
-     */
     public int prependOlder(List<ChatMessage> page) {
         ChatRoom current = room.get();
         if (page == null || current == null) {
@@ -65,7 +60,6 @@ public final class ChatRoomState {
         return older.size();
     }
 
-    /** The id to pass as "before" when asking for the previous page, or null when the list is empty. */
     public Long oldestMessageId() {
         if (messages.isEmpty()) {
             return null;

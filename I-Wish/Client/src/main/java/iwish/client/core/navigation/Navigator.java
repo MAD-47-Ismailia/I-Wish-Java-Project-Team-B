@@ -765,10 +765,10 @@ public final class Navigator {
             return new ProfileController(this, appContext.getAuthService(), appContext.getSessionHolder());
         }
         if (controllerClass == HomeController.class) {
-            return new HomeController(this, appContext.getFriendsService());
+            return new HomeController(this, appContext.getFriendsService(), appContext.getEventBus());
         }
         if (controllerClass == FriendsController.class) {
-            return new FriendsController(this, appContext.getFriendsService());
+            return new FriendsController(this, appContext.getFriendsService(), appContext.getEventBus());
         }
         if (controllerClass == AddFriendController.class) {
             return new AddFriendController(this, appContext.getFriendsService());

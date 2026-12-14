@@ -170,7 +170,6 @@ public final class ChatListController implements ScreenLifecycle {
                                 byFriend.put(summary.getOtherUserId(), summary);
                             }
                         } catch (RuntimeException e) {
-                            // Without the server's numbers the list still works: friends only.
                             byFriend.clear();
                         }
                         List<ChatContact> contacts = new ArrayList<>();

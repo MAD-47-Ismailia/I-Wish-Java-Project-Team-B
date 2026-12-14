@@ -31,7 +31,6 @@ public final class NotificationsState {
         notifications.setAll(items);
     }
 
-    /** Adds a live notification at the top (newest first). Returns false if it is already listed. */
     public boolean addNotification(Notification item) {
         if (item == null) {
             return false;

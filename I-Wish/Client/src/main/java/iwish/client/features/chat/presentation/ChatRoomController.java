@@ -347,7 +347,6 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                 });
     }
 
-    /** Lets the server know this room is read, so the chat list shows no unread count for it. */
     private void markRoomRead(final int roomId) {
         BackgroundTask.run("chat-mark-read",
                 new Callable<Boolean>() {
@@ -365,12 +364,10 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                 new Consumer<Throwable>() {
                     @Override
                     public void accept(Throwable failure) {
-                        // Not critical: the count is fixed the next time the room is opened.
                     }
                 });
     }
 
-    /** Someone new joined the secret chat: ask the server again for the members' names. */
     private void refreshSecretMemberNames(ChatRoom room) {
         final Integer wishItemId = room.getWishItemId();
         final int currentUserId = state.currentUserIdProperty().get();
@@ -394,7 +391,6 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                 new Consumer<Throwable>() {
                     @Override
                     public void accept(Throwable failure) {
-                        // Keep the old names; the message itself is already shown.
                     }
                 });
     }

@@ -1,16 +1,21 @@
 package iwish.client.features.friends.presentation;
 
+import iwish.client.core.event.EventBus;
 import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.ChatRoomArgs;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.navigation.ScreenLifecycle;
 import iwish.client.core.presentation.AvatarView;
 import iwish.client.core.presentation.Motion;
 import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.friends.application.Friend;
 import iwish.client.features.friends.application.FriendsService;
+import iwish.common.chat.PresenceChange;
+import iwish.common.protocol.MessageType;
 import java.util.List;
 import java.util.Objects;
+import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.event.ActionEvent;
@@ -28,10 +33,12 @@ import javafx.scene.layout.VBox;
 import org.controlsfx.control.GridCell;
 import org.controlsfx.control.GridView;
 
-public final class FriendsController {
+public final class FriendsController implements ScreenLifecycle {
 
     private final Navigator navigator;
     private final FriendsService friendsService;
+    private final EventBus eventBus;
+    private Runnable presenceChangedUnsub;
     private final FriendsState state = new FriendsState();
     private final ObjectProperty<Friend> selectedFriend = new SimpleObjectProperty<>();
 
@@ -59,9 +66,10 @@ public final class FriendsController {
     @FXML
     private Button removeButton;
 
-    public FriendsController(Navigator navigator, FriendsService friendsService) {
+    public FriendsController(Navigator navigator, FriendsService friendsService, EventBus eventBus) {
         this.navigator = Objects.requireNonNull(navigator, "navigator");
         this.friendsService = Objects.requireNonNull(friendsService, "friendsService");
+        this.eventBus = eventBus;
     }
 
     @FXML
@@ -84,7 +92,43 @@ public final class FriendsController {
         if (chatButton != null) {
             chatButton.disableProperty().bind(selectedFriend.isNull().or(state.busyProperty()));
         }
+        subscribeToPresence();
         load();
+    }
+
+    @Override
+    public void onLeave() {
+        if (presenceChangedUnsub != null) {
+            presenceChangedUnsub.run();
+            presenceChangedUnsub = null;
+        }
+    }
+
+    private void subscribeToPresence() {
+        onLeave();
+        if (eventBus == null) {
+            return;
+        }
+        presenceChangedUnsub = eventBus.subscribe(MessageType.EVENT_PRESENCE_CHANGED, event -> {
+            if (!(event.getPayload() instanceof PresenceChange change)) {
+                return;
+            }
+            Platform.runLater(() -> applyPresence(change));
+        });
+    }
+
+    private void applyPresence(PresenceChange change) {
+        Friend updated = state.setOnline(change.getUserId(), change.isOnline());
+        if (updated == null) {
+            return;
+        }
+        onlineCountLabel.setText(state.onlineCount() + " Online");
+        friendsGridView.setItems(null);
+        friendsGridView.setItems(state.getVisibleFriends());
+        Friend selected = selectedFriend.get();
+        if (selected != null && selected.userId() == updated.userId()) {
+            selectedFriend.set(updated);
+        }
     }
 
     private void updateGridCellWidth(double width) {

@@ -1,6 +1,5 @@
 package iwish.server.features.chat.domain;
 
-/** A direct room of one user, with how many messages from the other person are still unread. */
 public final class RoomUnread {
     private final int roomId;
     private final int otherUserId;
