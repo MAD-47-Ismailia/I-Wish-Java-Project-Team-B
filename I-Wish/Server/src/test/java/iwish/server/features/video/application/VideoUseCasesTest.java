@@ -23,6 +23,10 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -39,6 +43,9 @@ class VideoUseCasesTest {
 
     private Connection connection;
     private WishlistApiImpl wishlistApi;
+    private JdbcVideoRepository videoRepo;
+    private FileVideoStorage storage;
+    private ContributorLookup contributors;
     private StartVideoUseCase startVideo;
     private UploadVideoChunkUseCase uploadChunk;
     private FinishVideoUseCase finishVideo;
@@ -75,11 +82,19 @@ class VideoUseCasesTest {
 
         JdbcWishItemRepository wishRepo = new JdbcWishItemRepository(() -> connection);
         wishlistApi = new WishlistApiImpl(wishRepo);
-        JdbcVideoRepository videoRepo = new JdbcVideoRepository(() -> connection);
-        FileVideoStorage storage = new FileVideoStorage(uploadsDir);
-        InMemoryUploadSessionStore sessionStore = new InMemoryUploadSessionStore();
+        videoRepo = new JdbcVideoRepository(() -> connection);
+        storage = new FileVideoStorage(uploadsDir);
+        InMemoryUploadSessionStore sessionStore = new InMemoryUploadSessionStore(
+                Clock.systemUTC(),
+                InMemoryUploadSessionStore.DEFAULT_IDLE_TIMEOUT,
+                session -> {
+                    try {
+                        storage.deleteTemp(session.getUploadId());
+                    } catch (IOException ignored) {
+                    }
+                });
 
-        ContributorLookup contributors = new ContributorLookup() {
+        contributors = new ContributorLookup() {
             @Override
             public boolean isContributor(int wishItemId, int userId) {
                 return wishItemId == 1 && userId == 2;
@@ -153,6 +168,47 @@ class VideoUseCasesTest {
                 assertThrows(VideoException.class, () -> downloadVideo.execute(3, 1)).error());
         assertEquals(VideoError.ITEM_NOT_FUNDED,
                 assertThrows(VideoException.class, () -> startVideo.execute(2, 1, 16)).error());
+    }
+
+    @Test
+    void expiredOrSupersededUploadDeletesTempFileAndRejectsChunks() {
+        final Instant[] now = {Instant.parse("2026-12-14T18:00:00Z")};
+        Clock testClock = new Clock() {
+            @Override
+            public ZoneId getZone() {
+                return ZoneId.of("UTC");
+            }
+
+            @Override
+            public Clock withZone(ZoneId zone) {
+                return this;
+            }
+
+            @Override
+            public Instant instant() {
+                return now[0];
+            }
+        };
+        InMemoryUploadSessionStore expiringStore = new InMemoryUploadSessionStore(
+                testClock,
+                Duration.ofMinutes(5),
+                session -> {
+                    try {
+                        storage.deleteTemp(session.getUploadId());
+                    } catch (IOException ignored) {
+                    }
+                });
+        StartVideoUseCase timedStart = new StartVideoUseCase(wishlistApi, contributors, videoRepo, expiringStore);
+        UploadVideoChunkUseCase timedChunk = new UploadVideoChunkUseCase(expiringStore, storage);
+
+        String first = timedStart.execute(2, 1, 16);
+        timedChunk.execute(2, first, 0, new byte[] {0, 0, 0, 24, 'f', 't', 'y', 'p'});
+        assertTrue(Files.exists(uploadsDir.resolve(first + ".part")));
+
+        now[0] = now[0].plus(Duration.ofMinutes(6));
+        assertEquals(VideoError.UPLOAD_NOT_FOUND,
+                assertThrows(VideoException.class, () -> timedChunk.execute(2, first, 1, new byte[] {1, 2})).error());
+        assertTrue(Files.notExists(uploadsDir.resolve(first + ".part")));
     }
 
     private static void applySchema(Connection conn) throws IOException, SQLException {

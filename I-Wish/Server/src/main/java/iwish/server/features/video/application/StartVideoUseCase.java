@@ -68,8 +68,9 @@ public final class StartVideoUseCase {
             return wishItemId;
         });
         String uploadId = UUID.randomUUID().toString();
-        UploadSession session = new UploadSession(uploadId, resolvedWishItemId, callerId, expectedSizeBytes);
-        sessionStore.put(session);
+        UploadSession session = new UploadSession(
+                uploadId, resolvedWishItemId, callerId, expectedSizeBytes, sessionStore.currentInstant());
+        sessionStore.putReplacingUserItem(session);
         return uploadId;
     }
 }

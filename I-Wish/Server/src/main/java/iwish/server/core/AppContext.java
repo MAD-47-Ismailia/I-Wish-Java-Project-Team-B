@@ -152,6 +152,7 @@ public final class AppContext {
 
     
     public void shutdown() {
+        videoModule.shutdown();
         serverCore.stop();
         database.shutdown();
     }
