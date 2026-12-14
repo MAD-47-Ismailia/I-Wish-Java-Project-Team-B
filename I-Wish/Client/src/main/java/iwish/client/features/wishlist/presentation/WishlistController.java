@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Callable;
-import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -89,17 +88,17 @@ public final class WishlistController {
         if (state.busyProperty().get()) {
             return;
         }
-        boolean hasOpenItems = state.getItems().stream().anyMatch(item -> "OPEN".equals(item.getStatus()));
-        if (!hasOpenItems) {
-            state.setSuccess("No unpaid items to clear.");
+        boolean hasClearableItems = state.getItems().stream().anyMatch(item -> !"BOUGHT".equals(item.getStatus()));
+        if (!hasClearableItems) {
+            state.setSuccess("No unbought items to clear.");
             return;
         }
         Alert alert = WishlistUiSupport.confirmationDialog(
                 pageRoot,
-                "Clear Unpaid Items",
-                "Remove all unpaid items from your wish list?",
-                "Items that already have contributions will stay protected.",
-                "Clear Unpaid",
+                "Clear Unbought Items",
+                "Remove all unbought items from your wish list?",
+                "Bought gifts stay in your list. Any friend contributions toward removed items will be refunded.",
+                "Clear Items",
                 true);
 
         Optional<ButtonType> choice = alert.showAndWait();
@@ -116,12 +115,12 @@ public final class WishlistController {
                     state.setItems(result.items());
                     WishlistUiSupport.toggleEmptyState(emptyBox, wishlistScroll, result.items().isEmpty());
                     state.setSuccess(result.removed() > 0
-                            ? "Cleared " + result.removed() + " unpaid item(s)."
-                            : "No unpaid items to clear.");
+                            ? "Cleared " + result.removed() + " item(s)."
+                            : "No unbought items to clear.");
                 },
                 error -> {
                     state.busyProperty().set(false);
-                    state.setError(WishlistUiSupport.errorMessage(error, "Could not clear unpaid items."));
+                    state.setError(WishlistUiSupport.errorMessage(error, "Could not clear unbought items."));
                 });
     }
 
@@ -157,7 +156,7 @@ public final class WishlistController {
                 pageRoot,
                 "Remove Wish Item",
                 "Remove \"" + item.getProductName() + "\" from your wish list?",
-                "You can add it again later from the Gift Catalog.",
+                "Any friend contributions toward this gift will be refunded. You can add it again later from the Gift Catalog.",
                 "Remove",
                 true);
         Optional<ButtonType> choice = alert.showAndWait();
@@ -224,15 +223,12 @@ public final class WishlistController {
         noteLabel.setWrapText(true);
 
         boolean bought = "BOUGHT".equals(item.getStatus());
-        boolean open = "OPEN".equals(item.getStatus());
 
         Button editButton = new Button("Edit");
         editButton.getStyleClass().addAll("secondary-button", "card-action-btn");
         Motion.attachButtonEffects(editButton);
         editButton.setOnAction(event -> editItem(item));
-        editButton.disableProperty().bind(Bindings.createBooleanBinding(
-                () -> state.busyProperty().get() || !open,
-                state.busyProperty()));
+        editButton.disableProperty().bind(state.busyProperty());
         editButton.setVisible(!bought);
         editButton.setManaged(!bought);
 
@@ -240,9 +236,7 @@ public final class WishlistController {
         removeButton.getStyleClass().addAll("secondary-button", "card-action-btn");
         Motion.attachButtonEffects(removeButton);
         removeButton.setOnAction(event -> removeItem(item));
-        removeButton.disableProperty().bind(Bindings.createBooleanBinding(
-                () -> state.busyProperty().get() || !open,
-                state.busyProperty()));
+        removeButton.disableProperty().bind(state.busyProperty());
         removeButton.setVisible(!bought);
         removeButton.setManaged(!bought);
 

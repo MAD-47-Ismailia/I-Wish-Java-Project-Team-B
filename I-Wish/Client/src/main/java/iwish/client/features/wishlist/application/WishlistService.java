@@ -25,7 +25,7 @@ public final class WishlistService {
     public static final String MSG_NOT_SIGNED_IN = "Please sign in first.";
     public static final String MSG_NOT_FOUND = "This item is no longer available.";
     public static final String MSG_ALREADY_EXISTS = "This item is already in your wish list.";
-    public static final String MSG_ITEM_LOCKED = "This item already has contributions and cannot be removed.";
+    public static final String MSG_ITEM_LOCKED = "Bought gifts cannot be removed.";
     public static final String MSG_NOT_FRIENDS = "You can only view wish lists of your friends.";
     public static final String MSG_INVALID_INPUT = "Please check the item details and try again.";
     public static final String MSG_SERVER_ERROR = UserMessages.GENERIC;
