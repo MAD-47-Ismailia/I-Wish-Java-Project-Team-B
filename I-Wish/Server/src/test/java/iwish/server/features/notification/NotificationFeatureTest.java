@@ -103,8 +103,13 @@ class NotificationFeatureTest {
         api.saveContributionRefunded(1, 0, "Desk Lamp");
         long newestId = list(1).get(0).getNotificationId();
 
-        assertEquals(0, call(2, MessageType.NOTIFICATION_MARK_READ, new MarkReadRequest(newestId, false)).getPayload());
+        assertEquals(ErrorCode.NOT_FOUND,
+                call(2, MessageType.NOTIFICATION_MARK_READ, new MarkReadRequest(newestId, false)).getError());
+        assertFalse(list(1).get(0).isRead());
+        assertEquals(ErrorCode.NOT_FOUND,
+                call(1, MessageType.NOTIFICATION_MARK_READ, new MarkReadRequest(newestId + 100000, false)).getError());
         assertEquals(1, call(1, MessageType.NOTIFICATION_MARK_READ, new MarkReadRequest(newestId, false)).getPayload());
+        assertEquals(0, call(1, MessageType.NOTIFICATION_MARK_READ, new MarkReadRequest(newestId, false)).getPayload());
         assertEquals(1, call(1, MessageType.NOTIFICATION_MARK_READ, new MarkReadRequest(0, true)).getPayload());
         assertTrue(list(1).get(1).isRead());
         assertEquals(ErrorCode.VALIDATION_FAILED,

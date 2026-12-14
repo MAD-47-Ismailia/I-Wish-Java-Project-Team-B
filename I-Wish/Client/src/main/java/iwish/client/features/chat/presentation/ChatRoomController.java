@@ -9,6 +9,7 @@ import iwish.client.core.navigation.Screen;
 import iwish.client.core.navigation.ScreenLifecycle;
 import iwish.client.core.network.ServiceException;
 import iwish.client.core.presentation.AvatarView;
+import iwish.client.core.presentation.DialogStyle;
 import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.chat.application.ChatService;
 import iwish.client.features.chat.application.ChatValidator;
@@ -31,6 +32,7 @@ import javafx.beans.binding.BooleanBinding;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -540,6 +542,9 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                 leaveOnly, leaveAndClear, ButtonType.CANCEL);
         alert.setTitle("Leave chat");
         alert.setHeaderText("Leave this secret chat?");
+        alert.setGraphic(null);
+        DialogStyle.apply(alert, messageList.getScene() == null ? null : messageList.getScene().getRoot(),
+                true, leaveOnly, leaveAndClear);
         Optional<ButtonType> answer = alert.showAndWait();
         if (answer.isEmpty() || answer.get() == ButtonType.CANCEL) {
             return;
@@ -571,12 +576,12 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                 });
     }
 
-    private static boolean confirm(String title, String header, String text) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, text, ButtonType.OK, ButtonType.CANCEL);
-        alert.setTitle(title);
-        alert.setHeaderText(header);
+    private boolean confirm(String title, String header, String text) {
+        Alert alert = DialogStyle.confirmation(
+                messageList.getScene() == null ? null : messageList.getScene().getRoot(),
+                title, header, text, "Delete", true);
         Optional<ButtonType> answer = alert.showAndWait();
-        return answer.isPresent() && answer.get() == ButtonType.OK;
+        return answer.isPresent() && answer.get().getButtonData() == ButtonBar.ButtonData.OK_DONE;
     }
 
     @FXML
