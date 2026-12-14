@@ -16,6 +16,7 @@ import iwish.server.core.net.ClientHandler;
 import iwish.server.core.net.RequestDispatcher;
 import iwish.server.core.net.SessionRegistry;
 import iwish.server.features.chat.application.PresenceBroadcaster;
+import iwish.server.features.chat.domain.FriendIdsSource;
 import iwish.server.features.chat.data.JdbcChatRoomRepository;
 import iwish.server.features.friends.application.FriendsApiImpl;
 import iwish.server.features.friends.data.JdbcFriendshipRepository;
@@ -23,7 +24,9 @@ import iwish.server.features.wishlist.application.WishlistApiImpl;
 import iwish.server.features.wishlist.data.JdbcWishItemRepository;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -99,7 +102,7 @@ class PresenceTest {
                 TestSessions.signedIn(2, dispatcher, sessions));
         RecordingPusher pusher = new RecordingPusher();
         PresenceBroadcaster broadcaster = new PresenceBroadcaster(tx,
-                new JdbcChatRoomRepository(new TransactionConnection(tx)), pusher);
+                new JdbcChatRoomRepository(new TransactionConnection(tx)), FriendIdsSource.NONE, pusher);
 
         broadcaster.onPresenceChanged(2, true);
 
@@ -110,6 +113,44 @@ class PresenceTest {
         assertTrue(pusher.changes.get(0).isOnline());
         broadcaster.onPresenceChanged(2, false);
         assertFalse(pusher.changes.get(pusher.changes.size() - 1).isOnline());
+    }
+
+    @Test
+    void broadcaster_tellsAllFriendsEvenWithoutAChat_withoutDuplicatesOrSelf() {
+        dispatcher.dispatch(Request.of(MessageType.CHAT_OPEN_DIRECT, new OpenDirectChatRequest(3)),
+                TestSessions.signedIn(2, dispatcher, sessions));
+        RecordingPusher pusher = new RecordingPusher();
+        FriendIdsSource friends = new FriendIdsSource() {
+            @Override
+            public List<Integer> friendIdsOf(int userId) {
+                return List.of(3, 4, 5, 2);
+            }
+        };
+        PresenceBroadcaster broadcaster = new PresenceBroadcaster(tx,
+                new JdbcChatRoomRepository(new TransactionConnection(tx)), friends, pusher);
+
+        broadcaster.onPresenceChanged(2, true);
+
+        assertEquals(3, pusher.recipients.size());
+        assertEquals(Set.of(3, 4, 5), new HashSet<>(pusher.recipients));
+    }
+
+    @Test
+    void broadcaster_withNoFriendsSource_stillTellsChatPartners() {
+        dispatcher.dispatch(Request.of(MessageType.CHAT_OPEN_DIRECT, new OpenDirectChatRequest(3)),
+                TestSessions.signedIn(2, dispatcher, sessions));
+        RecordingPusher pusher = new RecordingPusher();
+        FriendIdsSource broken = new FriendIdsSource() {
+            @Override
+            public List<Integer> friendIdsOf(int userId) {
+                return null;
+            }
+        };
+        new PresenceBroadcaster(tx, new JdbcChatRoomRepository(new TransactionConnection(tx)), broken, pusher)
+                .onPresenceChanged(2, false);
+
+        assertEquals(2, pusher.recipients.size());
+        assertEquals(Set.of(3, 5), new HashSet<>(pusher.recipients));
     }
 
     @Test

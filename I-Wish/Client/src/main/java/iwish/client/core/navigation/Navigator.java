@@ -792,7 +792,7 @@ public final class Navigator {
             return new ChatRoomController(this, appContext.getChatService(), appContext.getEventBus());
         }
         if (controllerClass == NotificationsController.class) {
-            return new NotificationsController(this, appContext.getNotificationService(), appContext.getEventBus());
+            return new NotificationsController(this, appContext.getNotificationService(), appContext.getEventBus(),appContext.getChatService(), appContext.getFriendsService());
         }
         if (controllerClass == ContributeController.class) {
             return new ContributeController(this, appContext.getContributionService());

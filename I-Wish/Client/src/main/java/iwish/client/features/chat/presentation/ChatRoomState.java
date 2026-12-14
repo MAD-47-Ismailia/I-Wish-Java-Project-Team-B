@@ -30,6 +30,7 @@ public final class ChatRoomState {
     private final BooleanProperty busy = new SimpleBooleanProperty(false);
     private final BooleanProperty hasOlder = new SimpleBooleanProperty(false);
     private final BooleanProperty loadingOlder = new SimpleBooleanProperty(false);
+    private final BooleanProperty readOnly = new SimpleBooleanProperty(false);
 
     public boolean addMessage(ChatMessage message) {
         ChatRoom current = room.get();
@@ -70,6 +71,29 @@ public final class ChatRoomState {
             return null;
         }
         return messages.get(0).getMessageId();
+    }
+
+    public void markDeleted(long messageId) {
+        for (int i = 0; i < messages.size(); i++) {
+            ChatMessage existing = messages.get(i);
+            if (existing.getMessageId() == messageId) {
+                messages.set(i, new ChatMessage(existing.getMessageId(), existing.getRoomId(),
+                        existing.getSenderId(), "", existing.getSentAt(), true));
+                return;
+            }
+        }
+    }
+
+    public void clearMessages() {
+        messages.clear();
+        hasOlder.set(false);
+    }
+
+    public void markDeleted(int roomId, long messageId) {
+        ChatRoom current = room.get();
+        if (current != null && current.getRoomId() == roomId) {
+            markDeleted(messageId);
+        }
     }
 
     public boolean knowsMember(int userId) {
@@ -128,6 +152,10 @@ public final class ChatRoomState {
 
     public BooleanProperty hasOlderProperty() {
         return hasOlder;
+    }
+
+    public BooleanProperty readOnlyProperty() {
+        return readOnly;
     }
 
     public BooleanProperty loadingOlderProperty() {

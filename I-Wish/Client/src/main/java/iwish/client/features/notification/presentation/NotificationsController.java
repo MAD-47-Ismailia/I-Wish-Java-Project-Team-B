@@ -2,15 +2,24 @@ package iwish.client.features.notification.presentation;
 
 import iwish.client.core.event.EventBus;
 import iwish.client.core.navigation.BackgroundTask;
+import iwish.client.core.navigation.ChatRoomArgs;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.navigation.ScreenLifecycle;
 import iwish.client.core.navigation.VideoScreenArgs;
+import iwish.client.features.chat.application.ChatService;
+import iwish.client.features.friends.application.Friend;
+import iwish.client.features.friends.application.FriendsService;
 import iwish.client.features.notification.application.NotificationService;
+import iwish.common.chat.ChatMessage;
+import iwish.common.chat.ChatRoomSummary;
 import iwish.common.notification.Notification;
 import iwish.common.protocol.Event;
 import iwish.common.protocol.MessageType;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 import javafx.application.Platform;
@@ -24,8 +33,16 @@ public final class NotificationsController implements ScreenLifecycle {
     private final Navigator navigator;
     private final NotificationService notificationService;
     private final EventBus eventBus;
+    private final ChatService chatService;
+    private final FriendsService friendsService;
     private final NotificationsState state = new NotificationsState();
     private Runnable notificationReceivedUnsub;
+    private Runnable chatMessageUnsub;
+    private Runnable chatDeletedUnsub;
+
+    private final Map<Integer, Friend> friendsById = new HashMap<>();
+    private final Map<Integer, Integer> roomByFriend = new HashMap<>();
+    private final Map<Integer, Integer> unreadByFriend = new HashMap<>();
 
     @FXML
     private ListView<Notification> notificationList;
@@ -49,9 +66,16 @@ public final class NotificationsController implements ScreenLifecycle {
     private ToggleButton unreadOnlyToggle;
 
     public NotificationsController(Navigator navigator, NotificationService notificationService, EventBus eventBus) {
+        this(navigator, notificationService, eventBus, null, null);
+    }
+
+    public NotificationsController(Navigator navigator, NotificationService notificationService, EventBus eventBus,
+                                   ChatService chatService, FriendsService friendsService) {
         this.navigator = navigator;
         this.notificationService = notificationService;
         this.eventBus = eventBus;
+        this.chatService = chatService;
+        this.friendsService = friendsService;
     }
 
     @FXML
@@ -75,6 +99,18 @@ public final class NotificationsController implements ScreenLifecycle {
             notificationReceivedUnsub.run();
             notificationReceivedUnsub = null;
         }
+        if (chatMessageUnsub != null) {
+            chatMessageUnsub.run();
+            chatMessageUnsub = null;
+        }
+        if (chatDeletedUnsub != null) {
+            chatDeletedUnsub.run();
+            chatDeletedUnsub = null;
+        }
+    }
+
+    private boolean chatEnabled() {
+        return chatService != null && friendsService != null;
     }
 
     private void subscribeToNewNotifications() {
@@ -96,21 +132,75 @@ public final class NotificationsController implements ScreenLifecycle {
                 });
             }
         });
+        if (!chatEnabled()) {
+            return;
+        }
+        chatMessageUnsub = eventBus.subscribe(MessageType.EVENT_CHAT_MESSAGE_RECEIVED, new Consumer<Event>() {
+            @Override
+            public void accept(Event event) {
+                if (!(event.getPayload() instanceof ChatMessage message)) {
+                    return;
+                }
+                Platform.runLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        onChatMessage(message);
+                    }
+                });
+            }
+        });
+        chatDeletedUnsub = eventBus.subscribe(MessageType.EVENT_CHAT_MESSAGE_DELETED, new Consumer<Event>() {
+            @Override
+            public void accept(Event event) {
+                Platform.runLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        reloadChatEntries();
+                    }
+                });
+            }
+        });
+    }
+
+    private void onChatMessage(ChatMessage message) {
+        Integer friendId = null;
+        for (Map.Entry<Integer, Integer> room : roomByFriend.entrySet()) {
+            if (room.getValue() == message.getRoomId()) {
+                friendId = room.getKey();
+                break;
+            }
+        }
+        if (friendId == null) {
+            reloadChatEntries();
+            return;
+        }
+        int unread = unreadByFriend.merge(friendId, 1, Integer::sum);
+        showChatEntry(friendId, message.getRoomId(), unread);
+    }
+
+    private void showChatEntry(int friendId, int roomId, int unread) {
+        Friend friend = friendsById.get(friendId);
+        String name = friend == null ? null : friend.displayName();
+        state.upsertTop(ChatNotificationItems.of(friendId, roomId, name, unread));
     }
 
     private void loadNotifications() {
         state.errorProperty().set("");
         BackgroundTask.run("notifications-load",
-                new Callable<List<Notification>>() {
+                new Callable<Loaded>() {
                     @Override
-                    public List<Notification> call() {
-                        return notificationService.listNotifications();
+                    public Loaded call() {
+                        List<Notification> saved = notificationService.listNotifications();
+                        return new Loaded(saved, chatEnabled() ? loadChatPart() : null);
                     }
                 },
-                new Consumer<List<Notification>>() {
+                new Consumer<Loaded>() {
                     @Override
-                    public void accept(List<Notification> notifications) {
-                        state.setNotifications(notifications);
+                    public void accept(Loaded loaded) {
+                        state.setNotifications(loaded.saved);
+                        if (loaded.chat != null) {
+                            applyChatPart(loaded.chat);
+                        }
                     }
                 },
                 new Consumer<Throwable>() {
@@ -121,8 +211,62 @@ public final class NotificationsController implements ScreenLifecycle {
                 });
     }
 
+    private void reloadChatEntries() {
+        if (!chatEnabled()) {
+            return;
+        }
+        BackgroundTask.run("notifications-chat-reload",
+                new Callable<ChatPart>() {
+                    @Override
+                    public ChatPart call() {
+                        return loadChatPart();
+                    }
+                },
+                new Consumer<ChatPart>() {
+                    @Override
+                    public void accept(ChatPart chat) {
+                        applyChatPart(chat);
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                    }
+                });
+    }
+
+    private ChatPart loadChatPart() {
+        try {
+            return new ChatPart(chatService.listRoomSummaries(), friendsService.listFriends());
+        } catch (RuntimeException failure) {
+            return new ChatPart(new ArrayList<ChatRoomSummary>(), new ArrayList<Friend>());
+        }
+    }
+
+    private void applyChatPart(ChatPart chat) {
+        friendsById.clear();
+        roomByFriend.clear();
+        unreadByFriend.clear();
+        for (Friend friend : chat.friends) {
+            friendsById.put(friend.userId(), friend);
+        }
+        state.removeChatItems();
+        for (ChatRoomSummary summary : chat.summaries) {
+            int friendId = summary.getOtherUserId();
+            roomByFriend.put(friendId, summary.getRoomId());
+            if (summary.getUnreadCount() > 0 && friendsById.containsKey(friendId)) {
+                unreadByFriend.put(friendId, summary.getUnreadCount());
+                showChatEntry(friendId, summary.getRoomId(), summary.getUnreadCount());
+            }
+        }
+    }
+
     private void markRead(Notification notification) {
         if (notification == null || notification.isRead()) {
+            return;
+        }
+        if (ChatNotificationItems.isChat(notification)) {
+            dismissChatEntry(notification);
             return;
         }
         final long notificationId = notification.getNotificationId();
@@ -147,6 +291,33 @@ public final class NotificationsController implements ScreenLifecycle {
                 });
     }
 
+    private void dismissChatEntry(Notification entry) {
+        state.removeById(entry.getNotificationId());
+        unreadByFriend.remove(ChatNotificationItems.friendIdOf(entry));
+        if (chatService == null || entry.getRelatedId() == null) {
+            return;
+        }
+        final int roomId = entry.getRelatedId().intValue();
+        BackgroundTask.run("notifications-chat-mark-read",
+                new Callable<Boolean>() {
+                    @Override
+                    public Boolean call() {
+                        chatService.markRoomRead(roomId);
+                        return Boolean.TRUE;
+                    }
+                },
+                new Consumer<Boolean>() {
+                    @Override
+                    public void accept(Boolean done) {
+                    }
+                },
+                new Consumer<Throwable>() {
+                    @Override
+                    public void accept(Throwable failure) {
+                    }
+                });
+    }
+
     @FXML
     private void onMarkAllButtonClicked() {
         markAllButton.setDisable(true);
@@ -160,6 +331,9 @@ public final class NotificationsController implements ScreenLifecycle {
                 new Consumer<Integer>() {
                     @Override
                     public void accept(Integer changed) {
+                        for (Notification chatEntry : state.chatItems()) {
+                            dismissChatEntry(chatEntry);
+                        }
                         state.markAllRead();
                         showUnread(state.unreadCountProperty().get());
                     }
@@ -175,6 +349,10 @@ public final class NotificationsController implements ScreenLifecycle {
 
     private void openAction(Notification notification) {
         if (notification == null || navigator == null) {
+            return;
+        }
+        if (ChatNotificationItems.isChat(notification)) {
+            openChat(notification);
             return;
         }
         markRead(notification);
@@ -214,6 +392,19 @@ public final class NotificationsController implements ScreenLifecycle {
         }
     }
 
+    private void openChat(Notification entry) {
+        int friendId = ChatNotificationItems.friendIdOf(entry);
+        Friend friend = friendsById.get(friendId);
+        state.removeById(entry.getNotificationId());
+        unreadByFriend.remove(friendId);
+        if (friend == null) {
+            navigator.navigateTo(Screen.CHAT_LIST, null);
+            return;
+        }
+        navigator.navigateTo(Screen.CHAT_ROOM,
+                ChatRoomArgs.direct(friend.userId(), friend.displayName(), friend.avatar()));
+    }
+
     private static String messageOf(Throwable failure) {
         if (failure != null && failure.getMessage() != null && !failure.getMessage().isBlank()) {
             return failure.getMessage();
@@ -224,5 +415,25 @@ public final class NotificationsController implements ScreenLifecycle {
     private void showUnread(int count) {
         unreadLabel.setText(count == 0 ? "You're all caught up • Newest first" : count + " unread • Newest first");
         markAllButton.setDisable(count == 0);
+    }
+
+    private static final class ChatPart {
+        private final List<ChatRoomSummary> summaries;
+        private final List<Friend> friends;
+
+        private ChatPart(List<ChatRoomSummary> summaries, List<Friend> friends) {
+            this.summaries = summaries;
+            this.friends = friends;
+        }
+    }
+
+    private static final class Loaded {
+        private final List<Notification> saved;
+        private final ChatPart chat;
+
+        private Loaded(List<Notification> saved, ChatPart chat) {
+            this.saved = saved;
+            this.chat = chat;
+        }
     }
 }

@@ -1,7 +1,6 @@
 package iwish.server.features.chat.application;
 
 import iwish.common.chat.ChatMessage;
-import iwish.common.chat.ChatRoomType;
 import iwish.common.protocol.MessageType;
 import iwish.server.core.db.TransactionRunner;
 import iwish.server.core.net.SessionRegistry;
@@ -11,7 +10,7 @@ import iwish.server.features.chat.domain.ChatMessageRules;
 import iwish.server.features.chat.domain.ChatRoomRecord;
 import iwish.server.features.chat.domain.ChatRoomRepository;
 import iwish.server.features.chat.domain.MessageRepository;
-import java.util.ArrayList;
+import iwish.server.features.wishlist.api.WishlistApi;
 import java.util.List;
 
 public class SendMessageUseCase {
@@ -20,14 +19,16 @@ public class SendMessageUseCase {
     private final MessageRepository messages;
     private final ChatAccessGuard guard;
     private final SessionRegistry sessions;
+    private final WishlistApi wishlist;
 
     public SendMessageUseCase(TransactionRunner tx, ChatRoomRepository rooms, MessageRepository messages,
-                              ChatAccessGuard guard, SessionRegistry sessions) {
+                              ChatAccessGuard guard, SessionRegistry sessions, WishlistApi wishlist) {
         this.tx = tx;
         this.rooms = rooms;
         this.messages = messages;
         this.guard = guard;
         this.sessions = sessions;
+        this.wishlist = wishlist;
     }
 
     public ChatMessage send(int userId, int roomId, String body) {
@@ -55,19 +56,10 @@ public class SendMessageUseCase {
 
     private SentMessage save(int userId, int roomId, String body) {
         ChatRoomRecord room = guard.requireAccess(userId, roomId);
-        ChatMessage message = messages.insert(roomId, userId, body);
-
-        List<Integer> recipients = new ArrayList<>();
-        if (room.getType() == ChatRoomType.DIRECT) {
-            int other = (userId == room.getUserLowId()) ? room.getUserHighId() : room.getUserLowId();
-            recipients.add(other);
-        } else {
-            for (Integer memberId : rooms.findMemberIds(roomId)) {
-                if (memberId != userId && guard.canAccess(memberId, room)) {
-                    recipients.add(memberId);
-                }
-            }
+        if (SecretRoomRules.isReadOnly(wishlist, room)) {
+            throw new ChatException(ChatError.ROOM_READ_ONLY);
         }
-        return new SentMessage(message, recipients);
+        ChatMessage message = messages.insert(roomId, userId, body);
+        return new SentMessage(message, RoomRecipients.otherThan(userId, room, rooms, guard));
     }
 }

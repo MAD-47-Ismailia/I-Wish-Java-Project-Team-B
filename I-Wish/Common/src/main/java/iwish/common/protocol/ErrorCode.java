@@ -15,5 +15,6 @@ public enum ErrorCode {
     VIDEO_TOO_LARGE,
     UPLOAD_INVALID,
     VIDEO_ALREADY_SENT,
+    ROOM_READ_ONLY,
     SERVER_ERROR
 }

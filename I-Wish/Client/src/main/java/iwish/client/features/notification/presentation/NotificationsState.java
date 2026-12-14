@@ -1,6 +1,7 @@
 package iwish.client.features.notification.presentation;
 
 import iwish.common.notification.Notification;
+import java.util.ArrayList;
 import java.util.List;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.IntegerProperty;
@@ -42,6 +43,37 @@ public final class NotificationsState {
         }
         notifications.add(0, item);
         return true;
+    }
+
+    public void upsertTop(Notification item) {
+        if (item == null) {
+            return;
+        }
+        removeById(item.getNotificationId());
+        notifications.add(0, item);
+    }
+
+    public void removeById(long notificationId) {
+        for (int i = 0; i < notifications.size(); i++) {
+            if (notifications.get(i).getNotificationId() == notificationId) {
+                notifications.remove(i);
+                return;
+            }
+        }
+    }
+
+    public void removeChatItems() {
+        notifications.removeIf(ChatNotificationItems::isChat);
+    }
+
+    public List<Notification> chatItems() {
+        List<Notification> found = new ArrayList<>();
+        for (Notification item : notifications) {
+            if (ChatNotificationItems.isChat(item)) {
+                found.add(item);
+            }
+        }
+        return found;
     }
 
     public void markRead(long notificationId) {

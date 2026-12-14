@@ -7,7 +7,10 @@ import iwish.common.auth.User;
 import iwish.common.chat.ChatMessage;
 import iwish.common.chat.ChatRoom;
 import iwish.common.chat.ChatRoomSummary;
+import iwish.common.chat.DeleteChatRequest;
+import iwish.common.chat.DeleteMessageRequest;
 import iwish.common.chat.JoinSecretChatRequest;
+import iwish.common.chat.LeaveChatRequest;
 import iwish.common.chat.ListMessagesRequest;
 import iwish.common.chat.OpenDirectChatRequest;
 import iwish.common.chat.SendMessageRequest;
@@ -28,6 +31,7 @@ public final class ChatService {
     public static final String MSG_ROOM_NOT_FOUND = "This chat is not available.";
     public static final String MSG_NOT_FRIENDS = "You can only chat with your friends.";
     public static final String MSG_INVALID_MESSAGE = "Messages must be 1 to 1000 characters.";
+    public static final String MSG_ROOM_READ_ONLY = "This gift was already bought, so this chat is read-only.";
     public static final String MSG_NOT_SIGNED_IN = "Please sign in first.";
     public static final String MSG_SERVER_ERROR = "Something went wrong on the server. Please try again.";
 
@@ -99,6 +103,24 @@ public final class ChatService {
         return message;
     }
 
+    public void deleteMessage(int roomId, long messageId) {
+        Response response = connection.send(Request.of(
+                MessageType.CHAT_DELETE_MESSAGE, new DeleteMessageRequest(roomId, messageId)));
+        checkSuccess(response);
+    }
+
+    public void deleteChat(int roomId) {
+        Response response = connection.send(Request.of(
+                MessageType.CHAT_DELETE_CHAT, new DeleteChatRequest(roomId)));
+        checkSuccess(response);
+    }
+
+    public void leaveSecretChat(int roomId, boolean clearHistory) {
+        Response response = connection.send(Request.of(
+                MessageType.CHAT_LEAVE_SECRET, new LeaveChatRequest(roomId, clearHistory)));
+        checkSuccess(response);
+    }
+
     public int currentUserId() {
         Optional<User> user = sessionHolder.getCurrentUser();
         if (user.isEmpty()) {
@@ -130,6 +152,8 @@ public final class ChatService {
                 throw new ServiceException(code, MSG_NOT_FRIENDS);
             case VALIDATION_FAILED:
                 throw new ServiceException(code, MSG_INVALID_MESSAGE);
+            case ROOM_READ_ONLY:
+                throw new ServiceException(code, MSG_ROOM_READ_ONLY);
             case NOT_AUTHENTICATED:
                 throw new ServiceException(code, MSG_NOT_SIGNED_IN);
             default:
