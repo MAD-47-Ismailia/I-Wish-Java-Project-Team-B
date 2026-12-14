@@ -73,7 +73,6 @@ public final class ChatRoomState {
         return messages.get(0).getMessageId();
     }
 
-    /** Shows a message as deleted (no text) after the server accepted the delete. */
     public void markDeleted(long messageId) {
         for (int i = 0; i < messages.size(); i++) {
             ChatMessage existing = messages.get(i);
@@ -85,13 +84,11 @@ public final class ChatRoomState {
         }
     }
 
-    /** Empties the conversation after "Delete chat". */
     public void clearMessages() {
         messages.clear();
         hasOlder.set(false);
     }
 
-    /** Shows a message as deleted when the server says someone else deleted it. Only for this room. */
     public void markDeleted(int roomId, long messageId) {
         ChatRoom current = room.get();
         if (current != null && current.getRoomId() == roomId) {
@@ -157,7 +154,6 @@ public final class ChatRoomState {
         return hasOlder;
     }
 
-    /** True when the secret chat's gift is bought: the input is disabled and nothing can be sent. */
     public BooleanProperty readOnlyProperty() {
         return readOnly;
     }

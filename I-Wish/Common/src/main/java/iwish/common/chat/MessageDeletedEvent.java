@@ -2,7 +2,6 @@ package iwish.common.chat;
 
 import java.io.Serializable;
 
-/** Payload of EVENT_CHAT_MESSAGE_DELETED: one message of a room was deleted by its sender. */
 public final class MessageDeletedEvent implements Serializable {
     private static final long serialVersionUID = 1L;
 

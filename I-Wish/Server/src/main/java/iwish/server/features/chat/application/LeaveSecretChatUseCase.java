@@ -24,12 +24,6 @@ public class LeaveSecretChatUseCase {
         this.deletions = deletions;
     }
 
-    /**
-     * Leaves a secret gift chat. From then on the user gets no live pushes from it and can no longer
-     * list or send messages (ChatAccessGuard needs an active membership). Joining the same item's
-     * chat again reactivates the membership. With clearHistory the messages so far stay hidden for
-     * them after rejoining. Works even if the friendship ended meanwhile, so nobody is stuck in a room.
-     */
     public void leave(int userId, int roomId, boolean clearHistory) {
         tx.inTransaction(() -> {
             Optional<ChatRoomRecord> found = rooms.findById(roomId);
@@ -38,7 +32,6 @@ public class LeaveSecretChatUseCase {
             }
             ChatRoomRecord room = found.get();
             if (room.getType() == ChatRoomType.DIRECT) {
-                // Direct rooms have no member rows: a participant is told it cannot be left, anyone else sees nothing.
                 boolean participant = userId == room.getUserLowId() || userId == room.getUserHighId();
                 throw new ChatException(participant ? ChatError.CANNOT_LEAVE : ChatError.NOT_FOUND);
             }

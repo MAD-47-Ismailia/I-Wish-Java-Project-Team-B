@@ -53,7 +53,6 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
                     + "VALUES ('GIFT_SECRET', ?, ?)", wishItemId, createdBy);
     }
 
-    /** True only for an active member: someone who left (left_at set) is not a member until they join again. */
     @Override
     public boolean isMember(int roomId, int userId) {
         String sql = "SELECT 1 FROM chat_room_members "
@@ -69,10 +68,6 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
         }
     }
 
-    /**
-     * Adds the user, or lets them back in when a row from an earlier visit exists (left_at is cleared
-     * and joined_at restarts). A kept cleared_before_message_id still hides what they cleared.
-     */
     @Override
     public void addMember(int roomId, int userId) {
         String rejoin = "UPDATE chat_room_members SET left_at = NULL, joined_at = CURRENT_TIMESTAMP "

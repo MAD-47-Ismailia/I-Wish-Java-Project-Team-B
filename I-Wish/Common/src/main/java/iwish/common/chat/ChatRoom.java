@@ -44,6 +44,5 @@ public final class ChatRoom implements Serializable {
         return Collections.unmodifiableMap(memberNames);
     }
 
-    /** True for a secret gift chat whose wish item is already bought: it can be read but not written to. */
     public boolean isReadOnly() { return readOnly; }
 }

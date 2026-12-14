@@ -131,8 +131,6 @@ class PresenceTest {
 
         broadcaster.onPresenceChanged(2, true);
 
-        // User 2 already has seeded chats with users 3 and 5, so they are told first; friend 4 follows.
-        // Nobody appears twice and the user is never told about themself.
         assertEquals(3, pusher.recipients.size());
         assertEquals(Set.of(3, 4, 5), new HashSet<>(pusher.recipients));
     }
@@ -151,7 +149,6 @@ class PresenceTest {
         new PresenceBroadcaster(tx, new JdbcChatRoomRepository(new TransactionConnection(tx)), broken, pusher)
                 .onPresenceChanged(2, false);
 
-        // The seed gives user 2 chats with 3 and 5; a null friends list must not change that.
         assertEquals(2, pusher.recipients.size());
         assertEquals(Set.of(3, 5), new HashSet<>(pusher.recipients));
     }

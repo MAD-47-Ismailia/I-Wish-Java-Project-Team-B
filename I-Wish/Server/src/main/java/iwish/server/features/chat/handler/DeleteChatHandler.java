@@ -8,7 +8,6 @@ import iwish.server.core.net.RequestHandler;
 import iwish.server.features.chat.application.DeleteChatUseCase;
 import iwish.server.features.chat.domain.ChatException;
 
-/** CHAT_DELETE_CHAT: payload DeleteChatRequest, answer Boolean.TRUE. Only the caller's history is cleared. */
 public class DeleteChatHandler implements RequestHandler {
     private final DeleteChatUseCase useCase;
 

@@ -11,7 +11,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Tells every friend of a user, and everyone they chat with, that the user came online or went offline. */
 public class PresenceBroadcaster implements SessionRegistry.PresenceListener {
     /** Where a presence change is delivered; the server wraps the session registry. */
     public interface Pusher {

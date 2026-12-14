@@ -236,7 +236,6 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                 });
             }
         });
-        // The other side deleted one of their messages: show it as deleted here without a reload.
         messageDeletedUnsub = eventBus.subscribe(MessageType.EVENT_CHAT_MESSAGE_DELETED, new Consumer<Event>() {
             @Override
             public void accept(Event event) {
@@ -285,7 +284,6 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
         scrollToBottom();
     }
 
-    /** Read-only (gift bought): say so in the header and in the empty input, instead of leaving it silently locked. */
     private void applyReadOnlyTexts() {
         ChatRoom room = state.roomProperty().get();
         if (room == null || room.getType() != ChatRoomType.GIFT_SECRET) {
@@ -446,14 +444,12 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
                         state.errorProperty().set(messageOf(failure));
                         if (failure instanceof ServiceException serviceFailure
                                 && serviceFailure.getErrorCode() == ErrorCode.ROOM_READ_ONLY) {
-                            // The gift was bought while this screen was open.
                             state.readOnlyProperty().set(true);
                         }
                     }
                 });
     }
 
-    /** Only your own, not yet deleted messages can be deleted. */
     private boolean canDelete(ChatMessage message) {
         return message != null
                 && !message.isDeleted()

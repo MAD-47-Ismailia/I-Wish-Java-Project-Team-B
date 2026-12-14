@@ -6,15 +6,10 @@ import iwish.server.features.chat.domain.ChatRoomRepository;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Who should get a live push about something one user did in a room. */
 public final class RoomRecipients {
     private RoomRecipients() {
     }
 
-    /**
-     * The other people in the room who may still see it. A user who left a secret chat is not
-     * returned (findMemberIds skips left members), and neither is anyone who lost access.
-     */
     public static List<Integer> otherThan(int actorId, ChatRoomRecord room, ChatRoomRepository rooms, ChatAccessGuard guard) {
         List<Integer> recipients = new ArrayList<>();
         if (room.getType() == ChatRoomType.DIRECT) {

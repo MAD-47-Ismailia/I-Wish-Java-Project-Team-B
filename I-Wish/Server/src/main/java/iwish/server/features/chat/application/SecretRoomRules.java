@@ -6,7 +6,6 @@ import iwish.server.features.wishlist.api.WishlistApi;
 import iwish.server.features.wishlist.domain.WishItemStatus;
 import java.util.Optional;
 
-/** A secret gift chat becomes read-only once its wish item is BOUGHT. Direct chats never do. */
 final class SecretRoomRules {
     private SecretRoomRules() {
     }

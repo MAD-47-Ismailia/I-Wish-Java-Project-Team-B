@@ -8,7 +8,6 @@ import iwish.server.core.net.RequestHandler;
 import iwish.server.features.chat.application.DeleteMessageUseCase;
 import iwish.server.features.chat.domain.ChatException;
 
-/** CHAT_DELETE_MESSAGE: payload DeleteMessageRequest, answer Boolean.TRUE. */
 public class DeleteMessageHandler implements RequestHandler {
     private final DeleteMessageUseCase useCase;
 

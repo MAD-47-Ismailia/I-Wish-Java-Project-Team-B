@@ -27,11 +27,6 @@ public class DeleteMessageUseCase {
         this.sessions = sessions;
     }
 
-    /**
-     * Deletes one of the user's own messages. Someone else's, a missing or an already deleted one is
-     * NOT_FOUND. The other members of the room get EVENT_CHAT_MESSAGE_DELETED right after it is saved.
-     * A read-only (bought) secret room still allows deleting your own message.
-     */
     public void delete(int userId, int roomId, long messageId) {
         List<Integer> recipients = tx.inTransaction(() -> {
             ChatRoomRecord room = guard.requireAccess(userId, roomId);

@@ -22,10 +22,6 @@ public class ListMessagesUseCase {
         this.deletions = deletions;
     }
 
-    /**
-     * One page, oldest first. Messages the user cleared with "Delete chat" are left out, and the text
-     * of deleted messages is blanked so it never reaches a client.
-     */
     public List<ChatMessage> list(int userId, int roomId, Long beforeId) {
         return tx.inTransaction(() -> {
             guard.requireAccess(userId, roomId);

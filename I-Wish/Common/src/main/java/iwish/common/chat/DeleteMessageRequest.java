@@ -2,7 +2,6 @@ package iwish.common.chat;
 
 import java.io.Serializable;
 
-/** Payload of CHAT_DELETE_MESSAGE. The answer is Boolean.TRUE. Only the sender can delete a message. */
 public final class DeleteMessageRequest implements Serializable {
     private static final long serialVersionUID = 1L;
 

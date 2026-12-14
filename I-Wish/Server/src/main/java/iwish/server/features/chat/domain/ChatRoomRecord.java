@@ -36,7 +36,6 @@ public final class ChatRoomRecord {
         return new ChatRoomRecord(roomId, type, userLowId, userHighId, wishItemId, names, readOnly);
     }
 
-    /** Copy flagged as read-only (secret chat of a bought item). Only used for the answer to the client. */
     public ChatRoomRecord withReadOnly(boolean value) {
         return new ChatRoomRecord(roomId, type, userLowId, userHighId, wishItemId, memberNames, value);
     }

@@ -64,7 +64,7 @@ public class JdbcChatDeletionRepository implements ChatDeletionRepository {
             ps.setInt(2, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getLong(1); // 0 when NULL
+                    return rs.getLong(1);
                 }
                 return 0L;
             }

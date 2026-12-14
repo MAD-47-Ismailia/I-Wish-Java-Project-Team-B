@@ -99,7 +99,7 @@ class DeleteChatFeatureTest {
     @Test
     void deleteChat_clearsOnlyForTheRequestingUser() {
         int roomId = openRoom();
-        int seededForThree = listed(3, roomId).size(); // the seed already has messages in this room
+        int seededForThree = listed(3, roomId).size();
         send(2, roomId, "one");
         send(3, roomId, "two");
 
@@ -135,7 +135,6 @@ class DeleteChatFeatureTest {
         assertEquals(ErrorCode.VALIDATION_FAILED, call(2, MessageType.CHAT_DELETE_CHAT, "nope").getError());
     }
 
-    /** The unread query compares timestamps, so keep the events a few milliseconds apart. */
     private static void pause() {
         try {
             Thread.sleep(25);
@@ -161,7 +160,6 @@ class DeleteChatFeatureTest {
         return (List<ChatMessage>) listed.getPayload();
     }
 
-    /** The seeded chat between users 2 and 3 already holds messages, so look a message up by its id. */
     private ChatMessage byId(int userId, int roomId, long messageId) {
         for (ChatMessage message : listed(userId, roomId)) {
             if (message.getMessageId() == messageId) {

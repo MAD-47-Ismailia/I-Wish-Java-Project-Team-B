@@ -45,10 +45,6 @@ public final class NotificationsState {
         return true;
     }
 
-    /**
-     * Puts the entry at the top, replacing the one with the same id. Used for chat entries so a chat
-     * stays a single line whose text and position follow the newest message.
-     */
     public void upsertTop(Notification item) {
         if (item == null) {
             return;
@@ -66,7 +62,6 @@ public final class NotificationsState {
         }
     }
 
-    /** Removes every chat entry (before they are rebuilt from fresh unread counts). */
     public void removeChatItems() {
         notifications.removeIf(ChatNotificationItems::isChat);
     }

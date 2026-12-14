@@ -14,7 +14,6 @@ public class DeleteChatUseCase {
         this.guard = guard;
     }
 
-    /** Clears the room's history for this user only. New messages after this still arrive. */
     public void delete(int userId, int roomId) {
         tx.inTransaction(() -> {
             guard.requireAccess(userId, roomId);

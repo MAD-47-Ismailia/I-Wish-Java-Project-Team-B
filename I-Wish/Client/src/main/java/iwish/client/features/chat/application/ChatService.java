@@ -103,24 +103,18 @@ public final class ChatService {
         return message;
     }
 
-    /** Deletes one of the user's own messages (it stays in the chat as a deleted message). */
     public void deleteMessage(int roomId, long messageId) {
         Response response = connection.send(Request.of(
                 MessageType.CHAT_DELETE_MESSAGE, new DeleteMessageRequest(roomId, messageId)));
         checkSuccess(response);
     }
 
-    /** Clears the room's history for this user only. The other person keeps their copy. */
     public void deleteChat(int roomId) {
         Response response = connection.send(Request.of(
                 MessageType.CHAT_DELETE_CHAT, new DeleteChatRequest(roomId)));
         checkSuccess(response);
     }
 
-    /**
-     * Leaves a secret gift chat. With clearHistory the messages so far stay hidden if the user joins
-     * again later. The server stops sending this user the room's live messages.
-     */
     public void leaveSecretChat(int roomId, boolean clearHistory) {
         Response response = connection.send(Request.of(
                 MessageType.CHAT_LEAVE_SECRET, new LeaveChatRequest(roomId, clearHistory)));

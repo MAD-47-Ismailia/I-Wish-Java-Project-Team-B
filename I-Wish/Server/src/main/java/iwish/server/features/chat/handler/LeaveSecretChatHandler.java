@@ -8,7 +8,6 @@ import iwish.server.core.net.RequestHandler;
 import iwish.server.features.chat.application.LeaveSecretChatUseCase;
 import iwish.server.features.chat.domain.ChatException;
 
-/** CHAT_LEAVE_SECRET: payload LeaveChatRequest, answer Boolean.TRUE. */
 public class LeaveSecretChatHandler implements RequestHandler {
     private final LeaveSecretChatUseCase useCase;
 

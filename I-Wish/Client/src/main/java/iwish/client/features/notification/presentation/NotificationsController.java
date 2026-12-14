@@ -38,8 +38,8 @@ public final class NotificationsController implements ScreenLifecycle {
     private final NotificationsState state = new NotificationsState();
     private Runnable notificationReceivedUnsub;
     private Runnable chatMessageUnsub;
+    private Runnable chatDeletedUnsub;
 
-    // Chat entries are rebuilt from the unread counts, one per direct chat. Keys are friend user ids.
     private final Map<Integer, Friend> friendsById = new HashMap<>();
     private final Map<Integer, Integer> roomByFriend = new HashMap<>();
     private final Map<Integer, Integer> unreadByFriend = new HashMap<>();
@@ -65,7 +65,6 @@ public final class NotificationsController implements ScreenLifecycle {
     @FXML
     private ToggleButton unreadOnlyToggle;
 
-    /** Without the chat and friends services the screen works as before, with no chat entries. */
     public NotificationsController(Navigator navigator, NotificationService notificationService, EventBus eventBus) {
         this(navigator, notificationService, eventBus, null, null);
     }
@@ -104,6 +103,10 @@ public final class NotificationsController implements ScreenLifecycle {
             chatMessageUnsub.run();
             chatMessageUnsub = null;
         }
+        if (chatDeletedUnsub != null) {
+            chatDeletedUnsub.run();
+            chatDeletedUnsub = null;
+        }
     }
 
     private boolean chatEnabled() {
@@ -132,7 +135,6 @@ public final class NotificationsController implements ScreenLifecycle {
         if (!chatEnabled()) {
             return;
         }
-        // A new chat message arrives while this screen is open: update that chat's single entry.
         chatMessageUnsub = eventBus.subscribe(MessageType.EVENT_CHAT_MESSAGE_RECEIVED, new Consumer<Event>() {
             @Override
             public void accept(Event event) {
@@ -143,6 +145,17 @@ public final class NotificationsController implements ScreenLifecycle {
                     @Override
                     public void run() {
                         onChatMessage(message);
+                    }
+                });
+            }
+        });
+        chatDeletedUnsub = eventBus.subscribe(MessageType.EVENT_CHAT_MESSAGE_DELETED, new Consumer<Event>() {
+            @Override
+            public void accept(Event event) {
+                Platform.runLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        reloadChatEntries();
                     }
                 });
             }
@@ -158,7 +171,6 @@ public final class NotificationsController implements ScreenLifecycle {
             }
         }
         if (friendId == null) {
-            // A chat this screen has not seen yet (or a secret room): ask the server again.
             reloadChatEntries();
             return;
         }
@@ -219,12 +231,10 @@ public final class NotificationsController implements ScreenLifecycle {
                 new Consumer<Throwable>() {
                     @Override
                     public void accept(Throwable failure) {
-                        // The saved notifications are still fine; only the chat lines are out of date.
                     }
                 });
     }
 
-    /** Runs off the FX thread. A failure here must not hide the saved notifications, so it gives an empty result. */
     private ChatPart loadChatPart() {
         try {
             return new ChatPart(chatService.listRoomSummaries(), friendsService.listFriends());
@@ -281,7 +291,6 @@ public final class NotificationsController implements ScreenLifecycle {
                 });
     }
 
-    /** Removes a chat line and tells the server that room is read, so its unread count goes to 0. */
     private void dismissChatEntry(Notification entry) {
         state.removeById(entry.getNotificationId());
         unreadByFriend.remove(ChatNotificationItems.friendIdOf(entry));
@@ -305,7 +314,6 @@ public final class NotificationsController implements ScreenLifecycle {
                 new Consumer<Throwable>() {
                     @Override
                     public void accept(Throwable failure) {
-                        // Not critical: the chat is marked read when it is opened.
                     }
                 });
     }
@@ -384,7 +392,6 @@ public final class NotificationsController implements ScreenLifecycle {
         }
     }
 
-    /** Opens the direct chat of this entry. The chat screen marks the room read itself. */
     private void openChat(Notification entry) {
         int friendId = ChatNotificationItems.friendIdOf(entry);
         Friend friend = friendsById.get(friendId);

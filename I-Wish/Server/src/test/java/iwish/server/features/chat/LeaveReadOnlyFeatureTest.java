@@ -36,10 +36,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/**
- * Secret chat of wish item 3 (owner: user 3; users 2 and 5 are friends of the owner), as in ChatFeatureTest.
- * Assumes seeded item 3 is OPEN at the start.
- */
 class LeaveReadOnlyFeatureTest {
     private static final int ITEM = 3;
 
@@ -156,7 +152,6 @@ class LeaveReadOnlyFeatureTest {
         assertEquals(ErrorCode.VALIDATION_FAILED, call(2, MessageType.CHAT_LEAVE_SECRET, "nope").getError());
     }
 
-    /** OPEN -> FUNDED -> BOUGHT, the only path the repository allows, inside one transaction. */
     private boolean markBought() {
         return tx.inTransaction(() -> {
             wishItems.markFunded(ITEM);
@@ -164,7 +159,6 @@ class LeaveReadOnlyFeatureTest {
         });
     }
 
-    /** Who a live push for something user "actor" did in the room would go to. */
     private List<Integer> recipientsOf(int actor, int roomId) {
         return tx.inTransaction(() -> RoomRecipients.otherThan(actor, rooms.findById(roomId).get(), rooms, guard));
     }
