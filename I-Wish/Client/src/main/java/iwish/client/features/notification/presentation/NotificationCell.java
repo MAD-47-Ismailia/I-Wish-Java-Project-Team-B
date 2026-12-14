@@ -96,6 +96,7 @@ public final class NotificationCell extends ListCell<Notification> {
             case "GIFT_COMPLETED" -> "Upload Video";
             case "GIFT_RECEIVED" -> "View Gift";
             case "CONTRIBUTION_REFUNDED" -> "View Refund";
+            case "CHAT_MESSAGE" -> "Open Chat";
             default -> "Open";
         };
     }
