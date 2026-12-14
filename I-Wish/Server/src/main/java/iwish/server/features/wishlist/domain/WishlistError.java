@@ -5,6 +5,7 @@ public enum WishlistError {
     WISH_ITEM_NOT_FOUND("Wish item was not found."),
     DUPLICATE_WISH_ITEM("This product is already in your active wish list."),
     HAS_CONTRIBUTIONS("Cannot delete a wish item that already has contributions."),
+    ITEM_BOUGHT("A bought wish item cannot be deleted."),
     NOT_FRIENDS("Only friends can view this wish list."),
     INVALID_INPUT("Invalid wishlist or catalog input.");
 
