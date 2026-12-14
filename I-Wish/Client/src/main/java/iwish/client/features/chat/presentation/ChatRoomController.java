@@ -269,7 +269,7 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
         noticeBox.getStyleClass().setAll(secret ? "chat-notice-secret" : "chat-notice");
         presenceLabel.getStyleClass().setAll("presence-line");
         if (secret) {
-            presenceLabel.setText("Secret Gift Chat • Contributors only");
+            presenceLabel.setText("Secret Gift Chat • Friends only");
             noticeTitleLabel.setText("Secret Gift Chat – Hidden from the wish owner");
             noticeTextLabel.setText("Messages here are completely invisible to the wish owner.");
         } else {
@@ -294,7 +294,7 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
         boolean readOnly = state.readOnlyProperty().get();
         presenceLabel.setText(readOnly
                 ? "Secret Gift Chat • Read only"
-                : "Secret Gift Chat • Contributors only");
+                : "Secret Gift Chat • Friends only");
         noticeTextLabel.setText(readOnly
                 ? ChatService.MSG_ROOM_READ_ONLY
                 : "Messages here are completely invisible to the wish owner.");
