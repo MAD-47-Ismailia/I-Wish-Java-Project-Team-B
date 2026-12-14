@@ -69,6 +69,7 @@ public final class DialogStyle {
     private static void styleButton(Node node, String styleClass) {
         if (node instanceof Button button) {
             button.getStyleClass().add(styleClass);
+            ButtonBar.setButtonUniformSize(button, false);
             Motion.attachButtonEffects(button);
         }
     }
