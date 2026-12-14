@@ -51,6 +51,7 @@ class LeaveReadOnlyFeatureTest {
     private RequestDispatcher dispatcher;
     private SessionRegistry sessions;
     private WishlistApiImpl wishlist;
+    private JdbcWishItemRepository wishItems;
     private ChatRoomRepository rooms;
     private ChatAccessGuard guard;
 
@@ -63,7 +64,8 @@ class LeaveReadOnlyFeatureTest {
         sessions = new SessionRegistry();
         dispatcher = new RequestDispatcher();
         FriendsApiImpl friends = new FriendsApiImpl(new JdbcFriendshipRepository(connections));
-        wishlist = new WishlistApiImpl(new JdbcWishItemRepository(connections));
+        wishItems = new JdbcWishItemRepository(connections);
+        wishlist = new WishlistApiImpl(wishItems);
         new ChatModule(tx, sessions, friends, wishlist).register(dispatcher);
         rooms = new JdbcChatRoomRepository(connections);
         guard = new ChatAccessGuard(rooms, friends, wishlist);
@@ -87,7 +89,7 @@ class LeaveReadOnlyFeatureTest {
         ChatRoom room = join(2);
         send(2, room.getRoomId(), "before");
 
-        assertTrue(wishlist.markBought(ITEM));
+        assertTrue(markBought());
 
         Response refused = call(2, MessageType.CHAT_SEND_MESSAGE, new SendMessageRequest(room.getRoomId(), "after"));
         assertEquals(ErrorCode.ROOM_READ_ONLY, refused.getError());
@@ -98,7 +100,7 @@ class LeaveReadOnlyFeatureTest {
 
     @Test
     void directChat_isNeverReadOnly_evenWhenAnItemIsBought() {
-        wishlist.markBought(ITEM);
+        markBought();
         ChatRoom direct = (ChatRoom) call(2, MessageType.CHAT_OPEN_DIRECT, new OpenDirectChatRequest(3)).getPayload();
 
         assertFalse(direct.isReadOnly());
@@ -152,6 +154,14 @@ class LeaveReadOnlyFeatureTest {
         assertEquals(ErrorCode.VALIDATION_FAILED, call(2, MessageType.CHAT_LEAVE_SECRET, new LeaveChatRequest(direct, false)).getError());
         assertEquals(ErrorCode.NOT_FOUND, call(5, MessageType.CHAT_LEAVE_SECRET, new LeaveChatRequest(secret.getRoomId(), false)).getError());
         assertEquals(ErrorCode.VALIDATION_FAILED, call(2, MessageType.CHAT_LEAVE_SECRET, "nope").getError());
+    }
+
+    /** OPEN -> FUNDED -> BOUGHT, the only path the repository allows, inside one transaction. */
+    private boolean markBought() {
+        return tx.inTransaction(() -> {
+            wishItems.markFunded(ITEM);
+            return wishItems.markBought(ITEM);
+        });
     }
 
     /** Who a live push for something user "actor" did in the room would go to. */
