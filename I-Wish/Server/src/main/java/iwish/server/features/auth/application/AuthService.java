@@ -18,7 +18,6 @@ import javax.imageio.ImageIO;
 
 public final class AuthService {
     public static final String INVALID_CREDENTIALS_MESSAGE = "Invalid email or password.";
-    public static final String BIRTH_DATE_LOCKED_MESSAGE = "Birth date is already set and cannot be changed";
 
     private static final int MIN_PASSWORD_LENGTH = 8;
     private static final int MAX_NAME_LENGTH = 100;
@@ -142,10 +141,6 @@ public final class AuthService {
     }
 
     private User applyProfileUpdate(int userId, byte[] newAvatar, boolean removeAvatar, LocalDate newBirthDate) {
-        User current = getProfile(userId);
-        if (newBirthDate != null && current.getBirthDate() != null) {
-            throw new AuthException(ErrorCode.VALIDATION_FAILED, BIRTH_DATE_LOCKED_MESSAGE);
-        }
         boolean updateAvatar = newAvatar != null || removeAvatar;
         byte[] avatarToSave = removeAvatar ? null : newAvatar;
         return userRepository.update(userId, avatarToSave, updateAvatar, newBirthDate)
