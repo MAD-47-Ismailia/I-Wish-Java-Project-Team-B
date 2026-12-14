@@ -13,7 +13,7 @@ public interface RefundRepository {
 
     void deleteContributions(int wishItemId, int contributorId);
 
-    void deleteGiftVideo(int wishItemId);
+    List<String> deleteGiftVideo(int wishItemId);
 
     void deleteGiftCompletion(int wishItemId);
 

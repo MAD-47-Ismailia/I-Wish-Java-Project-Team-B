@@ -32,6 +32,10 @@ public final class JdbcRefundRepository implements RefundRepository {
     private static final String DELETE_CONTRIBUTIONS =
             "DELETE FROM CONTRIBUTIONS WHERE WISH_ITEM_ID = ? AND CONTRIBUTOR_ID = ?";
 
+    private static final String VIDEO_FILES =
+            "SELECT FILE_PATH FROM GIFT_VIDEOS WHERE COMPLETION_ID IN"
+            + " (SELECT COMPLETION_ID FROM GIFT_COMPLETIONS WHERE WISH_ITEM_ID = ?)";
+
     private static final String DELETE_VIDEO =
             "DELETE FROM GIFT_VIDEOS WHERE COMPLETION_ID IN"
             + " (SELECT COMPLETION_ID FROM GIFT_COMPLETIONS WHERE WISH_ITEM_ID = ?)";
@@ -115,8 +119,20 @@ public final class JdbcRefundRepository implements RefundRepository {
     }
 
     @Override
-    public void deleteGiftVideo(int wishItemId) {
+    public List<String> deleteGiftVideo(int wishItemId) {
+        List<String> paths = new ArrayList<>();
+        try (PreparedStatement statement = connections.get().prepareStatement(VIDEO_FILES)) {
+            statement.setInt(1, wishItemId);
+            try (ResultSet row = statement.executeQuery()) {
+                while (row.next()) {
+                    paths.add(row.getString(1));
+                }
+            }
+        } catch (SQLException e) {
+            throw new ContributionDataException("Could not read the gift video of wish item " + wishItemId, e);
+        }
         run(DELETE_VIDEO, wishItemId, null, "Could not delete the gift video of wish item " + wishItemId);
+        return paths;
     }
 
     @Override
