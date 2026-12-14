@@ -2,6 +2,7 @@ package iwish.client.features.notification.application;
 
 import iwish.client.core.network.ServerTransport;
 import iwish.client.core.network.ServiceException;
+import iwish.client.core.network.UserMessages;
 import iwish.common.notification.MarkReadRequest;
 import iwish.common.notification.Notification;
 import iwish.common.protocol.ErrorCode;
@@ -16,7 +17,7 @@ public final class NotificationService {
 
     public static final String MSG_NOT_SIGNED_IN = "Please sign in first.";
     public static final String MSG_INVALID_ID = "This notification is no longer available.";
-    public static final String MSG_SERVER_ERROR = "Something went wrong on the server. Please try again.";
+    public static final String MSG_SERVER_ERROR = UserMessages.GENERIC;
 
     private final ServerTransport connection;
 

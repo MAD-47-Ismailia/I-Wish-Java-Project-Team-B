@@ -2,6 +2,7 @@ package iwish.client.features.friends.application;
 
 import iwish.client.core.network.ServerTransport;
 import iwish.client.core.network.ServiceException;
+import iwish.client.core.network.UserMessages;
 import iwish.common.friends.FriendDto;
 import iwish.common.friends.FriendRequestDto;
 import iwish.common.friends.FriendUserRequest;
@@ -23,7 +24,7 @@ public final class FriendsService {
     public static final String MSG_REQUEST_NOT_FOUND = "This friend request is no longer available.";
     public static final String MSG_NOT_FRIENDS = "You are not friends with this user.";
     public static final String MSG_INVALID = "You cannot send a friend request to yourself.";
-    public static final String MSG_SERVER_ERROR = "Something went wrong on the server. Please try again.";
+    public static final String MSG_SERVER_ERROR = UserMessages.GENERIC;
 
     private final ServerTransport connection;
 

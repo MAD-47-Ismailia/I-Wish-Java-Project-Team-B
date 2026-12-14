@@ -61,7 +61,7 @@
                   <VBox fx:id="fullNameGroup" spacing="6.0">
                      <children>
                         <Label styleClass="field-label" text="Full name" />
-                        <TextField fx:id="fullNameField" promptText="Maya Lin" styleClass="standalone-input" />
+                        <TextField fx:id="fullNameField" promptText="e.g. Sara Ahmed" styleClass="standalone-input" />
                         <Label fx:id="fullNameHint" styleClass="field-hint" text="Use the name your friends know." wrapText="true" />
                      </children>
                   </VBox>
@@ -78,7 +78,7 @@
                         <VBox fx:id="emailGroup" spacing="6.0" GridPane.columnIndex="0">
                            <children>
                               <Label styleClass="field-label" text="Email address" />
-                              <TextField fx:id="emailField" promptText="maya.lin@iwish.com" styleClass="standalone-input" />
+                              <TextField fx:id="emailField" promptText="you@example.com" styleClass="standalone-input" />
                               <Label fx:id="emailHint" styleClass="field-hint" text="This address is used to sign in." wrapText="true" />
                            </children>
                         </VBox>
@@ -144,11 +144,10 @@
                      <children>
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                            <children>
-                              <Label fx:id="connectionErrorLabel" styleClass="field-hint-error" text="Cannot reach server. Check that it is running." wrapText="true" HBox.hgrow="ALWAYS" />
-                              <Button fx:id="retryButton" mnemonicParsing="false" onAction="#onRetryButtonClicked" styleClass="retry-button" text="Retry" />
+                              <Label fx:id="connectionErrorLabel" styleClass="field-hint-error" text="Something went wrong. Please try again." wrapText="true" HBox.hgrow="ALWAYS" />
+                              <Button fx:id="retryButton" mnemonicParsing="false" onAction="#onRetryButtonClicked" styleClass="retry-button" text="Try again" />
                            </children>
                         </HBox>
-                        <Hyperlink fx:id="changeServerLink" onAction="#onChangeServerClicked" styleClass="link-primary" text="Change server address" />
                      </children>
                   </VBox>
 

@@ -46,8 +46,8 @@
                         </StackPane>
                         <VBox spacing="6.0" HBox.hgrow="ALWAYS">
                            <children>
-                              <Label fx:id="fullNameLabel" styleClass="profile-name" text="User Name" wrapText="true" />
-                              <Label fx:id="emailLabel" styleClass="card-subtitle" text="user@iwish.com" wrapText="true" />
+                              <Label fx:id="fullNameLabel" styleClass="profile-name" text="" wrapText="true" />
+                              <Label fx:id="emailLabel" styleClass="card-subtitle" text="" wrapText="true" />
                               <HBox spacing="10.0">
                                  <children>
                                     <Button fx:id="changePhotoButton" mnemonicParsing="false" onAction="#onChangePhotoButtonClicked" styleClass="secondary-button" text="Change photo" />

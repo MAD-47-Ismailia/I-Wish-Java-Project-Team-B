@@ -104,7 +104,7 @@
                               <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="text-input-box">
                                  <children>
                                     <Region styleClass="input-icon, mail-icon" />
-                                    <TextField fx:id="emailField" promptText="name@iwish.com" styleClass="flat-input" HBox.hgrow="ALWAYS" />
+                                    <TextField fx:id="emailField" promptText="you@example.com" styleClass="flat-input" HBox.hgrow="ALWAYS" />
                                  </children>
                               </HBox>
                               <Label fx:id="emailHint" styleClass="field-hint" text="Enter your registered email address." wrapText="true" />
@@ -136,11 +136,10 @@
                            <children>
                               <HBox alignment="CENTER_LEFT" spacing="10.0">
                                  <children>
-                                    <Label fx:id="connectionErrorLabel" styleClass="field-hint-error" text="Cannot reach server. Check that it is running." wrapText="true" HBox.hgrow="ALWAYS" />
-                                    <Button fx:id="retryButton" mnemonicParsing="false" onAction="#onRetryButtonClicked" styleClass="retry-button" text="Retry" />
+                                    <Label fx:id="connectionErrorLabel" styleClass="field-hint-error" text="Something went wrong. Please try again." wrapText="true" HBox.hgrow="ALWAYS" />
+                                    <Button fx:id="retryButton" mnemonicParsing="false" onAction="#onRetryButtonClicked" styleClass="retry-button" text="Try again" />
                                  </children>
                               </HBox>
-                              <Hyperlink fx:id="changeServerLink" onAction="#onChangeServerClicked" styleClass="link-primary" text="Change server address" />
                            </children>
                         </VBox>
 

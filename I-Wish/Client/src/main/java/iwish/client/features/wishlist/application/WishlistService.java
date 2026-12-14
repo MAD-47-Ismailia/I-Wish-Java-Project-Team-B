@@ -2,6 +2,7 @@ package iwish.client.features.wishlist.application;
 
 import iwish.client.core.network.ServerTransport;
 import iwish.client.core.network.ServiceException;
+import iwish.client.core.network.UserMessages;
 import iwish.common.protocol.ErrorCode;
 import iwish.common.protocol.MessageType;
 import iwish.common.protocol.Request;
@@ -27,7 +28,7 @@ public final class WishlistService {
     public static final String MSG_ITEM_LOCKED = "This item already has contributions and cannot be removed.";
     public static final String MSG_NOT_FRIENDS = "You can only view wish lists of your friends.";
     public static final String MSG_INVALID_INPUT = "Please check the item details and try again.";
-    public static final String MSG_SERVER_ERROR = "Something went wrong on the server. Please try again.";
+    public static final String MSG_SERVER_ERROR = UserMessages.GENERIC;
 
     private final ServerTransport connection;
 

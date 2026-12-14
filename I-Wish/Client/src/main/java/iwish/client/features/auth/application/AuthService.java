@@ -3,6 +3,7 @@ package iwish.client.features.auth.application;
 import iwish.client.core.SessionHolder;
 import iwish.client.core.network.ServerTransport;
 import iwish.client.core.network.ServiceException;
+import iwish.client.core.network.UserMessages;
 import iwish.common.auth.LoginRequest;
 import iwish.common.auth.RegisterRequest;
 import iwish.common.auth.UpdateProfileRequest;
@@ -20,7 +21,7 @@ public final class AuthService {
 
     public static final String MSG_EMAIL_TAKEN = "This email address is already registered.";
     public static final String MSG_INVALID_CREDENTIALS = "Wrong email or password.";
-    public static final String MSG_SERVER_ERROR = "Something went wrong on the server. Please try again.";
+    public static final String MSG_SERVER_ERROR = UserMessages.GENERIC;
 
     private final ServerTransport connection;
     private final SessionHolder sessionHolder;
@@ -126,7 +127,7 @@ public final class AuthService {
             case INVALID_CREDENTIALS -> new ServiceException(code, MSG_INVALID_CREDENTIALS);
             case VALIDATION_FAILED -> new ServiceException(
                     code,
-                    hasText(response.getMessage()) ? response.getMessage() : "Please check your input and try again.");
+                    UserMessages.isSafeForUser(response.getMessage()) ? response.getMessage() : "Please check your input and try again.");
             case NOT_AUTHENTICATED -> new ServiceException(code, "Please sign in first.");
             default -> new ServiceException(code, MSG_SERVER_ERROR);
         };
