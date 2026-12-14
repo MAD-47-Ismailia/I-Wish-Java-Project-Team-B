@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -76,6 +77,13 @@ public final class NotificationsController implements ScreenLifecycle {
         this.eventBus = eventBus;
         this.chatService = chatService;
         this.friendsService = friendsService;
+    }
+
+    @FXML
+    private void onBackButtonClicked(ActionEvent event) {
+        if (navigator != null && !navigator.back()) {
+            navigator.show(Screen.HOME);
+        }
     }
 
     @FXML

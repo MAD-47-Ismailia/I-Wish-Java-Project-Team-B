@@ -75,6 +75,13 @@ public final class ChatListController implements ScreenLifecycle {
     }
 
     @FXML
+    private void onBackButtonClicked(ActionEvent event) {
+        if (navigator != null && !navigator.back()) {
+            navigator.show(Screen.HOME);
+        }
+    }
+
+    @FXML
     private void initialize() {
         searchField.textProperty().bindBidirectional(state.searchTextProperty());
         statusLabel.textProperty().bind(state.errorProperty());
