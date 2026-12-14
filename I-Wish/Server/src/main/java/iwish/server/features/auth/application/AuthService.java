@@ -98,7 +98,9 @@ public final class AuthService {
         }
 
         Optional<UserRepository.StoredUser> found = userRepository.findByEmail(normalizedEmail);
-        if (found.isEmpty() || !passwordHasher.verify(password, found.get().passwordHash())) {
+            if (found.isEmpty()
+                || !passwordHasher.verify(password, found.get().passwordHash())
+                || found.get().isAdmin()) {
             throw new AuthException(ErrorCode.INVALID_CREDENTIALS, INVALID_CREDENTIALS_MESSAGE);
         }
         return found.get().user();
