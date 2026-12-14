@@ -31,6 +31,12 @@
                   <Button onAction="#onRequestsButtonClicked" styleClass="secondary-button" text="Review requests" />
                </children>
             </VBox>
+            <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="stat-label" text="BIRTHDAYS THIS WEEK" />
+                  <Label fx:id="birthdaysLabel" styleClass="birthday-reminder" wrapText="true" />
+               </children>
+            </VBox>
          </children>
       </HBox>
       <FlowPane hgap="10.0" vgap="10.0">

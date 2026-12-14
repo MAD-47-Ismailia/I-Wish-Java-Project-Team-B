@@ -42,6 +42,14 @@ class FriendsServiceTest {
     }
 
     @Test
+    void listFriends_keepsBirthDate() {
+        java.time.LocalDate birthDate = java.time.LocalDate.of(2004, 2, 4);
+        FakeTransport server = new FakeTransport().on(MessageType.FRIENDS_LIST, r -> Response.ok(r.getType(),
+                r.getRequestId(), new ArrayList<>(List.of(new FriendDto(4, "Nada", "nada@iwish.com", true, null, birthDate)))));
+        assertEquals(birthDate, new FriendsService(server).listFriends().get(0).birthDate());
+    }
+
+    @Test
     void listFriendRequests_mapsServerRequests() {
         FakeTransport server = new FakeTransport().on(MessageType.FRIENDS_LIST_REQUESTS, r -> Response.ok(r.getType(),
                 r.getRequestId(), new ArrayList<>(List.of(new FriendRequestDto(9, 5, "Sara", "sara@iwish.com")))));

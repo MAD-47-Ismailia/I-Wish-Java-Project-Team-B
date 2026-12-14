@@ -1,6 +1,8 @@
 package iwish.client.features.friends.presentation;
 
+import iwish.client.features.friends.application.Birthdays;
 import iwish.client.features.friends.application.Friend;
+import java.time.LocalDate;
 import java.util.List;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -15,8 +17,14 @@ public final class HomeState {
     private final IntegerProperty friendCount = new SimpleIntegerProperty(0);
     private final IntegerProperty pendingRequestCount = new SimpleIntegerProperty(0);
     private final StringProperty error = new SimpleStringProperty("");
+    private final StringProperty birthdayReminder = new SimpleStringProperty("");
 
     public void apply(List<Friend> friends, int pendingRequests) {
+        apply(friends, pendingRequests, LocalDate.now());
+    }
+
+    public void apply(List<Friend> friends, int pendingRequests, LocalDate today) {
+        birthdayReminder.set(Birthdays.reminderText(friends, today));
         friendCount.set(friends.size());
         pendingRequestCount.set(pendingRequests);
         onlineFriends.setAll(friends.stream().filter(Friend::online).toList());
@@ -38,6 +46,10 @@ public final class HomeState {
 
     public IntegerProperty pendingRequestCountProperty() {
         return pendingRequestCount;
+    }
+
+    public StringProperty birthdayReminderProperty() {
+        return birthdayReminder;
     }
 
     public StringProperty errorProperty() {
