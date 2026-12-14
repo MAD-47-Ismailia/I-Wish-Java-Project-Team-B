@@ -3,6 +3,8 @@ package iwish.client.features.friends.presentation;
 import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.presentation.AvatarView;
+import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.friends.application.FriendRequest;
 import iwish.client.features.friends.application.FriendsService;
 import java.util.Objects;
@@ -110,8 +112,8 @@ public final class FriendRequestsController {
                 setGraphic(null);
                 return;
             }
-            Label avatar = new Label(FriendListCell.initial(request.displayName()));
-            avatar.getStyleClass().add("contact-avatar");
+            AvatarView avatar = new AvatarView(ResponsiveLayout.AVATAR_MEDIUM);
+            avatar.setAvatar(request.avatar(), request.displayName());
             Label name = new Label(request.displayName());
             name.getStyleClass().add("contact-name");
             Label email = new Label(request.email());

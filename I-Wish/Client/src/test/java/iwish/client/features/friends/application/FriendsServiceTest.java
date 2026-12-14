@@ -1,5 +1,6 @@
 package iwish.client.features.friends.application;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -25,6 +26,19 @@ class FriendsServiceTest {
                 r.getRequestId(), new ArrayList<>(List.of(new FriendDto(4, "Nada", "nada@iwish.com", true)))));
         List<Friend> friends = new FriendsService(server).listFriends();
         assertEquals(List.of(new Friend(4, "Nada", "nada@iwish.com", true)), friends);
+    }
+
+    @Test
+    void listFriendsAndRequests_keepProfilePhotos() {
+        byte[] photo = {1, 2, 3};
+        FakeTransport server = new FakeTransport()
+                .on(MessageType.FRIENDS_LIST, r -> Response.ok(r.getType(), r.getRequestId(),
+                        new ArrayList<>(List.of(new FriendDto(4, "Nada", "nada@iwish.com", true, photo)))))
+                .on(MessageType.FRIENDS_LIST_REQUESTS, r -> Response.ok(r.getType(), r.getRequestId(),
+                        new ArrayList<>(List.of(new FriendRequestDto(9, 5, "Sara", "sara@iwish.com", photo)))));
+        FriendsService service = new FriendsService(server);
+        assertArrayEquals(photo, service.listFriends().get(0).avatar());
+        assertArrayEquals(photo, service.listFriendRequests().get(0).avatar());
     }
 
     @Test
