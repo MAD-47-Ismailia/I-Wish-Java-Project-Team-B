@@ -1,14 +1,18 @@
 package iwish.client.features.friends.presentation;
 
+import iwish.client.core.event.EventBus;
 import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.ChatRoomArgs;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.navigation.ScreenLifecycle;
 import iwish.client.core.presentation.Motion;
 import iwish.client.features.friends.application.Friend;
 import iwish.client.features.friends.application.FriendsService;
+import iwish.common.protocol.MessageType;
 import java.util.List;
 import java.util.Objects;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -16,11 +20,13 @@ import javafx.scene.control.ListView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 
-public final class HomeController {
+public final class HomeController implements ScreenLifecycle {
 
     private final Navigator navigator;
     private final FriendsService friendsService;
+    private final EventBus eventBus;
     private final HomeState state = new HomeState();
+    private Runnable presenceChangedUnsub;
 
     @FXML
     private Label friendCountLabel;
@@ -37,9 +43,10 @@ public final class HomeController {
     @FXML
     private Label errorLabel;
 
-    public HomeController(Navigator navigator, FriendsService friendsService) {
+    public HomeController(Navigator navigator, FriendsService friendsService, EventBus eventBus) {
         this.navigator = Objects.requireNonNull(navigator, "navigator");
         this.friendsService = Objects.requireNonNull(friendsService, "friendsService");
+        this.eventBus = eventBus;
     }
 
     @FXML
@@ -63,7 +70,25 @@ public final class HomeController {
                 state.pendingRequestCountProperty().map(count -> state.pendingRequestsText()));
         errorLabel.textProperty().bind(state.errorProperty());
         Motion.enterCard(onlineFriendsListView.getParent());
+        subscribeToPresence();
         refresh();
+    }
+
+    @Override
+    public void onLeave() {
+        if (presenceChangedUnsub != null) {
+            presenceChangedUnsub.run();
+            presenceChangedUnsub = null;
+        }
+    }
+
+    private void subscribeToPresence() {
+        onLeave();
+        if (eventBus == null) {
+            return;
+        }
+        presenceChangedUnsub = eventBus.subscribe(MessageType.EVENT_PRESENCE_CHANGED,
+                event -> Platform.runLater(this::refresh));
     }
 
     private void openSelectedFriendChat() {

@@ -27,6 +27,22 @@ public final class FriendsState {
         friends.setAll(newFriends);
     }
 
+    public Friend setOnline(int userId, boolean online) {
+        for (int i = 0; i < friends.size(); i++) {
+            Friend current = friends.get(i);
+            if (current.userId() == userId) {
+                if (current.online() == online) {
+                    return null;
+                }
+                Friend updated = new Friend(
+                        current.userId(), current.displayName(), current.email(), online, current.avatar());
+                friends.set(i, updated);
+                return updated;
+            }
+        }
+        return null;
+    }
+
     public long onlineCount() {
         return friends.stream().filter(Friend::online).count();
     }
