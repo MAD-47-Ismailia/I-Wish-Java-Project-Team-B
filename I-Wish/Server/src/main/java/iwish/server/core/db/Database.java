@@ -102,6 +102,11 @@ public final class Database {
                 st.execute("ALTER TABLE USERS ADD COLUMN BIRTH_DATE DATE");
             }
         }
+        if (!hasColumn(meta, "USERS", "ROLE")) {
+            try (Statement st = conn.createStatement()) {
+                st.execute("ALTER TABLE USERS ADD COLUMN ROLE VARCHAR(10) NOT NULL DEFAULT 'USER'");
+            }
+        }
     }
 
     private static boolean hasColumn(DatabaseMetaData meta, String tableName, String columnName) throws SQLException {

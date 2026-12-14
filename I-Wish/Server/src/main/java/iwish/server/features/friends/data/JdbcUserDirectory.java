@@ -20,15 +20,15 @@ import java.util.stream.Collectors;
 
 public final class JdbcUserDirectory implements UserDirectory {
     private static final String ACTIVE = "IS_ACTIVE = TRUE AND DELETED_AT IS NULL";
-
+    private static final String REGULAR_USER = ACTIVE + " AND ROLE = 'USER'";
     private static final String EXISTS =
-            "SELECT 1 FROM USERS WHERE USER_ID = ? AND " + ACTIVE;
+                        "SELECT 1 FROM USERS WHERE USER_ID = ? AND " + REGULAR_USER;
 
     private static final String PROFILES_PREFIX =
             "SELECT USER_ID, USERNAME, FULL_NAME, AVATAR_URL, EMAIL FROM USERS WHERE " + ACTIVE + " AND USER_ID IN (";
 
     private static final String ID_BY_EMAIL =
-            "SELECT USER_ID FROM USERS WHERE EMAIL = ? AND " + ACTIVE;
+            "SELECT USER_ID FROM USERS WHERE EMAIL = ? AND " + REGULAR_USER;
     private final Supplier<Connection> connections;
 
     public JdbcUserDirectory(Supplier<Connection> connections) {

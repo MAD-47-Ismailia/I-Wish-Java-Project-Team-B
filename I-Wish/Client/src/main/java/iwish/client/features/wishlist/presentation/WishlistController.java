@@ -114,9 +114,7 @@ public final class WishlistController {
                     state.busyProperty().set(false);
                     state.setItems(result.items());
                     WishlistUiSupport.toggleEmptyState(emptyBox, wishlistScroll, result.items().isEmpty());
-                    state.setSuccess(result.removed() > 0
-                            ? "Cleared " + result.removed() + " item(s)."
-                            : "No unbought items to clear.");
+                    state.setSuccess(WishlistUiSupport.clearedMessage(result.removed(), result.items().size()));
                 },
                 error -> {
                     state.busyProperty().set(false);

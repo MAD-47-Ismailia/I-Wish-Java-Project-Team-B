@@ -23,6 +23,12 @@ public final class AddFriendState {
         email.set("");
     }
 
+    public void showNowFriends(String friendEmail) {
+        error.set("");
+        info.set(friendEmail + " had already sent you a request. You are now friends.");
+        email.set("");
+    }
+
     public StringProperty emailProperty() {
         return email;
     }

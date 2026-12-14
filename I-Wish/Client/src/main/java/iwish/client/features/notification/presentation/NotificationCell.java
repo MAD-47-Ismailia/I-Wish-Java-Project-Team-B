@@ -72,6 +72,9 @@ public final class NotificationCell extends ListCell<Notification> {
         messageLabel.setText(item.getMessage());
         metaLabel.setText(read ? "Read" : "Unread");
         actionButton.setText(actionFor(item.getType()));
+        boolean actionable = NotificationActions.hasAction(item.getType());
+        actionButton.setVisible(actionable);
+        actionButton.setManaged(actionable);
         markReadButton.setText(read ? "Read" : "Mark as Read");
         markReadButton.setDisable(read);
         card.getStyleClass().setAll("notification-card");
@@ -95,7 +98,6 @@ public final class NotificationCell extends ListCell<Notification> {
             case "FRIEND_ACCEPTED" -> "View Friends";
             case "GIFT_COMPLETED" -> "Upload Video";
             case "GIFT_RECEIVED" -> "View Gift";
-            case "CONTRIBUTION_REFUNDED" -> "View Refund";
             case "CHAT_MESSAGE" -> "Open Chat";
             default -> "Open";
         };

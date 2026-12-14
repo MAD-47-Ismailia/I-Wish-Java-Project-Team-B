@@ -56,12 +56,15 @@ public final class AddFriendController {
         state.busyProperty().set(true);
         BackgroundTask.run("friends-send-request",
                 () -> {
-                    friendsService.sendFriendRequest(email);
-                    return email;
+                    return friendsService.sendFriendRequest(email);
                 },
-                sentTo -> {
+                nowFriends -> {
                     state.busyProperty().set(false);
-                    state.showSent(sentTo);
+                    if (nowFriends) {
+                        state.showNowFriends(email);
+                    } else {
+                        state.showSent(email);
+                    }
                 },
                 failure -> {
                     state.busyProperty().set(false);
