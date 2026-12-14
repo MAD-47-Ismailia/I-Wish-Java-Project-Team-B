@@ -26,15 +26,22 @@ import iwish.server.features.wishlist.api.WishlistApi;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class VideoModule {
+    private static final long CLEANUP_INTERVAL_MINUTES = 1L;
+
     private final StartVideoUseCase startVideo;
     private final UploadVideoChunkUseCase uploadChunk;
     private final FinishVideoUseCase finishVideo;
     private final DownloadVideoUseCase downloadVideo;
+    private final ScheduledExecutorService cleanupExecutor;
 
     public VideoModule(
             TransactionRunner tx,
@@ -50,15 +57,45 @@ public class VideoModule {
 
         VideoStorage storage = createStorage(uploadsDirectory);
         VideoRepository videoRepository = new JdbcVideoRepository(new TransactionConnection(tx));
-        UploadSessionStore sessionStore = new InMemoryUploadSessionStore();
+        UploadSessionStore store = new InMemoryUploadSessionStore(
+                Clock.systemUTC(),
+                InMemoryUploadSessionStore.DEFAULT_IDLE_TIMEOUT,
+                session -> deleteTempQuietly(storage, session.getUploadId()));
         VideoTransactionRunner videoTx = tx::inTransaction;
         ContributorLookup contributorLookup = new ContributionApiLookup(contributionApi);
 
-        this.startVideo = new StartVideoUseCase(wishlistApi, contributorLookup, videoRepository, sessionStore, videoTx);
-        this.uploadChunk = new UploadVideoChunkUseCase(sessionStore, storage);
+        this.startVideo = new StartVideoUseCase(wishlistApi, contributorLookup, videoRepository, store, videoTx);
+        this.uploadChunk = new UploadVideoChunkUseCase(store, storage);
         this.finishVideo = new FinishVideoUseCase(
-                sessionStore, storage, wishlistApi, videoRepository, notificationApi::saveGiftReceived, videoTx);
+                store, storage, wishlistApi, videoRepository, notificationApi::saveGiftReceived, videoTx);
         this.downloadVideo = new DownloadVideoUseCase(videoRepository, wishlistApi, contributorLookup, storage, videoTx);
+        this.cleanupExecutor = startCleanupScheduler(store);
+    }
+
+    public void shutdown() {
+        cleanupExecutor.shutdownNow();
+    }
+
+    private static ScheduledExecutorService startCleanupScheduler(UploadSessionStore store) {
+        ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "video-upload-cleanup");
+            thread.setDaemon(true);
+            return thread;
+        });
+        executor.scheduleAtFixedRate(() -> {
+            try {
+                store.purgeExpired();
+            } catch (RuntimeException ignored) {
+            }
+        }, CLEANUP_INTERVAL_MINUTES, CLEANUP_INTERVAL_MINUTES, TimeUnit.MINUTES);
+        return executor;
+    }
+
+    private static void deleteTempQuietly(VideoStorage storage, String uploadId) {
+        try {
+            storage.deleteTemp(uploadId);
+        } catch (IOException ignored) {
+        }
     }
 
     public void register(RequestDispatcher dispatcher) {

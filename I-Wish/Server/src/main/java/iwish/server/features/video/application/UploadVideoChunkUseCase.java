@@ -25,8 +25,12 @@ public final class UploadVideoChunkUseCase {
             throw new VideoException(VideoError.NOT_ALLOWED, "Upload session belongs to another user.");
         }
         synchronized (session) {
+            if (session.isClosed()) {
+                throw new VideoException(VideoError.UPLOAD_NOT_FOUND);
+            }
             try {
                 session.acceptedChunk(chunkIndex, data);
+                session.touch(sessionStore.currentInstant());
                 videoStorage.appendTempChunk(uploadId, data);
             } catch (IllegalArgumentException | IllegalStateException invalidChunk) {
                 throw new VideoException(VideoError.INVALID_CHUNK, invalidChunk.getMessage());

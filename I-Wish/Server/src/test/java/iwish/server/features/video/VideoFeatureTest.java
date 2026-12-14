@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.util.List;
+import java.util.stream.Stream;
+
 import iwish.common.protocol.ErrorCode;
 import iwish.common.protocol.MessageType;
 import iwish.common.protocol.Request;
@@ -51,6 +55,7 @@ class VideoFeatureTest {
     private SessionRegistry sessions;
     private WishlistApi wishlistApi;
     private NotificationModule notificationModule;
+    private VideoModule videoModule;
 
     @BeforeEach
     void setUp() {
@@ -63,16 +68,20 @@ class VideoFeatureTest {
 
         wishlistApi = new WishlistApiImpl(new JdbcWishItemRepository(connections));
         notificationModule = new NotificationModule(tx);
-        new VideoModule(
+        videoModule = new VideoModule(
                 tx,
                 wishlistApi,
                 new ContributionApiImpl(new JdbcContributionRepository(connections)),
                 notificationModule.getApi(),
-                tempDir.resolve("uploads")).register(dispatcher);
+                tempDir.resolve("uploads"));
+        videoModule.register(dispatcher);
     }
 
     @AfterEach
     void tearDown() {
+        if (videoModule != null) {
+            videoModule.shutdown();
+        }
         database.shutdown();
     }
 
@@ -196,6 +205,44 @@ class VideoFeatureTest {
         Response dlResp = call(2, MessageType.VIDEO_DOWNLOAD, DownloadVideoRequest.forCompletion(completionId, 0));
         assertTrue(dlResp.isSuccess(), String.valueOf(dlResp));
         assertArrayEquals(mp4, ((VideoChunkData) dlResp.getPayload()).getData());
+    }
+
+    @Test
+    void repeatedStartsForSameUserAndItem_replaceSessionAndCleanTempFiles() throws Exception {
+        markWishItemFunded(1);
+        byte[] mp4 = createSampleMp4(64);
+        byte[] partial = Arrays.copyOfRange(mp4, 0, 16);
+
+        String firstUploadId = null;
+        String latestUploadId = null;
+        for (int i = 0; i < 22; i++) {
+            Response start = call(5, MessageType.VIDEO_START, new StartVideoRequest(1, mp4.length));
+            assertTrue(start.isSuccess(), String.valueOf(start));
+            String uploadId = (String) start.getPayload();
+            if (firstUploadId == null) {
+                firstUploadId = uploadId;
+            }
+            latestUploadId = uploadId;
+            assertTrue(call(5, MessageType.VIDEO_CHUNK, new VideoChunkRequest(uploadId, 0, partial)).isSuccess());
+        }
+
+        Path uploadsDir = tempDir.resolve("uploads");
+        List<Path> partFiles;
+        try (Stream<Path> walk = Files.list(uploadsDir)) {
+            partFiles = walk.filter(path -> path.getFileName().toString().endsWith(".part")).toList();
+        }
+        assertEquals(List.of(uploadsDir.resolve(latestUploadId + ".part")), partFiles);
+        assertEquals(ErrorCode.NOT_FOUND,
+                call(5, MessageType.VIDEO_CHUNK, new VideoChunkRequest(firstUploadId, 1, new byte[] {1, 2})).getError());
+        assertEquals(ErrorCode.NOT_FOUND,
+                call(5, MessageType.VIDEO_FINISH, new FinishVideoRequest(firstUploadId)).getError());
+
+        byte[] rest = Arrays.copyOfRange(mp4, 16, mp4.length);
+        assertTrue(call(5, MessageType.VIDEO_CHUNK, new VideoChunkRequest(latestUploadId, 1, rest)).isSuccess());
+        assertTrue(call(5, MessageType.VIDEO_FINISH, new FinishVideoRequest(latestUploadId)).isSuccess());
+        try (Stream<Path> walk = Files.list(uploadsDir)) {
+            assertEquals(0, walk.filter(path -> path.getFileName().toString().endsWith(".part")).count());
+        }
     }
 
     private void markWishItemFunded(int wishItemId) {
