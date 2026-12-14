@@ -10,12 +10,17 @@
 
 <VBox styleClass="page" stylesheets="@../../../styles/chat.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.chat.presentation.ChatListController">
    <children>
-      <VBox spacing="4.0">
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
          <children>
-            <Label styleClass="page-title" text="Chats" />
-            <Label styleClass="page-breadcrumb" text="i-Wish Desktop / Chats" />
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="page-title" text="Chats" />
+                  <Label styleClass="page-breadcrumb" text="i-Wish Desktop / Chats" />
+               </children>
+            </VBox>
+            <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" />
          </children>
-      </VBox>
+      </HBox>
       <VBox styleClass="conversation-panel" VBox.vgrow="ALWAYS">
          <children>
             <HBox alignment="CENTER_LEFT">

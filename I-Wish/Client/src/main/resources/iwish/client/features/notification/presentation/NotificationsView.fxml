@@ -9,12 +9,17 @@
 
 <VBox styleClass="page" stylesheets="@../../../styles/notification.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.notification.presentation.NotificationsController">
    <children>
-      <VBox spacing="4.0">
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
          <children>
-            <Label styleClass="page-title" text="Notifications" />
-            <Label styleClass="page-breadcrumb" text="i-Wish Desktop / Notifications" />
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="page-title" text="Notifications" />
+                  <Label styleClass="page-breadcrumb" text="i-Wish Desktop / Notifications" />
+               </children>
+            </VBox>
+            <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" />
          </children>
-      </VBox>
+      </HBox>
       <VBox styleClass="primary-panel" VBox.vgrow="ALWAYS">
          <children>
             <VBox spacing="4.0">
