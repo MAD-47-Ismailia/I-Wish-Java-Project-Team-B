@@ -7,6 +7,7 @@ import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.navigation.ScreenLifecycle;
 import iwish.client.core.presentation.AvatarView;
+import iwish.client.core.presentation.DialogStyle;
 import iwish.client.core.presentation.Motion;
 import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.friends.application.Friend;
@@ -15,13 +16,17 @@ import iwish.common.chat.PresenceChange;
 import iwish.common.protocol.MessageType;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.control.TextField;
@@ -41,6 +46,9 @@ public final class FriendsController implements ScreenLifecycle {
     private Runnable presenceChangedUnsub;
     private final FriendsState state = new FriendsState();
     private final ObjectProperty<Friend> selectedFriend = new SimpleObjectProperty<>();
+
+    @FXML
+    private VBox pageRoot;
 
     @FXML
     private TextField searchField;
@@ -177,7 +185,18 @@ public final class FriendsController implements ScreenLifecycle {
     @FXML
     private void onRemoveButtonClicked(ActionEvent event) {
         Friend friend = selectedFriend.get();
-        if (friend == null) {
+        if (friend == null || state.busyProperty().get()) {
+            return;
+        }
+        Alert alert = DialogStyle.confirmation(
+                pageRoot,
+                "Remove Friend",
+                "Remove \"" + friend.displayName() + "\" from your friends?",
+                "You will no longer see each other's wish lists, and any active contributions between you will be refunded.",
+                "Remove",
+                true);
+        Optional<ButtonType> choice = alert.showAndWait();
+        if (choice.isEmpty() || choice.get().getButtonData() != ButtonBar.ButtonData.OK_DONE) {
             return;
         }
         state.busyProperty().set(true);
