@@ -82,6 +82,20 @@ public class JdbcNotificationRepository implements NotificationRepository {
     }
 
     @Override
+    public boolean existsForRecipient(long notificationId, int recipientId) {
+        String sql = "SELECT 1 FROM NOTIFICATIONS WHERE NOTIFICATION_ID = ? AND RECIPIENT_ID = ?";
+        try (PreparedStatement ps = connections.get().prepareStatement(sql)) {
+            ps.setLong(1, notificationId);
+            ps.setInt(2, recipientId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new NotificationStorageException("Failed to look up notification", e);
+        }
+    }
+
+    @Override
     public int markAllReadByRecipientId(int recipientId) {
         String sql = "UPDATE NOTIFICATIONS SET IS_READ = TRUE, READ_AT = CURRENT_TIMESTAMP "
                    + "WHERE RECIPIENT_ID = ? AND IS_READ = FALSE";

@@ -8,6 +8,7 @@ import iwish.server.core.net.ClientHandler;
 import iwish.server.core.net.RequestHandler;
 import iwish.server.features.notification.application.MarkReadUseCase;
 import iwish.server.features.notification.domain.InvalidNotificationIdException;
+import iwish.server.features.notification.domain.NotificationNotFoundException;
 
 public class MarkReadHandler implements RequestHandler {
     private final MarkReadUseCase useCase;
@@ -34,6 +35,9 @@ public class MarkReadHandler implements RequestHandler {
                 changed = 0;
             }
             return Response.ok(request.getType(), request.getRequestId(), changed);
+        } catch (NotificationNotFoundException e) {
+            return Response.error(request.getType(), request.getRequestId(),
+                    ErrorCode.NOT_FOUND, "Notification not found");
         } catch (InvalidNotificationIdException e) {
             return Response.error(request.getType(), request.getRequestId(),
                     ErrorCode.VALIDATION_FAILED, e.getMessage());
