@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -172,21 +173,24 @@ public class JdbcChatRoomRepository implements ChatRoomRepository {
 
     @Override
     public void markRead(int roomId, int userId) {
-        String update = "UPDATE chat_room_members SET last_read_at = CURRENT_TIMESTAMP "
+        String update = "UPDATE chat_room_members SET last_read_at = ? "
                       + "WHERE chat_room_id = ? AND user_id = ?";
         String insert = "INSERT INTO chat_room_members (chat_room_id, user_id, last_read_at) "
-                      + "VALUES (?, ?, CURRENT_TIMESTAMP)";
+                      + "VALUES (?, ?, ?)";
         try {
+            Timestamp readUpTo = RoomClock.readMarker(connections.get(), roomId);
             int changed;
             try (PreparedStatement ps = connections.get().prepareStatement(update)) {
-                ps.setInt(1, roomId);
-                ps.setInt(2, userId);
+                ps.setTimestamp(1, readUpTo);
+                ps.setInt(2, roomId);
+                ps.setInt(3, userId);
                 changed = ps.executeUpdate();
             }
             if (changed == 0) {
                 try (PreparedStatement ps = connections.get().prepareStatement(insert)) {
                     ps.setInt(1, roomId);
                     ps.setInt(2, userId);
+                    ps.setTimestamp(3, readUpTo);
                     ps.executeUpdate();
                 }
             }

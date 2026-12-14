@@ -21,11 +21,12 @@ public class JdbcMessageRepository implements MessageRepository {
 
     @Override
     public ChatMessage insert(int roomId, int senderId, String body) {
-        String sql = "INSERT INTO messages (chat_room_id, sender_id, body) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO messages (chat_room_id, sender_id, body, sent_at) VALUES (?, ?, ?, ?)";
         try (PreparedStatement ps = connections.get().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, roomId);
             ps.setInt(2, senderId);
             ps.setString(3, body);
+            ps.setTimestamp(4, RoomClock.nextSentAt(connections.get(), roomId));
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (!keys.next()) throw new IllegalStateException("No message_id returned");
