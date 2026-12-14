@@ -36,7 +36,7 @@ public final class FriendsService {
         List<Friend> friends = new ArrayList<>();
         for (Object item : readList(send(MessageType.FRIENDS_LIST, null), MSG_SERVER_ERROR)) {
             if (item instanceof FriendDto dto) {
-                friends.add(new Friend(dto.userId(), dto.fullName(), dto.email(), dto.online()));
+                friends.add(new Friend(dto.userId(), dto.fullName(), dto.email(), dto.online(), dto.avatar()));
             }
         }
         return friends;
@@ -46,7 +46,7 @@ public final class FriendsService {
         List<FriendRequest> requests = new ArrayList<>();
         for (Object item : readList(send(MessageType.FRIENDS_LIST_REQUESTS, null), MSG_SERVER_ERROR)) {
             if (item instanceof FriendRequestDto dto) {
-                requests.add(new FriendRequest(dto.friendshipId(), dto.fromUserId(), dto.fullName(), dto.email()));
+                requests.add(new FriendRequest(dto.friendshipId(), dto.fromUserId(), dto.fullName(), dto.email(), dto.avatar()));
             }
         }
         return requests;
