@@ -44,6 +44,12 @@ public final class SendVideoController implements NavigationAware<VideoScreenArg
     private Label fileLabel;
 
     @FXML
+    private Label progressStageLabel;
+
+    @FXML
+    private Label progressPercentLabel;
+
+    @FXML
     private ProgressBar uploadProgressBar;
 
     @FXML
@@ -65,8 +71,21 @@ public final class SendVideoController implements NavigationAware<VideoScreenArg
         itemTitleLabel.textProperty().bind(state.itemTitleProperty());
         fileLabel.textProperty().bind(state.fileDescriptionProperty());
         uploadProgressBar.progressProperty().bind(state.progressProperty());
-        uploadProgressBar.visibleProperty().bind(state.busyProperty().or(state.uploadedProperty()));
-        uploadProgressBar.managedProperty().bind(state.busyProperty().or(state.uploadedProperty()));
+        if (progressStageLabel != null) {
+            progressStageLabel.textProperty().bind(state.progressDetailProperty());
+        }
+        if (progressPercentLabel != null) {
+            progressPercentLabel.textProperty().bind(state.progressPercentProperty());
+        }
+        state.uploadedProperty().addListener((obs, wasUploaded, nowUploaded) -> {
+            if (Boolean.TRUE.equals(nowUploaded)) {
+                if (!uploadProgressBar.getStyleClass().contains("upload-complete")) {
+                    uploadProgressBar.getStyleClass().add("upload-complete");
+                }
+            } else {
+                uploadProgressBar.getStyleClass().remove("upload-complete");
+            }
+        });
         errorLabel.textProperty().bind(state.errorTextProperty());
         statusLabel.textProperty().bind(state.statusTextProperty());
 
@@ -119,24 +138,16 @@ public final class SendVideoController implements NavigationAware<VideoScreenArg
         if (target == null || file == null || state.busyProperty().get() || state.uploadedProperty().get()) {
             return;
         }
-        state.busyProperty().set(true);
-        state.errorTextProperty().set("");
-        state.statusTextProperty().set("Uploading gift video...");
-        state.progressProperty().set(0.0);
+        state.startUpload();
 
         BackgroundTask.run("video-upload",
                 () -> videoService.uploadVideo(target, file, progress ->
-                        Platform.runLater(() -> state.progressProperty().set(progress))),
+                        Platform.runLater(() -> state.updateUploadProgress(progress))),
                 videoId -> {
-                    state.busyProperty().set(false);
                     state.markUploaded("Gift video sent! Thank you for making their wish special.");
                     navigator.playConfetti();
                 },
-                error -> {
-                    state.busyProperty().set(false);
-                    state.statusTextProperty().set("");
-                    state.errorTextProperty().set(extractMessage(error, "Could not upload the gift video."));
-                });
+                error -> state.markUploadFailed(extractMessage(error, "Could not upload the gift video.")));
     }
 
     @FXML

@@ -93,6 +93,20 @@ class WishlistServiceTest {
     }
 
     @Test
+    void updateWishItem_sendsWishItemIdPriorityAndNote() {
+        FakeTransport transport = FakeTransport.answering(null);
+        WishlistService service = new WishlistService(transport);
+
+        service.updateWishItem(7, 4, "Silver edition");
+
+        assertEquals(MessageType.WISHLIST_UPDATE_ITEM, transport.lastRequest.getType());
+        UpdateWishItemRequest payload = (UpdateWishItemRequest) transport.lastRequest.getPayload();
+        assertEquals(7, payload.getWishItemId());
+        assertEquals(Integer.valueOf(4), payload.getPriority());
+        assertEquals("Silver edition", payload.getNote());
+    }
+
+    @Test
     void deleteWishItem_locked_throwsItemLockedMessage() {
         FakeTransport transport = FakeTransport.failing(ErrorCode.ITEM_LOCKED);
         WishlistService service = new WishlistService(transport);

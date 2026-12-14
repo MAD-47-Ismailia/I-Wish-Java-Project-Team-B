@@ -19,12 +19,21 @@ class SendVideoStateTest {
         Path clip = Path.of("gift.mp4");
         state.setSelectedFile(clip, "1.20 MB");
         assertEquals(clip, state.selectedFileProperty().get());
-        assertEquals("gift.mp4  (1.20 MB)", state.fileDescriptionProperty().get());
+        assertEquals("gift.mp4  (" + "1.20 MB)", state.fileDescriptionProperty().get());
+        assertEquals("0%", state.progressPercentProperty().get());
+        assertEquals("Ready to upload (1.20 MB)", state.progressDetailProperty().get());
         assertEquals("", state.errorTextProperty().get());
+
+        state.startUpload();
+        state.updateUploadProgress(0.5);
+        assertEquals("50%", state.progressPercentProperty().get());
+        assertEquals("Uploading MP4 chunks... 50%", state.progressDetailProperty().get());
 
         state.markUploaded("Sent!");
         assertTrue(state.uploadedProperty().get());
         assertEquals(1.0, state.progressProperty().get(), 0.0001);
+        assertEquals("100%", state.progressPercentProperty().get());
+        assertEquals("Upload complete!", state.progressDetailProperty().get());
         assertEquals("Sent!", state.statusTextProperty().get());
     }
 

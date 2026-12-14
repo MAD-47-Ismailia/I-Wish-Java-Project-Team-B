@@ -23,15 +23,15 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import org.controlsfx.control.GridCell;
-import org.controlsfx.control.GridView;
 
 public final class FriendWishlistController implements NavigationAware<Friend> {
 
@@ -81,7 +81,10 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
     private Label remainingTotalLabel;
 
     @FXML
-    private GridView<FriendWishItem> friendWishlistGridView;
+    private ScrollPane friendWishlistScroll;
+
+    @FXML
+    private FlowPane friendWishlistFlow;
 
     @FXML
     private VBox emptyBox;
@@ -109,9 +112,8 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
             avatarHost.getChildren().setAll(avatarView, presenceDot);
             StackPane.setAlignment(presenceDot, Pos.BOTTOM_RIGHT);
         }
-        WishlistUiSupport.configureGrid(
-                friendWishlistGridView, state.getVisibleItems(), grid -> new FriendWishCardCell());
-        friendWishlistGridView.setCellHeight(FRIEND_CARD_HEIGHT);
+        WishlistUiSupport.configureCardGrid(
+                friendWishlistScroll, friendWishlistFlow, state.getVisibleItems(), this::createFriendWishCard, FRIEND_CARD_HEIGHT);
         WishlistUiSupport.bindStatusLabel(statusLabel, state.statusTextProperty(), state.statusIsErrorProperty());
 
         configureFilters();
@@ -205,7 +207,7 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
                 emptySubtitleLabel.setText("Try selecting another status filter above.");
             }
         }
-        WishlistUiSupport.toggleEmptyState(emptyBox, friendWishlistGridView, empty);
+        WishlistUiSupport.toggleEmptyState(emptyBox, friendWishlistScroll, empty);
     }
 
     @FXML
@@ -244,109 +246,79 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
         }
     }
 
-    private final class FriendWishCardCell extends GridCell<FriendWishItem> {
-        private final Label priorityLabel = new Label();
-        private final Label statusChip = new Label();
-        private final Label nameLabel = new Label();
-        private final Label noteLabel = new Label();
-        private final Label moneyLabel = new Label();
-        private final ProgressBar progressBar = new ProgressBar(0.0);
-        private final Button contributeButton = new Button("Contribute");
-        private final Button videoButton = new Button("Send Video");
-        private final Button secretChatButton = new Button("Secret Chat");
-        private final VBox card = new VBox();
+    private VBox createFriendWishCard(FriendWishItem item) {
+        Label priorityLabel = new Label("Priority " + item.getPriority());
+        priorityLabel.getStyleClass().add("card-chip");
 
-        private FriendWishCardCell() {
-            priorityLabel.getStyleClass().add("card-chip");
-            statusChip.getStyleClass().add("status-chip-open");
-            nameLabel.getStyleClass().add("grid-card-title");
-            nameLabel.setWrapText(true);
-            noteLabel.getStyleClass().add("grid-card-note");
-            noteLabel.setWrapText(true);
-            moneyLabel.getStyleClass().add("contribution-item-money");
-            progressBar.getStyleClass().add("contribution-progress");
-            progressBar.setMaxWidth(Double.MAX_VALUE);
+        Label statusChip = new Label(item.getStatus());
+        WishlistUiSupport.applyStatusChipStyle(statusChip, item.getStatus());
 
-            contributeButton.getStyleClass().addAll("primary-button", "card-action-btn");
-            videoButton.getStyleClass().addAll("primary-button", "card-action-btn");
-            secretChatButton.getStyleClass().addAll("secondary-button", "card-action-btn");
-            Motion.attachButtonEffects(contributeButton);
-            Motion.attachButtonEffects(videoButton);
-            Motion.attachButtonEffects(secretChatButton);
+        Label nameLabel = new Label(item.getProductName());
+        nameLabel.getStyleClass().add("grid-card-title");
+        nameLabel.setWrapText(true);
 
-            contributeButton.setOnAction(event -> openContribute());
-            videoButton.setOnAction(event -> openVideoScreen(getItem()));
-            secretChatButton.setOnAction(event -> openSecretChat(getItem()));
+        String note = item.getNote();
+        Label noteLabel = new Label(note == null || note.isBlank() ? "No note added." : note);
+        noteLabel.getStyleClass().add("grid-card-note");
+        noteLabel.setWrapText(true);
 
-            contributeButton.disableProperty().bind(Bindings.createBooleanBinding(
-                    () -> {
-                        FriendWishItem current = getItem();
-                        return state.busyProperty().get()
-                                || current == null
-                                || !"OPEN".equals(current.getStatus());
-                    },
-                    state.busyProperty(),
-                    itemProperty()));
+        BigDecimal collected = item.getCollected() == null ? BigDecimal.ZERO : item.getCollected();
+        BigDecimal remaining = FriendWishlistState.remainingFor(item);
+        Label moneyLabel = new Label(WishlistUiSupport.formatPrice(collected) + " of "
+                + WishlistUiSupport.formatPrice(item.getTargetPrice())
+                + "  ·  " + WishlistUiSupport.formatPrice(remaining) + " left");
+        moneyLabel.getStyleClass().add("contribution-item-money");
 
-            videoButton.disableProperty().bind(state.busyProperty());
+        ProgressBar progressBar = new ProgressBar(0.0);
+        progressBar.getStyleClass().add("contribution-progress");
+        progressBar.setMaxWidth(Double.MAX_VALUE);
+        Motion.animateProgress(progressBar, FriendWishlistState.progressFor(item));
 
-            secretChatButton.disableProperty().bind(Bindings.createBooleanBinding(
-                    () -> state.busyProperty().get() || getItem() == null || friend == null,
-                    state.busyProperty(),
-                    itemProperty()));
+        String status = item.getStatus();
+        boolean showVideo = "FUNDED".equals(status) || "BOUGHT".equals(status);
 
-            Region topSpacer = new Region();
-            HBox.setHgrow(topSpacer, Priority.ALWAYS);
-            HBox top = new HBox(8, priorityLabel, topSpacer, statusChip);
-            top.setAlignment(Pos.CENTER_LEFT);
+        Button secretChatButton = new Button("Secret Chat");
+        secretChatButton.getStyleClass().addAll("secondary-button", "card-action-btn");
+        Motion.attachButtonEffects(secretChatButton);
+        secretChatButton.setOnAction(event -> openSecretChat(item));
+        secretChatButton.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> state.busyProperty().get() || friend == null,
+                state.busyProperty()));
 
-            Region vSpacer = new Region();
-            VBox.setVgrow(vSpacer, Priority.ALWAYS);
+        Button contributeButton = new Button("Contribute");
+        contributeButton.getStyleClass().addAll("primary-button", "card-action-btn");
+        Motion.attachButtonEffects(contributeButton);
+        contributeButton.setOnAction(event -> openContribute());
+        contributeButton.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> state.busyProperty().get() || !"OPEN".equals(item.getStatus()),
+                state.busyProperty()));
+        contributeButton.setVisible(!showVideo);
+        contributeButton.setManaged(!showVideo);
 
-            Region buttonSpacer = new Region();
-            HBox.setHgrow(buttonSpacer, Priority.ALWAYS);
-            HBox bottom = new HBox(8, buttonSpacer, secretChatButton, contributeButton, videoButton);
-            bottom.setAlignment(Pos.CENTER_LEFT);
+        Button videoButton = new Button("BOUGHT".equals(status) ? "Watch Video" : "Send Video");
+        videoButton.getStyleClass().addAll("primary-button", "card-action-btn");
+        Motion.attachButtonEffects(videoButton);
+        videoButton.setOnAction(event -> openVideoScreen(item));
+        videoButton.disableProperty().bind(state.busyProperty());
+        videoButton.setVisible(showVideo);
+        videoButton.setManaged(showVideo);
 
-            card.getStyleClass().add("grid-card");
-            card.getChildren().addAll(top, nameLabel, noteLabel, vSpacer, moneyLabel, progressBar, bottom);
-            card.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        }
+        Region topSpacer = new Region();
+        HBox.setHgrow(topSpacer, Priority.ALWAYS);
+        HBox top = new HBox(8, priorityLabel, topSpacer, statusChip);
+        top.setAlignment(Pos.CENTER_LEFT);
 
-        @Override
-        protected void updateItem(FriendWishItem item, boolean empty) {
-            super.updateItem(item, empty);
-            if (empty || item == null) {
-                setText(null);
-                setGraphic(null);
-                return;
-            }
-            priorityLabel.setText("Priority " + item.getPriority());
-            statusChip.setText(item.getStatus());
-            WishlistUiSupport.applyStatusChipStyle(statusChip, item.getStatus());
-            nameLabel.setText(item.getProductName());
-            String note = item.getNote();
-            noteLabel.setText(note == null || note.isBlank() ? "No note added." : note);
+        Region vSpacer = new Region();
+        VBox.setVgrow(vSpacer, Priority.ALWAYS);
 
-            BigDecimal collected = item.getCollected() == null ? BigDecimal.ZERO : item.getCollected();
-            BigDecimal remaining = FriendWishlistState.remainingFor(item);
-            moneyLabel.setText(WishlistUiSupport.formatPrice(collected) + " of "
-                    + WishlistUiSupport.formatPrice(item.getTargetPrice())
-                    + "  ·  " + WishlistUiSupport.formatPrice(remaining) + " left");
-            Motion.animateProgress(progressBar, FriendWishlistState.progressFor(item));
+        Region buttonSpacer = new Region();
+        HBox.setHgrow(buttonSpacer, Priority.ALWAYS);
+        HBox bottom = new HBox(8, buttonSpacer, secretChatButton, contributeButton, videoButton);
+        bottom.setAlignment(Pos.CENTER_LEFT);
 
-            String status = item.getStatus();
-            boolean showVideo = "FUNDED".equals(status) || "BOUGHT".equals(status);
-            contributeButton.setVisible(!showVideo);
-            contributeButton.setManaged(!showVideo);
-            videoButton.setVisible(showVideo);
-            videoButton.setManaged(showVideo);
-            if (showVideo) {
-                videoButton.setText("BOUGHT".equals(status) ? "Watch Video" : "Send Video");
-            }
-
-            setText(null);
-            setGraphic(card);
-        }
+        VBox card = new VBox();
+        card.getStyleClass().add("grid-card");
+        card.getChildren().addAll(top, nameLabel, noteLabel, vSpacer, moneyLabel, progressBar, bottom);
+        return card;
     }
 }

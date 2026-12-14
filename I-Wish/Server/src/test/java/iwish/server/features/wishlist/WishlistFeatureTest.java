@@ -95,8 +95,10 @@ class WishlistFeatureTest {
         assertEquals(ErrorCode.NOT_FOUND,
                 call(4, MessageType.WISHLIST_ADD_ITEM, new AddWishItemRequest(9999, 1, null)).getError());
 
-        Response updated = call(4, MessageType.WISHLIST_UPDATE_ITEM, new UpdateWishItemRequest(wishItemId, "Carry-on"));
+        Response updated = call(4, MessageType.WISHLIST_UPDATE_ITEM, new UpdateWishItemRequest(wishItemId, 4, "Carry-on"));
         assertTrue(updated.isSuccess(), String.valueOf(updated));
+        assertEquals(ErrorCode.VALIDATION_FAILED,
+                call(4, MessageType.WISHLIST_UPDATE_ITEM, new UpdateWishItemRequest(wishItemId, 6, "Carry-on")).getError());
         assertEquals(ErrorCode.NOT_FOUND,
                 call(2, MessageType.WISHLIST_UPDATE_ITEM, new UpdateWishItemRequest(wishItemId, "Hack")).getError());
 
@@ -105,6 +107,7 @@ class WishlistFeatureTest {
                 .filter(i -> i.getWishItemId() == wishItemId)
                 .findFirst()
                 .orElseThrow();
+        assertEquals(4, updatedItem.getPriority());
         assertEquals("Carry-on", updatedItem.getNote());
         assertEquals("OPEN", updatedItem.getStatus());
 

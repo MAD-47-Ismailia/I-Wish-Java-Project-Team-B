@@ -127,6 +127,36 @@
     -fx-padding: 0.8em 1em 0.8em 1em;
 }
 
+.video-progress-box {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 0.85em 1em 0.85em 1em;
+}
+
+.upload-progress-bar {
+    -fx-min-height: 14;
+    -fx-pref-height: 14;
+    -fx-max-height: 14;
+}
+
+.upload-progress-bar > .track {
+    -fx-background-color: -color-navigation;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+}
+
+.upload-progress-bar > .bar {
+    -fx-background-color: -color-primary;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+}
+
+.upload-progress-bar.upload-complete > .bar {
+    -fx-background-color: -color-success;
+}
+
 .friend-hero-card {
     -fx-background-color: -color-surface;
     -fx-border-color: -color-border;
@@ -156,4 +186,11 @@
     -fx-background-color: -color-primary;
     -fx-text-fill: -color-on-primary;
     -fx-border-color: -color-primary;
+}
+
+.card-scroll,
+.card-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
 }

@@ -35,7 +35,18 @@
                </children>
             </HBox>
             <Label styleClass="help-text" text="MP4 only • Maximum 20 MB • Uploaded in 64 KB chunks" wrapText="true" />
-            <ProgressBar fx:id="uploadProgressBar" managed="false" maxWidth="Infinity" progress="0.0" styleClass="contribution-progress" visible="false" />
+            <VBox spacing="8.0" styleClass="video-progress-box">
+               <children>
+                  <HBox alignment="CENTER_LEFT" spacing="8.0">
+                     <children>
+                        <Label fx:id="progressStageLabel" styleClass="help-text" text="Choose an MP4 file to upload." HBox.hgrow="ALWAYS" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="progressPercentLabel" styleClass="contribution-item-money" text="0%" />
+                     </children>
+                  </HBox>
+                  <ProgressBar fx:id="uploadProgressBar" maxWidth="Infinity" progress="0.0" styleClass="upload-progress-bar" />
+               </children>
+            </VBox>
             <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
             <Label fx:id="statusLabel" styleClass="success-text" wrapText="true" />
             <Region VBox.vgrow="ALWAYS" />

@@ -17,6 +17,8 @@ public interface WishItemRepository {
 
     boolean updateNote(int wishItemId, int ownerId, String note);
 
+    boolean updateItem(int wishItemId, int ownerId, Integer priority, String note);
+
     boolean hasContributions(int wishItemId);
 
     boolean deleteIfNoContributions(int wishItemId, int ownerId);

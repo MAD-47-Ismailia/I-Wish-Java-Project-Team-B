@@ -62,6 +62,12 @@ public final class WishlistService {
         checkSuccess(response);
     }
 
+    public void updateWishItem(int wishItemId, int priority, String note) {
+        Response response = connection.send(Request.of(
+                MessageType.WISHLIST_UPDATE_ITEM, new UpdateWishItemRequest(wishItemId, priority, note)));
+        checkSuccess(response);
+    }
+
     public void deleteWishItem(int wishItemId) {
         Response response = connection.send(Request.of(
                 MessageType.WISHLIST_DELETE_ITEM, new DeleteWishItemRequest(wishItemId)));

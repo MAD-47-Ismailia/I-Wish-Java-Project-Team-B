@@ -5,6 +5,7 @@ import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.navigation.VideoScreenArgs;
 import iwish.client.core.presentation.Motion;
+import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.wishlist.application.WishlistService;
 import iwish.common.wishlist.MyWishItem;
 import java.util.List;
@@ -20,13 +21,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import org.controlsfx.control.GridCell;
-import org.controlsfx.control.GridView;
 
 public final class WishlistController {
 
@@ -38,7 +38,10 @@ public final class WishlistController {
     private VBox pageRoot;
 
     @FXML
-    private GridView<MyWishItem> wishlistGridView;
+    private ScrollPane wishlistScroll;
+
+    @FXML
+    private FlowPane wishlistFlow;
 
     @FXML
     private VBox emptyBox;
@@ -56,7 +59,12 @@ public final class WishlistController {
 
     @FXML
     private void initialize() {
-        WishlistUiSupport.configureGrid(wishlistGridView, state.getItems(), grid -> new WishlistCardCell());
+        WishlistUiSupport.configureCardGrid(
+                wishlistScroll,
+                wishlistFlow,
+                state.getItems(),
+                this::createWishlistCard,
+                ResponsiveLayout.WISH_CARD_HEIGHT);
         WishlistUiSupport.bindStatusLabel(infoLabel, state.statusTextProperty(), state.statusIsErrorProperty());
         if (clearUnpaidButton != null) {
             clearUnpaidButton.disableProperty().bind(state.busyProperty());
@@ -106,7 +114,7 @@ public final class WishlistController {
                 result -> {
                     state.busyProperty().set(false);
                     state.setItems(result.items());
-                    WishlistUiSupport.toggleEmptyState(emptyBox, wishlistGridView, result.items().isEmpty());
+                    WishlistUiSupport.toggleEmptyState(emptyBox, wishlistScroll, result.items().isEmpty());
                     state.setSuccess(result.removed() > 0
                             ? "Cleared " + result.removed() + " unpaid item(s)."
                             : "No unpaid items to clear.");
@@ -117,29 +125,28 @@ public final class WishlistController {
                 });
     }
 
-    private void editNote(MyWishItem item) {
+    private void editItem(MyWishItem item) {
         if (item == null || state.busyProperty().get()) {
             return;
         }
-        TextInputDialog dialog = WishlistUiSupport.textInputDialog(
+        Optional<WishlistUiSupport.WishItemFormResult> result = WishlistUiSupport.wishItemDialog(
                 pageRoot,
-                "Edit Note",
+                "Edit Wish Item",
                 item.getProductName(),
-                "Note:",
-                item.getNote() == null ? "" : item.getNote(),
-                "Save Note");
-        Optional<String> result = dialog.showAndWait();
+                item.getPriority(),
+                item.getNote(),
+                "Save Changes");
         if (result.isEmpty()) {
             return;
         }
-        String newNote = result.get();
-        runMutation("wishlist-update-note",
+        WishlistUiSupport.WishItemFormResult form = result.get();
+        runMutation("wishlist-update-item",
                 () -> {
-                    wishlistService.updateNote(item.getWishItemId(), newNote);
+                    wishlistService.updateWishItem(item.getWishItemId(), form.priority(), form.note());
                     return wishlistService.listMyWishlist();
                 },
-                items -> "Updated note for \"" + item.getProductName() + "\".",
-                "Could not update note.");
+                items -> "Updated \"" + item.getProductName() + "\" (Priority " + form.priority() + ").",
+                "Could not update wish item.");
     }
 
     private void removeItem(MyWishItem item) {
@@ -185,7 +192,7 @@ public final class WishlistController {
                 items -> {
                     state.busyProperty().set(false);
                     state.setItems(items);
-                    WishlistUiSupport.toggleEmptyState(emptyBox, wishlistGridView, items.isEmpty());
+                    WishlistUiSupport.toggleEmptyState(emptyBox, wishlistScroll, items.isEmpty());
                     state.setSuccess(successMessage.apply(items));
                 },
                 error -> {
@@ -197,93 +204,72 @@ public final class WishlistController {
     private record ClearResult(int removed, List<MyWishItem> items) {
     }
 
-    private final class WishlistCardCell extends GridCell<MyWishItem> {
-        private final Label priorityLabel = new Label();
-        private final Label statusLabel = new Label();
-        private final Label nameLabel = new Label();
-        private final Label priceLabel = new Label();
-        private final Label noteLabel = new Label();
-        private final Button editNoteButton = new Button("Edit Note");
-        private final Button removeButton = new Button("Remove");
-        private final Button watchVideoButton = new Button("Watch Video");
-        private final VBox card = new VBox();
+    private VBox createWishlistCard(MyWishItem item) {
+        Label priorityLabel = new Label("Priority " + item.getPriority());
+        priorityLabel.getStyleClass().add("card-chip");
 
-        private WishlistCardCell() {
-            priorityLabel.getStyleClass().add("card-chip");
-            statusLabel.getStyleClass().add("card-status-chip");
-            nameLabel.getStyleClass().add("grid-card-title");
-            nameLabel.setWrapText(true);
-            priceLabel.getStyleClass().add("grid-card-price");
-            noteLabel.getStyleClass().add("grid-card-note");
-            noteLabel.setWrapText(true);
-            editNoteButton.getStyleClass().addAll("secondary-button", "card-action-btn");
-            removeButton.getStyleClass().addAll("secondary-button", "card-action-btn");
-            watchVideoButton.getStyleClass().addAll("primary-button", "card-action-btn");
-            Motion.attachButtonEffects(editNoteButton);
-            Motion.attachButtonEffects(removeButton);
-            Motion.attachButtonEffects(watchVideoButton);
-            editNoteButton.setOnAction(event -> editNote(getItem()));
-            removeButton.setOnAction(event -> removeItem(getItem()));
-            watchVideoButton.setOnAction(event -> watchVideo(getItem()));
-            watchVideoButton.disableProperty().bind(state.busyProperty());
+        Label statusLabel = new Label(item.getStatus());
+        WishlistUiSupport.applyStatusChipStyle(statusLabel, item.getStatus());
 
-            bindOpenActionDisable(editNoteButton);
-            bindOpenActionDisable(removeButton);
+        Label nameLabel = new Label(item.getProductName());
+        nameLabel.getStyleClass().add("grid-card-title");
+        nameLabel.setWrapText(true);
 
-            Region spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
-            HBox top = new HBox(8, priorityLabel, spacer, statusLabel);
-            top.setAlignment(Pos.CENTER_LEFT);
+        Label priceLabel = new Label(WishlistUiSupport.formatPrice(item.getTargetPrice()));
+        priceLabel.getStyleClass().add("grid-card-price");
 
-            Region vSpacer = new Region();
-            VBox.setVgrow(vSpacer, Priority.ALWAYS);
+        String note = item.getNote();
+        Label noteLabel = new Label(note == null || note.isBlank() ? "No note added." : note);
+        noteLabel.getStyleClass().add("grid-card-note");
+        noteLabel.setWrapText(true);
 
-            Region bottomSpacer = new Region();
-            HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
-            HBox bottom = new HBox(8, priceLabel, bottomSpacer, editNoteButton, removeButton, watchVideoButton);
-            bottom.setAlignment(Pos.CENTER_LEFT);
+        boolean bought = "BOUGHT".equals(item.getStatus());
+        boolean open = "OPEN".equals(item.getStatus());
 
-            card.getStyleClass().add("grid-card");
-            card.getChildren().addAll(top, nameLabel, noteLabel, vSpacer, bottom);
-            card.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
-        }
+        Button editButton = new Button("Edit");
+        editButton.getStyleClass().addAll("secondary-button", "card-action-btn");
+        Motion.attachButtonEffects(editButton);
+        editButton.setOnAction(event -> editItem(item));
+        editButton.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> state.busyProperty().get() || !open,
+                state.busyProperty()));
+        editButton.setVisible(!bought);
+        editButton.setManaged(!bought);
 
-        private void bindOpenActionDisable(Button button) {
-            button.disableProperty().bind(Bindings.createBooleanBinding(
-                    () -> {
-                        MyWishItem current = getItem();
-                        return state.busyProperty().get()
-                                || current == null
-                                || !"OPEN".equals(current.getStatus());
-                    },
-                    state.busyProperty(),
-                    itemProperty()));
-        }
+        Button removeButton = new Button("Remove");
+        removeButton.getStyleClass().addAll("secondary-button", "card-action-btn");
+        Motion.attachButtonEffects(removeButton);
+        removeButton.setOnAction(event -> removeItem(item));
+        removeButton.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> state.busyProperty().get() || !open,
+                state.busyProperty()));
+        removeButton.setVisible(!bought);
+        removeButton.setManaged(!bought);
 
-        @Override
-        protected void updateItem(MyWishItem item, boolean empty) {
-            super.updateItem(item, empty);
-            if (empty || item == null) {
-                setText(null);
-                setGraphic(null);
-                return;
-            }
-            priorityLabel.setText("Priority " + item.getPriority());
-            statusLabel.setText(item.getStatus());
-            WishlistUiSupport.applyStatusChipStyle(statusLabel, item.getStatus());
-            nameLabel.setText(item.getProductName());
-            priceLabel.setText(WishlistUiSupport.formatPrice(item.getTargetPrice()));
-            String note = item.getNote();
-            noteLabel.setText(note == null || note.isBlank() ? "No note added." : note);
-            boolean bought = "BOUGHT".equals(item.getStatus());
-            editNoteButton.setVisible(!bought);
-            editNoteButton.setManaged(!bought);
-            removeButton.setVisible(!bought);
-            removeButton.setManaged(!bought);
-            watchVideoButton.setVisible(bought);
-            watchVideoButton.setManaged(bought);
-            setText(null);
-            setGraphic(card);
-        }
+        Button watchVideoButton = new Button("Watch Video");
+        watchVideoButton.getStyleClass().addAll("primary-button", "card-action-btn");
+        Motion.attachButtonEffects(watchVideoButton);
+        watchVideoButton.setOnAction(event -> watchVideo(item));
+        watchVideoButton.disableProperty().bind(state.busyProperty());
+        watchVideoButton.setVisible(bought);
+        watchVideoButton.setManaged(bought);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox top = new HBox(8, priorityLabel, spacer, statusLabel);
+        top.setAlignment(Pos.CENTER_LEFT);
+
+        Region vSpacer = new Region();
+        VBox.setVgrow(vSpacer, Priority.ALWAYS);
+
+        Region bottomSpacer = new Region();
+        HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
+        HBox bottom = new HBox(8, priceLabel, bottomSpacer, editButton, removeButton, watchVideoButton);
+        bottom.setAlignment(Pos.CENTER_LEFT);
+
+        VBox card = new VBox();
+        card.getStyleClass().add("grid-card");
+        card.getChildren().addAll(top, nameLabel, noteLabel, vSpacer, bottom);
+        return card;
     }
 }

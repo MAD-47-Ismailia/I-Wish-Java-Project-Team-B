@@ -17,6 +17,7 @@ import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Bounds;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
@@ -91,6 +92,7 @@ public final class VideoPlayerController implements NavigationAware<VideoScreenA
         loadingBox.managedProperty().bind(state.loadingProperty());
         errorBox.visibleProperty().bind(state.errorTextProperty().isNotEmpty());
         errorBox.managedProperty().bind(state.errorTextProperty().isNotEmpty());
+        mediaView.setManaged(false);
         mediaView.visibleProperty().bind(state.readyProperty());
 
         playPauseButton.disableProperty().bind(state.readyProperty().not());
@@ -100,8 +102,11 @@ public final class VideoPlayerController implements NavigationAware<VideoScreenA
                 Bindings.when(state.playingProperty()).then("Pause").otherwise("Play Celebration Video"));
         muteButton.textProperty().bind(Bindings.when(state.mutedProperty()).then("Unmute").otherwise("Mute"));
 
-        mediaView.fitWidthProperty().bind(Bindings.max(160.0, videoContainer.widthProperty().subtract(24.0)));
-        mediaView.fitHeightProperty().bind(Bindings.max(160.0, videoContainer.heightProperty().subtract(24.0)));
+        mediaView.fitWidthProperty().bind(Bindings.max(160.0, videoContainer.widthProperty().subtract(36.0)));
+        mediaView.fitHeightProperty().bind(Bindings.max(160.0, videoContainer.heightProperty().subtract(36.0)));
+        videoContainer.widthProperty().addListener((obs, oldW, newW) -> centerMediaView());
+        videoContainer.heightProperty().addListener((obs, oldH, newH) -> centerMediaView());
+        mediaView.boundsInLocalProperty().addListener((obs, oldB, newB) -> centerMediaView());
 
         Motion.attachButtonEffects(playPauseButton);
         Motion.attachButtonEffects(muteButton);
@@ -154,13 +159,26 @@ public final class VideoPlayerController implements NavigationAware<VideoScreenA
                 state.playingProperty().set(false);
             });
             player.setOnError(() -> {
-                state.markError("Could not play this gift video.");
+                Throwable mediaError = player.getError();
+                String reason = mediaError != null && mediaError.getMessage() != null && !mediaError.getMessage().isBlank()
+                        ? "Could not play this gift video: " + mediaError.getMessage()
+                        : "Could not play this gift video.";
+                state.markError(reason);
                 disposePlayerOnly();
             });
         } catch (RuntimeException ex) {
             state.markError("Could not play this gift video.");
             disposePlayerAndTempFile();
         }
+    }
+
+    private void centerMediaView() {
+        if (mediaView == null || videoContainer == null) {
+            return;
+        }
+        Bounds bounds = mediaView.getBoundsInLocal();
+        mediaView.setLayoutX(Math.max(16.0, (videoContainer.getWidth() - bounds.getWidth()) / 2.0));
+        mediaView.setLayoutY(Math.max(16.0, (videoContainer.getHeight() - bounds.getHeight()) / 2.0));
     }
 
     @FXML
