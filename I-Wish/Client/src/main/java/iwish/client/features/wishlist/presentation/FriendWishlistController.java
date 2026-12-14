@@ -1,20 +1,25 @@
 package iwish.client.features.wishlist.presentation;
 
+import iwish.client.core.event.EventBus;
 import iwish.client.core.navigation.BackgroundTask;
 import iwish.client.core.navigation.ChatRoomArgs;
 import iwish.client.core.navigation.NavigationAware;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
+import iwish.client.core.navigation.ScreenLifecycle;
 import iwish.client.core.navigation.VideoScreenArgs;
 import iwish.client.core.presentation.AvatarView;
 import iwish.client.core.presentation.Motion;
 import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.features.friends.application.Friend;
 import iwish.client.features.wishlist.application.WishlistService;
+import iwish.common.chat.PresenceChange;
+import iwish.common.protocol.MessageType;
 import iwish.common.wishlist.FriendWishItem;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
@@ -33,12 +38,14 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-public final class FriendWishlistController implements NavigationAware<Friend> {
+public final class FriendWishlistController implements NavigationAware<Friend>, ScreenLifecycle {
 
     private static final double FRIEND_CARD_HEIGHT = 212.0;
 
     private final Navigator navigator;
     private final WishlistService wishlistService;
+    private final EventBus eventBus;
+    private Runnable presenceChangedUnsub;
     private final FriendWishlistState state = new FriendWishlistState();
     private final AvatarView avatarView = new AvatarView(ResponsiveLayout.AVATAR_MEDIUM);
     private final Label presenceDot = new Label();
@@ -101,9 +108,10 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
     @FXML
     private Label statusLabel;
 
-    public FriendWishlistController(Navigator navigator, WishlistService wishlistService) {
+    public FriendWishlistController(Navigator navigator, WishlistService wishlistService, EventBus eventBus) {
         this.navigator = Objects.requireNonNull(navigator, "navigator");
         this.wishlistService = Objects.requireNonNull(wishlistService, "wishlistService");
+        this.eventBus = eventBus;
     }
 
     @FXML
@@ -161,7 +169,40 @@ public final class FriendWishlistController implements NavigationAware<Friend> {
         friendMetaLabel.setText((friend.online() ? "Online" : "Offline") + " • " + friend.email());
         secrecyLabel.setText("Owner Secrecy Active — " + name
                 + " cannot see contributions, progress, or secret gift chats until a video marks an item Bought.");
+        subscribeToPresence();
         load(friend);
+    }
+
+    @Override
+    public void onLeave() {
+        if (presenceChangedUnsub != null) {
+            presenceChangedUnsub.run();
+            presenceChangedUnsub = null;
+        }
+    }
+
+    private void subscribeToPresence() {
+        onLeave();
+        if (eventBus == null) {
+            return;
+        }
+        presenceChangedUnsub = eventBus.subscribe(MessageType.EVENT_PRESENCE_CHANGED, event -> {
+            if (!(event.getPayload() instanceof PresenceChange change)) {
+                return;
+            }
+            Platform.runLater(() -> applyPresence(change));
+        });
+    }
+
+    private void applyPresence(PresenceChange change) {
+        if (friend == null || friend.userId() != change.getUserId() || friend.online() == change.isOnline()) {
+            return;
+        }
+        friend = new Friend(friend.userId(), friend.displayName(), friend.email(), change.isOnline(), friend.avatar());
+        presenceDot.getStyleClass().setAll(friend.online() ? "presence-dot-online" : "presence-dot-offline");
+        String text = friendMetaLabel.getText() == null ? "" : friendMetaLabel.getText();
+        int cut = text.indexOf(" • ");
+        friendMetaLabel.setText((friend.online() ? "Online" : "Offline") + (cut >= 0 ? text.substring(cut) : ""));
     }
 
     private void load(Friend target) {

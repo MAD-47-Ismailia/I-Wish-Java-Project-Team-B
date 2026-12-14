@@ -783,7 +783,7 @@ public final class Navigator {
             return new CatalogController(this, appContext.getWishlistService());
         }
         if (controllerClass == FriendWishlistController.class) {
-            return new FriendWishlistController(this, appContext.getWishlistService());
+            return new FriendWishlistController(this, appContext.getWishlistService(), appContext.getEventBus());
         }
         if (controllerClass == ChatListController.class) {
             return new ChatListController(this, appContext.getFriendsService(), appContext.getChatService(), appContext.getEventBus());
