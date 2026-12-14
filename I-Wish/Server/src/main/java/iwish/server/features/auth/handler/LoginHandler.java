@@ -32,7 +32,11 @@ public final class LoginHandler implements RequestHandler {
         }
         try {
             User user = authService.login(payload.getEmail(), payload.getPassword());
-            if (session != null) {
+                    if (session != null) {
+                Integer previousUserId = session.getUserId();
+                if (previousUserId != null && previousUserId.intValue() != user.getId()) {
+                    sessionRegistry.remove(previousUserId, session);
+                }
                 session.setAuthenticatedUser(user.getId(), user.getFullName() + " <" + user.getEmail() + ">");
                 sessionRegistry.register(user.getId(), session);
             }
