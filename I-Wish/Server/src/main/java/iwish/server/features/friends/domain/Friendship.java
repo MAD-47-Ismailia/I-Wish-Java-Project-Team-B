@@ -41,6 +41,9 @@ public final class Friendship {
         if (status == FriendshipStatus.PENDING) {
             throw new FriendsException(FriendsError.REQUEST_ALREADY_PENDING);
         }
+        if (status == FriendshipStatus.DECLINED && newRequesterId == requesterId) {
+            throw new FriendsException(FriendsError.REQUEST_DECLINED);
+        }
         this.requesterId = newRequesterId;
         this.status = FriendshipStatus.PENDING;
     }
@@ -61,6 +64,10 @@ public final class Friendship {
             throw new FriendsException(FriendsError.NOT_FRIENDS);
         }
         status = FriendshipStatus.REMOVED;
+    }
+
+    public boolean isPendingFrom(int userId) {
+        return status == FriendshipStatus.PENDING && requesterId == userId;
     }
 
     public boolean isAccepted() {

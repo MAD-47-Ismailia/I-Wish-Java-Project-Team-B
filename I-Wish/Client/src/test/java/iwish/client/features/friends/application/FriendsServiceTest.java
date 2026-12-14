@@ -2,6 +2,7 @@ package iwish.client.features.friends.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import iwish.client.core.network.FakeTransport;
 import iwish.client.core.network.ServiceException;
@@ -50,6 +51,22 @@ class FriendsServiceTest {
         ServiceException error = assertThrows(ServiceException.class,
                 () -> new FriendsService(server).sendFriendRequest("nobody@iwish.com"));
         assertEquals(FriendsService.MSG_NO_SUCH_USER, error.getMessage());
+    }
+
+    @Test
+    void sendFriendRequest_crossedRequest_reportsNowFriends() {
+        FakeTransport server = new FakeTransport().on(MessageType.FRIENDS_SEND_REQUEST,
+                r -> Response.ok(r.getType(), r.getRequestId(), Boolean.TRUE));
+        assertTrue(new FriendsService(server).sendFriendRequest("sara@iwish.com"));
+    }
+
+    @Test
+    void sendFriendRequest_declined_showsServerReason() {
+        FakeTransport server = new FakeTransport().on(MessageType.FRIENDS_SEND_REQUEST,
+                r -> Response.error(r.getType(), r.getRequestId(), ErrorCode.ALREADY_EXISTS, "They declined."));
+        ServiceException error = assertThrows(ServiceException.class,
+                () -> new FriendsService(server).sendFriendRequest("sara@iwish.com"));
+        assertEquals("They declined.", error.getMessage());
     }
 
     @Test

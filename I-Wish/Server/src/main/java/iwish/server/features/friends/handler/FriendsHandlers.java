@@ -20,6 +20,7 @@ import iwish.server.features.friends.application.SendFriendRequestUseCase;
 import iwish.server.features.friends.domain.FriendsError;
 import iwish.server.features.friends.domain.FriendsException;
 import iwish.server.features.friends.domain.UserDirectory;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.function.Supplier;
@@ -81,8 +82,7 @@ public final class FriendsHandlers {
             if (recipientId == session.getUserId()) {
                 throw new FriendsException(FriendsError.SELF_REQUEST);
             }
-            sendRequest.execute(session.getUserId(), recipientId);
-            return null;
+            return sendRequest.execute(session.getUserId(), recipientId) ? Boolean.TRUE : null;
         });
     }
 
@@ -116,9 +116,9 @@ public final class FriendsHandlers {
         });
     }
 
-    private Response run(Request request, Supplier<ArrayList<?>> work) {
+    private Response run(Request request, Supplier<? extends Serializable> work) {
         try {
-            ArrayList<?> result = tx.inTransaction(work);
+            Serializable result = tx.inTransaction(work);
             return result == null
                     ? Response.ok(request.getType(), request.getRequestId())
                     : Response.ok(request.getType(), request.getRequestId(), result);
@@ -138,6 +138,7 @@ public final class FriendsHandlers {
                 return ErrorCode.VALIDATION_FAILED;
             case ALREADY_FRIENDS:
             case REQUEST_ALREADY_PENDING:
+            case REQUEST_DECLINED:
                 return ErrorCode.ALREADY_EXISTS;
             case NOT_FRIENDS:
                 return ErrorCode.NOT_FRIENDS;

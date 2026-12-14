@@ -5,6 +5,7 @@ public enum FriendsError {
     USER_NOT_FOUND("That user does not exist."),
     ALREADY_FRIENDS("You are already friends."),
     REQUEST_ALREADY_PENDING("A friend request between you is already pending."),
+    REQUEST_DECLINED("This person declined your request. They can still send you one."),
     REQUEST_NOT_FOUND("No pending friend request was found."),
     NOT_RECIPIENT("Only the recipient can answer this friend request."),
     NOT_FRIENDS("You are not friends.");
