@@ -25,8 +25,6 @@ import java.util.Objects;
 import java.util.Optional;
 
 public final class ChatService {
-
-    /** How many messages the server returns per page (oldest first). */
     public static final int PAGE_SIZE = 100;
 
     public static final String MSG_ROOM_NOT_FOUND = "This chat is not available.";
@@ -72,7 +70,6 @@ public final class ChatService {
         return messages;
     }
 
-    /** Unread counts and online status of the user's direct chats, one entry per room. */
     public List<ChatRoomSummary> listRoomSummaries() {
         Response response = connection.send(Request.of(MessageType.CHAT_LIST_ROOMS, null));
         checkSuccess(response);
@@ -88,7 +85,6 @@ public final class ChatService {
         return summaries;
     }
 
-    /** Tells the server the user has seen everything in the room. */
     public void markRoomRead(int roomId) {
         Response response = connection.send(Request.of(MessageType.CHAT_MARK_READ, Integer.valueOf(roomId)));
         checkSuccess(response);

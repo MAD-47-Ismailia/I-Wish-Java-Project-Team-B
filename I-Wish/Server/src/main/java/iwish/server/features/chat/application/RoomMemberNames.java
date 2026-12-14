@@ -6,7 +6,6 @@ import iwish.server.features.chat.domain.ChatRoomRepository;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Adds the display names of a room's members, so the client can label each message's sender. */
 final class RoomMemberNames {
     private RoomMemberNames() {
     }

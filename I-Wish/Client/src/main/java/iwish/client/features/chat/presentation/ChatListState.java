@@ -11,7 +11,6 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 
 public final class ChatListState {
-
     private final ObservableList<ChatContact> contacts = FXCollections.observableArrayList();
     private final FilteredList<ChatContact> visibleContacts = new FilteredList<>(contacts);
     private final StringProperty searchText = new SimpleStringProperty("");
@@ -36,7 +35,6 @@ public final class ChatListState {
         return count;
     }
 
-    /** One more unread message from this friend. Returns false if the friend is not in the list. */
     public boolean addUnread(int friendId) {
         for (int i = 0; i < contacts.size(); i++) {
             ChatContact contact = contacts.get(i);
@@ -48,7 +46,6 @@ public final class ChatListState {
         return false;
     }
 
-    /** A friend came online or went offline. Returns false if the friend is not in the list. */
     public boolean setOnline(int friendId, boolean online) {
         for (int i = 0; i < contacts.size(); i++) {
             ChatContact contact = contacts.get(i);

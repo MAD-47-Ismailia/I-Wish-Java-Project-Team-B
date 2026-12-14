@@ -65,7 +65,6 @@ public class NotificationApiImpl implements NotificationApi {
         return new Notification(id, type.name(), message, false, relatedId);
     }
 
-    /** Returns null when the same gift notice was already saved, so nothing is pushed twice. */
     private Notification saveOnce(int recipientId, int completionId, NotificationType type, String message) {
         if (repo.existsByRecipientIdAndCompletionIdAndType(recipientId, completionId, type)) {
             return null;

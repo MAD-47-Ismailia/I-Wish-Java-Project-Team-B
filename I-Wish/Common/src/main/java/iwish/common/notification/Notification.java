@@ -28,9 +28,5 @@ public final class Notification implements Serializable {
     public String getMessage() { return message; }
     public boolean isRead() { return read; }
 
-    /**
-     * The friendship id for friend notices and the gift completion id for gift notices.
-     * Null when the notice has nothing to open (for example a refund).
-     */
     public Long getRelatedId() { return relatedId; }
 }

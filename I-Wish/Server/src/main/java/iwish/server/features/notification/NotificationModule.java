@@ -21,12 +21,10 @@ public class NotificationModule {
     private final ListNotificationsUseCase listNotifications;
     private final MarkReadUseCase markRead;
 
-    /** Saves notifications without pushing them live. */
     public NotificationModule(TransactionRunner tx) {
         this(tx, (NotificationPublisher) null);
     }
 
-    /** Saves notifications and pushes each new one to its recipient when they are online. */
     public NotificationModule(TransactionRunner tx, SessionRegistry sessions) {
         this(tx, new SessionNotificationPublisher(sessions));
     }

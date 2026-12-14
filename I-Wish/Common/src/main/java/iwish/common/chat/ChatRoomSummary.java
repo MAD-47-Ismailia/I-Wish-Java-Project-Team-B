@@ -2,7 +2,6 @@ package iwish.common.chat;
 
 import java.io.Serializable;
 
-/** One direct chat as the chat list needs it: who it is with, what is unread, and if they are online. */
 public final class ChatRoomSummary implements Serializable {
     private static final long serialVersionUID = 1L;
 

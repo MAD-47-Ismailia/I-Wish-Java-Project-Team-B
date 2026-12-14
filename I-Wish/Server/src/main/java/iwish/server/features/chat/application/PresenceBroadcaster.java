@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Set;
 
 public class PresenceBroadcaster implements SessionRegistry.PresenceListener {
-    /** Where a presence change is delivered; the server wraps the session registry. */
     public interface Pusher {
         void push(int recipientId, PresenceChange change);
     }
