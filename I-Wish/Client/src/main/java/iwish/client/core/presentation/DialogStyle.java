@@ -40,6 +40,10 @@ public final class DialogStyle {
         dialog.setResizable(false);
         DialogPane pane = dialog.getDialogPane();
         pane.getStyleClass().add("wishlist-dialog");
+        String wishlistSheet = DialogStyle.class.getResource("/iwish/client/styles/wishlist.css").toExternalForm();
+        if (!pane.getStylesheets().contains(wishlistSheet)) {
+            pane.getStylesheets().add(wishlistSheet);
+        }
         if (ownerRoot != null && ownerRoot.getScene() != null) {
             dialog.initOwner(ownerRoot.getScene().getWindow());
             for (String sheet : ownerRoot.getScene().getStylesheets()) {
