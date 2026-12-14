@@ -535,10 +535,11 @@ public final class ChatRoomController implements NavigationAware<ChatRoomArgs>, 
             return;
         }
         ButtonType leaveOnly = new ButtonType("Leave");
-        ButtonType leaveAndClear = new ButtonType("Leave and clear my history");
+        ButtonType leaveAndClear = new ButtonType("Leave and delete");
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
                 "You will stop receiving messages from this secret chat. "
-                        + "You can join it again later from the friend's wishlist.",
+                        + "You can join it again later from the friend's wishlist. "
+                        + "Leave and delete also removes the messages from your view.",
                 leaveOnly, leaveAndClear, ButtonType.CANCEL);
         alert.setTitle("Leave chat");
         alert.setHeaderText("Leave this secret chat?");

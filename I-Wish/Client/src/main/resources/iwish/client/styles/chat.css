@@ -133,6 +133,17 @@
     -fx-background-color: -color-bubble-mine;
 }
 
+.message-cell:filled:hover .message-card {
+    -fx-cursor: hand;
+}
+
+.message-cell:filled:selected .message-card {
+    -fx-border-color: -color-primary;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(255, 107, 129, 0.35), 8, 0, 0, 2);
+}
+
 .message-meta {
     -fx-font-size: 12px;
     -fx-text-fill: -color-text-secondary;
