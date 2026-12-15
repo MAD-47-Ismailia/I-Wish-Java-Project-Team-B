@@ -1,0 +1,378 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Chat ERD" id="chat-erd-v2">
+    <mxGraphModel dx="1615" dy="802" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=20;fontColor=#000000;whiteSpace=wrap;fontStyle=1;" value="i-Wish - Chat Module ERD (chat_rooms, chat_room_members, messages)" vertex="1">
+          <mxGeometry height="34" width="1200" x="30" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#000000;whiteSpace=wrap;fontStyle=2;" value="Crow&#39;s foot notation. Apache Derby 10.16. Matches schema.sql v2 (JAV-6). users and wish_items belong to other modules and show only their key." vertex="1">
+          <mxGeometry height="20" width="1300" x="30" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="wish_items" parent="1" style="swimlane;fontStyle=1;fontSize=13;align=center;startSize=30;horizontal=1;collapsible=0;resizable=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="wish_items (other module)" vertex="1">
+          <mxGeometry height="52" width="200" x="40" y="156" as="geometry" />
+        </mxCell>
+        <mxCell id="wish_items_r0" parent="wish_items" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="200" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="wish_items_c0_0" parent="wish_items" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="PK" vertex="1">
+          <mxGeometry height="22" width="40" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="wish_items_c0_1" parent="wish_items" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="wish_item_id" vertex="1">
+          <mxGeometry height="22" width="90" x="40" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="wish_items_c0_2" parent="wish_items" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="INTEGER" vertex="1">
+          <mxGeometry height="22" width="70" x="130" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="wish_items_c0_3" parent="wish_items" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="22" x="200" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="users" parent="1" style="swimlane;fontStyle=1;fontSize=13;align=center;startSize=30;horizontal=1;collapsible=0;resizable=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="users (other module)" vertex="1">
+          <mxGeometry height="52" width="200" x="40" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="users_r0" parent="users" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="200" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="users_c0_0" parent="users" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="PK" vertex="1">
+          <mxGeometry height="22" width="40" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="users_c0_1" parent="users" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="user_id" vertex="1">
+          <mxGeometry height="22" width="80" x="40" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="users_c0_2" parent="users" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="INTEGER" vertex="1">
+          <mxGeometry height="22" width="80" x="120" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="users_c0_3" parent="users" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="22" x="200" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms" parent="1" style="swimlane;fontStyle=1;fontSize=13;align=center;startSize=30;horizontal=1;collapsible=0;resizable=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="chat_rooms" vertex="1">
+          <mxGeometry height="184" width="560" x="380" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_r0" parent="chat_rooms" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c0_0" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="PK" vertex="1">
+          <mxGeometry height="22" width="46" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c0_1" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="chat_room_id" vertex="1">
+          <mxGeometry height="22" width="130" x="46" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c0_2" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="INTEGER IDENTITY" vertex="1">
+          <mxGeometry height="22" width="130" x="176" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c0_3" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="generated always" vertex="1">
+          <mxGeometry height="22" width="254" x="306" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_r1" parent="chat_rooms" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c1_0" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="22" width="46" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c1_1" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="type" vertex="1">
+          <mxGeometry height="22" width="130" x="46" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c1_2" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="VARCHAR(12) NN" vertex="1">
+          <mxGeometry height="22" width="130" x="176" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c1_3" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="DIRECT or GIFT_SECRET" vertex="1">
+          <mxGeometry height="22" width="254" x="306" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_r2" parent="chat_rooms" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c2_0" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="FK" vertex="1">
+          <mxGeometry height="22" width="46" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c2_1" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="user_low_id" vertex="1">
+          <mxGeometry height="22" width="130" x="46" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c2_2" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="INTEGER NULL" vertex="1">
+          <mxGeometry height="22" width="130" x="176" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c2_3" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="DIRECT only, smaller id of the pair" vertex="1">
+          <mxGeometry height="22" width="254" x="306" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_r3" parent="chat_rooms" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c3_0" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="FK" vertex="1">
+          <mxGeometry height="22" width="46" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c3_1" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="user_high_id" vertex="1">
+          <mxGeometry height="22" width="130" x="46" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c3_2" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="INTEGER NULL" vertex="1">
+          <mxGeometry height="22" width="130" x="176" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c3_3" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="DIRECT only, larger id of the pair" vertex="1">
+          <mxGeometry height="22" width="254" x="306" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_r4" parent="chat_rooms" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c4_0" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="FK" vertex="1">
+          <mxGeometry height="22" width="46" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c4_1" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="wish_item_id" vertex="1">
+          <mxGeometry height="22" width="130" x="46" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c4_2" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="INTEGER NULL" vertex="1">
+          <mxGeometry height="22" width="130" x="176" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c4_3" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="GIFT_SECRET only, UNIQUE, delete cascade" vertex="1">
+          <mxGeometry height="22" width="254" x="306" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_r5" parent="chat_rooms" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c5_0" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="FK" vertex="1">
+          <mxGeometry height="22" width="46" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c5_1" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="created_by" vertex="1">
+          <mxGeometry height="22" width="130" x="46" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c5_2" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="INTEGER NN" vertex="1">
+          <mxGeometry height="22" width="130" x="176" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c5_3" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="user who created the room" vertex="1">
+          <mxGeometry height="22" width="254" x="306" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_r6" parent="chat_rooms" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="162" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c6_0" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="22" width="46" y="162" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c6_1" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="created_at" vertex="1">
+          <mxGeometry height="22" width="130" x="46" y="162" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c6_2" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="TIMESTAMP NN" vertex="1">
+          <mxGeometry height="22" width="130" x="176" y="162" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_rooms_c6_3" parent="chat_rooms" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="default current timestamp" vertex="1">
+          <mxGeometry height="22" width="254" x="306" y="162" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members" parent="1" style="swimlane;fontStyle=1;fontSize=13;align=center;startSize=30;horizontal=1;collapsible=0;resizable=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="chat_room_members" vertex="1">
+          <mxGeometry height="140" width="560" x="380" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_r0" parent="chat_room_members" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c0_0" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="PK, FK" vertex="1">
+          <mxGeometry height="22" width="60" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c0_1" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="chat_room_id" vertex="1">
+          <mxGeometry height="22" width="130" x="60" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c0_2" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="INTEGER NN" vertex="1">
+          <mxGeometry height="22" width="130" x="190" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c0_3" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="delete cascade" vertex="1">
+          <mxGeometry height="22" width="240" x="320" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_r1" parent="chat_room_members" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c1_0" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="PK, FK" vertex="1">
+          <mxGeometry height="22" width="60" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c1_1" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="user_id" vertex="1">
+          <mxGeometry height="22" width="130" x="60" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c1_2" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="INTEGER NN" vertex="1">
+          <mxGeometry height="22" width="130" x="190" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c1_3" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="member of a GIFT_SECRET room" vertex="1">
+          <mxGeometry height="22" width="240" x="320" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_r2" parent="chat_room_members" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c2_0" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="22" width="60" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c2_1" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="joined_at" vertex="1">
+          <mxGeometry height="22" width="130" x="60" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c2_2" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="TIMESTAMP NN" vertex="1">
+          <mxGeometry height="22" width="130" x="190" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c2_3" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="default current timestamp" vertex="1">
+          <mxGeometry height="22" width="240" x="320" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_r3" parent="chat_room_members" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c3_0" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="22" width="60" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c3_1" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="left_at" vertex="1">
+          <mxGeometry height="22" width="130" x="60" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c3_2" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="TIMESTAMP NULL" vertex="1">
+          <mxGeometry height="22" width="130" x="190" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c3_3" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="must be after joined_at" vertex="1">
+          <mxGeometry height="22" width="240" x="320" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_r4" parent="chat_room_members" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="560" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c4_0" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="22" width="60" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c4_1" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="last_read_at" vertex="1">
+          <mxGeometry height="22" width="130" x="60" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c4_2" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="TIMESTAMP NULL" vertex="1">
+          <mxGeometry height="22" width="130" x="190" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="chat_room_members_c4_3" parent="chat_room_members" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="for unread count" vertex="1">
+          <mxGeometry height="22" width="240" x="320" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="messages" parent="1" style="swimlane;fontStyle=1;fontSize=13;align=center;startSize=30;horizontal=1;collapsible=0;resizable=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;swimlaneFillColor=#FFFFFF;" value="messages" vertex="1">
+          <mxGeometry height="162" width="520" x="1080" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_r0" parent="messages" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="520" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c0_0" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="PK" vertex="1">
+          <mxGeometry height="22" width="46" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c0_1" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="message_id" vertex="1">
+          <mxGeometry height="22" width="120" x="46" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c0_2" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="BIGINT IDENTITY" vertex="1">
+          <mxGeometry height="22" width="130" x="166" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c0_3" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="generated always" vertex="1">
+          <mxGeometry height="22" width="224" x="296" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_r1" parent="messages" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="520" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c1_0" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="FK" vertex="1">
+          <mxGeometry height="22" width="46" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c1_1" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="chat_room_id" vertex="1">
+          <mxGeometry height="22" width="120" x="46" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c1_2" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="INTEGER NN" vertex="1">
+          <mxGeometry height="22" width="130" x="166" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c1_3" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="delete cascade" vertex="1">
+          <mxGeometry height="22" width="224" x="296" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_r2" parent="messages" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="520" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c2_0" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="FK" vertex="1">
+          <mxGeometry height="22" width="46" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c2_1" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="sender_id" vertex="1">
+          <mxGeometry height="22" width="120" x="46" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c2_2" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="INTEGER NN" vertex="1">
+          <mxGeometry height="22" width="130" x="166" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c2_3" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="user who wrote it" vertex="1">
+          <mxGeometry height="22" width="224" x="296" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_r3" parent="messages" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="520" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c3_0" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="22" width="46" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c3_1" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="body" vertex="1">
+          <mxGeometry height="22" width="120" x="46" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c3_2" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="VARCHAR(2000) NN" vertex="1">
+          <mxGeometry height="22" width="130" x="166" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c3_3" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="not blank" vertex="1">
+          <mxGeometry height="22" width="224" x="296" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_r4" parent="messages" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="520" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c4_0" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="22" width="46" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c4_1" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="sent_at" vertex="1">
+          <mxGeometry height="22" width="120" x="46" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c4_2" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="TIMESTAMP NN" vertex="1">
+          <mxGeometry height="22" width="130" x="166" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c4_3" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="default current timestamp" vertex="1">
+          <mxGeometry height="22" width="224" x="296" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_r5" parent="messages" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=0.5;" value="" vertex="1">
+          <mxGeometry height="22" width="520" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c5_0" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=1;fontColor=#000000;whiteSpace=wrap;" value="" vertex="1">
+          <mxGeometry height="22" width="46" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c5_1" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=11;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="deleted_at" vertex="1">
+          <mxGeometry height="22" width="120" x="46" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c5_2" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=10;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="TIMESTAMP NULL" vertex="1">
+          <mxGeometry height="22" width="130" x="166" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="messages_c5_3" parent="messages" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;fontStyle=0;fontColor=#000000;whiteSpace=wrap;" value="soft delete" vertex="1">
+          <mxGeometry height="22" width="224" x="296" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.85;entryDx=0;entryDy=0;" target="chat_rooms" value="user_low_id, user_high_id, created_by">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="318" />
+              <mxPoint x="310" y="246" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="wish_items" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="chat_rooms" value="wish_item_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="chat_rooms" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="chat_room_members" value="has members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="chat_rooms" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="messages" value="has messages">
+          <mxGeometry relative="1" x="-0.0728" y="-18" as="geometry">
+            <mxPoint x="-18" y="18" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="chat_room_members" value="user_id">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="330" y="342" />
+              <mxPoint x="330" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="users" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.5;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="messages" value="sender_id">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140" y="700" />
+              <mxPoint x="1340" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note0" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#000000;whiteSpace=wrap;fontStyle=1;" value="Rules kept in ChatService, not in the database:" vertex="1">
+          <mxGeometry height="22" width="900" x="380" y="575" as="geometry" />
+        </mxCell>
+        <mxCell id="note1" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#000000;whiteSpace=wrap;" value="- A DIRECT room needs an ACCEPTED friendship. Its two users are in chat_rooms, not in chat_room_members." vertex="1">
+          <mxGeometry height="22" width="900" x="380" y="597" as="geometry" />
+        </mxCell>
+        <mxCell id="note2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#000000;whiteSpace=wrap;" value="- The wish owner is never a member of his own GIFT_SECRET room." vertex="1">
+          <mxGeometry height="22" width="900" x="380" y="619" as="geometry" />
+        </mxCell>
+        <mxCell id="note3" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#000000;whiteSpace=wrap;" value="- The sender must be in the room. Body length is 1 to 1000 characters." vertex="1">
+          <mxGeometry height="22" width="900" x="380" y="641" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

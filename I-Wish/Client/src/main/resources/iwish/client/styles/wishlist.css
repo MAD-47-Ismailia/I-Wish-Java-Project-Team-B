@@ -1,0 +1,196 @@
+.wishlist-panel {
+    -fx-background-color: -color-surface-translucent;
+    -fx-background-radius: 14;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 14;
+    -fx-padding: 20;
+    -fx-spacing: 14;
+    -fx-effect: dropshadow(gaussian, -color-shadow, 8, 0, 0, 2);
+}
+
+.wishlist-dialog {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1;
+    -fx-padding: 6;
+    -fx-pref-width: 420;
+}
+
+.wishlist-dialog .header-panel {
+    -fx-background-color: -color-surface;
+    -fx-padding: 16 20 6 20;
+    -fx-border-width: 0;
+}
+
+.wishlist-dialog .header-panel .label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+    -fx-wrap-text: true;
+}
+
+.wishlist-dialog > .content.label {
+    -fx-padding: 6 20 14 20;
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text-secondary;
+    -fx-wrap-text: true;
+}
+
+.wishlist-dialog .content {
+    -fx-padding: 8 20 14 20;
+}
+
+.wishlist-dialog .button-bar {
+    -fx-padding: 8 16 14 16;
+}
+
+.wishlist-dialog .button-bar .container {
+    -fx-spacing: 10;
+}
+
+.danger-button {
+    -fx-background-color: -color-error-soft;
+    -fx-text-fill: -color-error;
+    -fx-border-color: -color-error;
+    -fx-border-width: 1;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.danger-button:hover {
+    -fx-background-color: -color-error;
+    -fx-text-fill: -color-surface;
+}
+
+.wishlist-dialog .secondary-button,
+.wishlist-dialog .primary-button {
+    -fx-font-size: 13px;
+    -fx-padding: 8 16 8 16;
+}
+
+.success-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-success;
+}
+
+.status-chip-open {
+    -fx-background-color: -color-raised;
+    -fx-text-fill: -color-text-secondary;
+    -fx-background-radius: 999;
+    -fx-padding: 0.2em 0.65em 0.2em 0.65em;
+    -fx-font-size: 0.8em;
+    -fx-font-weight: bold;
+}
+
+.status-chip-success {
+    -fx-background-color: -color-success-soft;
+    -fx-text-fill: -color-success;
+    -fx-background-radius: 999;
+    -fx-padding: 0.2em 0.65em 0.2em 0.65em;
+    -fx-font-size: 0.8em;
+    -fx-font-weight: bold;
+}
+
+.card-action-btn {
+    -fx-font-size: 0.88em;
+    -fx-padding: 0.45em 0.85em 0.45em 0.85em;
+    -fx-background-radius: 8;
+}
+
+.empty-state-box {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-style: dashed;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 2.2em;
+}
+
+.secrecy-banner,
+.video-rule-box {
+    -fx-background-color: -color-raised;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 0.7em 1em 0.7em 1em;
+}
+
+.video-file-box {
+    -fx-background-color: -color-input;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 0.8em 1em 0.8em 1em;
+}
+
+.video-progress-box {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 0.85em 1em 0.85em 1em;
+}
+
+.upload-progress-bar {
+    -fx-min-height: 14;
+    -fx-pref-height: 14;
+    -fx-max-height: 14;
+}
+
+.upload-progress-bar > .track {
+    -fx-background-color: -color-navigation;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+}
+
+.upload-progress-bar > .bar {
+    -fx-background-color: -color-primary;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+}
+
+.upload-progress-bar.upload-complete > .bar {
+    -fx-background-color: -color-success;
+}
+
+.friend-hero-card {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 0.9em 1.1em 0.9em 1.1em;
+}
+
+.filter-chip-btn {
+    -fx-background-color: -color-input;
+    -fx-text-fill: -color-text-secondary;
+    -fx-background-radius: 999;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 999;
+    -fx-padding: 0.35em 0.95em 0.35em 0.95em;
+    -fx-font-size: 0.88em;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.filter-chip-btn:hover {
+    -fx-background-color: -color-raised;
+    -fx-text-fill: -color-text;
+}
+
+.filter-chip-btn:selected {
+    -fx-background-color: -color-primary;
+    -fx-text-fill: -color-on-primary;
+    -fx-border-color: -color-primary;
+}
+
+.card-scroll,
+.card-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}

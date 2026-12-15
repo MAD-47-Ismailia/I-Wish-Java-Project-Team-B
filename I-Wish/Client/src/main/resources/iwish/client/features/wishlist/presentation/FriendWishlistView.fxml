@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox styleClass="page" stylesheets="@../../../styles/contribution.css, @../../../styles/wishlist.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.wishlist.presentation.FriendWishlistController">
+   <children>
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
+         <children>
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label fx:id="titleLabel" styleClass="page-title" text="Friend's Wish List" />
+                  <Label fx:id="breadcrumbLabel" styleClass="page-breadcrumb" text="i-Wish Desktop / Friends / Wish List" />
+               </children>
+            </VBox>
+            <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" />
+         </children>
+      </HBox>
+      <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="friend-hero-card">
+         <children>
+            <StackPane fx:id="avatarHost" />
+            <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label fx:id="friendNameLabel" styleClass="grid-card-title" text="Friend" />
+                  <Label fx:id="friendMetaLabel" styleClass="help-text" text="" />
+               </children>
+            </VBox>
+            <Button fx:id="directChatButton" onAction="#onDirectChatClicked" styleClass="secondary-button" text="Direct Chat" />
+         </children>
+      </HBox>
+      <VBox spacing="12.0" styleClass="wishlist-panel" VBox.vgrow="ALWAYS">
+         <children>
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+               <children>
+                  <ToggleButton fx:id="allFilterButton" selected="true" styleClass="filter-chip-btn" text="All">
+                     <toggleGroup>
+                        <ToggleGroup fx:id="statusFilterGroup" />
+                     </toggleGroup>
+                  </ToggleButton>
+                  <ToggleButton fx:id="openFilterButton" styleClass="filter-chip-btn" text="Open" toggleGroup="$statusFilterGroup" />
+                  <ToggleButton fx:id="fundedFilterButton" styleClass="filter-chip-btn" text="Funded" toggleGroup="$statusFilterGroup" />
+                  <ToggleButton fx:id="boughtFilterButton" styleClass="filter-chip-btn" text="Bought" toggleGroup="$statusFilterGroup" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Label fx:id="remainingTotalLabel" styleClass="contribution-item-money" text="" />
+               </children>
+            </HBox>
+            <StackPane VBox.vgrow="ALWAYS">
+               <children>
+                  <ScrollPane fx:id="friendWishlistScroll" fitToWidth="true" styleClass="card-scroll">
+                     <content>
+                        <FlowPane fx:id="friendWishlistFlow" />
+                     </content>
+                  </ScrollPane>
+                  <VBox fx:id="emptyBox" alignment="CENTER" managed="false" spacing="8.0" styleClass="empty-state-box" visible="false">
+                     <children>
+                        <Label fx:id="emptyTitleLabel" styleClass="grid-card-title" text="No wish list items" />
+                        <Label fx:id="emptySubtitleLabel" styleClass="empty-state-text" text="No items match this filter right now." wrapText="true" />
+                     </children>
+                  </VBox>
+               </children>
+            </StackPane>
+            <HBox alignment="CENTER_LEFT" styleClass="secrecy-banner">
+               <children>
+                  <Label fx:id="secrecyLabel" styleClass="help-text" text="Owner Secrecy Active — contributions and secret gift chats stay hidden until a celebration video marks an item Bought." wrapText="true" />
+               </children>
+            </HBox>
+            <Label fx:id="statusLabel" styleClass="success-text" wrapText="true" />
+         </children>
+      </VBox>
+   </children>
+</VBox>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import iwish.client.core.presentation.AvatarView?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox styleClass="page" stylesheets="@../../../styles/chat.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.chat.presentation.ChatRoomController">
+   <children>
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
+         <children>
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="page-title" text="Chats" />
+                  <Label fx:id="breadcrumbLabel" styleClass="page-breadcrumb" />
+               </children>
+            </VBox>
+            <Button fx:id="leaveButton" onAction="#onLeaveButtonClicked" styleClass="secondary-button" text="Leave chat" />
+            <Button fx:id="deleteChatButton" onAction="#onDeleteChatButtonClicked" styleClass="secondary-button" text="Delete chat" />
+            <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" />
+         </children>
+      </HBox>
+      <VBox styleClass="primary-panel" VBox.vgrow="ALWAYS">
+         <children>
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+               <children>
+                  <AvatarView fx:id="headerAvatarView" />
+                  <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label fx:id="titleLabel" styleClass="panel-title" wrapText="true" />
+                        <Label fx:id="presenceLabel" styleClass="presence-line" />
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+            <HBox fx:id="noticeBox" alignment="CENTER_LEFT" spacing="12.0" styleClass="chat-notice">
+               <children>
+                  <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label fx:id="noticeTitleLabel" styleClass="chat-notice-title" wrapText="true" />
+                        <Label fx:id="noticeTextLabel" styleClass="chat-notice-text" wrapText="true" />
+                     </children>
+                  </VBox>
+                  <Label fx:id="secretPill" styleClass="secret-pill" text="Secret Chat" />
+               </children>
+            </HBox>
+            <Button fx:id="loadOlderButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onLoadOlderButtonClicked" styleClass="action-secondary" text="Load older messages" />
+            <ListView fx:id="messageList" focusTraversable="false" styleClass="plain-list" VBox.vgrow="ALWAYS" />
+            <VBox spacing="6.0">
+               <children>
+                  <Label styleClass="form-label" text="Message" />
+                  <TextArea fx:id="messageInput" prefRowCount="2" promptText="Write a message..." styleClass="field-input" wrapText="true" />
+                  <HBox spacing="8.0">
+                     <children>
+                        <Label styleClass="help-text" text="Text only • 1–1000 characters • Enter sends; Shift+Enter adds a line." wrapText="true" HBox.hgrow="ALWAYS" />
+                        <Label fx:id="counterLabel" styleClass="chat-counter" />
+                     </children>
+                  </HBox>
+                  <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
+               </children>
+            </VBox>
+            <HBox spacing="12.0">
+               <children>
+                  <Button fx:id="deleteMessageButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onDeleteMessageButtonClicked" styleClass="action-secondary" text="Delete message" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="sendButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onSendButtonClicked" styleClass="action-primary" text="Send" HBox.hgrow="ALWAYS" />
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+   </children>
+   <fx:define>
+      <Label fx:id="emptyLabel" styleClass="empty-state-text" text="No messages yet. Say hi!" wrapText="true" />
+   </fx:define>
+</VBox>

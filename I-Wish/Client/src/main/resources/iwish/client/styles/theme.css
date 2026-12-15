@@ -1,0 +1,1274 @@
+.root {
+    -color-primary: #FF6B81;
+    -color-primary-hover: #FF8295;
+    -color-primary-pressed: #E64865;
+    -color-primary-soft: #FFE8EC;
+    -color-on-primary: #161922;
+    -color-disabled: #E1E4EB;
+    -color-text-disabled: #8B93A3;
+    -color-focus: #6F3EB2;
+    -color-focus-glow: rgba(111, 62, 178, 0.25);
+
+    -color-background: #F8F9FA;
+    -color-navigation: #F0F1F4;
+    -color-surface: #FFFFFF;
+    -color-surface-translucent: rgba(255, 255, 255, 0.90);
+    -color-raised: #EDEFF3;
+    -color-hover-surface: rgba(255, 255, 255, 0.72);
+    -color-input: #F0F2F6;
+    -color-input-border: #8D96A7;
+    -color-border: #E0E4EC;
+    -color-shadow: rgba(25, 28, 36, 0.08);
+
+    -color-text: #191C24;
+    -color-text-secondary: #4C5263;
+    -color-muted: #5D6574;
+    -color-muted-light: #767E8E;
+
+    -color-online: #006C49;
+    -color-offline: #626B7B;
+    -color-unread: #B32247;
+    -color-info: #634394;
+
+    -color-bubble-theirs: #EDEFF3;
+    -color-bubble-mine: #FFEAF0;
+    -color-secret-start: rgba(255, 218, 220, 0.92);
+    -color-secret-end: rgba(255, 218, 220, 0.72);
+
+    -color-success: #006C49;
+    -color-success-soft: #DCF6EA;
+    -color-warning: #805200;
+    -color-warning-soft: #FFF2D8;
+    -color-error: #B42335;
+    -color-error-soft: #FFE9EE;
+
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-background-color: -color-background;
+    -fx-text-fill: -color-text;
+}
+
+.root.compact {
+    -fx-font-size: 12.5px;
+}
+
+.root.medium {
+    -fx-font-size: 13px;
+}
+
+.root.wide {
+    -fx-font-size: 14px;
+}
+
+.root.theme-dark {
+    -color-primary: #FF6B81;
+    -color-primary-hover: #FF8295;
+    -color-primary-pressed: #E84D6B;
+    -color-primary-soft: rgba(255, 107, 129, 0.22);
+    -color-on-primary: #141720;
+    -color-disabled: #2B3040;
+    -color-text-disabled: #757D91;
+    -color-focus: #A682E0;
+    -color-focus-glow: rgba(166, 130, 224, 0.32);
+
+    -color-background: #13161E;
+    -color-navigation: #191D28;
+    -color-surface: #1F2433;
+    -color-surface-translucent: rgba(31, 36, 51, 0.88);
+    -color-raised: #262C3D;
+    -color-hover-surface: rgba(48, 56, 76, 0.85);
+    -color-input: #232838;
+    -color-input-border: #434C66;
+    -color-border: #31384D;
+    -color-shadow: rgba(10, 12, 18, 0.42);
+
+    -color-text: #EDEFF5;
+    -color-text-secondary: #C0C7D6;
+    -color-muted: #98A0B3;
+    -color-muted-light: #7D8599;
+
+    -color-online: #3FD497;
+    -color-offline: #98A0B3;
+    -color-unread: #FF8FA3;
+    -color-info: #C4A7F7;
+
+    -color-bubble-theirs: #252B3C;
+    -color-bubble-mine: #3A2535;
+    -color-secret-start: rgba(94, 42, 68, 0.85);
+    -color-secret-end: rgba(68, 36, 74, 0.78);
+
+    -color-success: #48DCA0;
+    -color-success-soft: rgba(72, 220, 160, 0.16);
+    -color-warning: #F6B966;
+    -color-warning-soft: rgba(246, 185, 102, 0.16);
+    -color-error: #FF859D;
+    -color-error-soft: rgba(255, 133, 157, 0.16);
+}
+
+.has-animated-bg .auth-scroll,
+.has-animated-bg .auth-scroll > .viewport,
+.has-animated-bg .auth-page,
+.has-animated-bg .page {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.has-animated-bg .register-card,
+.has-animated-bg .notice-card,
+.has-animated-bg .form-panel,
+.has-animated-bg .primary-panel,
+.has-animated-bg .conversation-panel {
+    -fx-background-color: -color-surface-translucent;
+}
+
+.auth-scroll {
+    -fx-background-color: -color-background;
+    -fx-background: -color-background;
+    -fx-border-color: transparent;
+}
+
+.auth-scroll > .viewport {
+    -fx-background-color: -color-background;
+}
+
+.auth-page {
+    -fx-background-color: -color-background;
+    -fx-padding: 32 24 32 24;
+}
+
+.auth-card {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(25, 28, 36, 0.08), 24, 0, 0, 8);
+}
+
+.register-card {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-padding: 28 32 28 32;
+    -fx-effect: dropshadow(gaussian, rgba(25, 28, 36, 0.08), 24, 0, 0, 8);
+}
+
+.hero-panel {
+    -fx-background-color: linear-gradient(to bottom right, #F2556D 0%, #D13D6A 55%, #7E2468 100%);
+    -fx-background-radius: 15 0 0 15;
+    -fx-padding: 26 28 26 28;
+}
+
+.hero-badge {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 999;
+    -fx-padding: 5 12 5 12;
+}
+
+.hero-badge-text {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.hero-tag {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: rgba(255, 255, 255, 0.78);
+}
+
+.hero-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
+}
+
+.hero-subtitle {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: rgba(255, 255, 255, 0.9);
+}
+
+.hero-illustration-box {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-background-radius: 20;
+    -fx-padding: 22;
+}
+
+.gift-icon {
+    -fx-background-color: #FFFFFF;
+    -fx-min-width: 72;
+    -fx-min-height: 72;
+    -fx-max-width: 72;
+    -fx-max-height: 72;
+    -fx-shape: "M20 7h-2.18A3 3 0 0 0 15 3a3 3 0 0 0-3 2.35A3 3 0 0 0 9 3a3 3 0 0 0-2.82 4H4a2 2 0 0 0-2 2v3h9V7h2v5h9V9a2 2 0 0 0-2-2zM9 5a1 1 0 0 1 1 1v1H9a1 1 0 0 1 0-2zm6 0a1 1 0 0 1 0 2h-1V6a1 1 0 0 1 1-1zM3 13v6a2 2 0 0 0 2 2h6v-8H3zm10 0v8h6a2 2 0 0 0 2-2v-6h-8z";
+}
+
+.hero-lan-pill {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 10;
+    -fx-padding: 7 12 7 12;
+}
+
+.hero-lan-text {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.form-panel {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 0 15 15 0;
+    -fx-padding: 28 32 28 32;
+}
+
+.form-panel-solo {
+    -fx-background-radius: 15;
+}
+
+.tab-bar {
+    -fx-background-color: -color-input;
+    -fx-background-radius: 10;
+    -fx-padding: 4;
+}
+
+.tab-btn-active {
+    -fx-background-color: -color-surface;
+    -fx-text-fill: -color-text;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(25, 28, 36, 0.08), 6, 0, 0, 1);
+}
+
+.tab-btn-inactive {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-muted;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.tab-btn-inactive:hover {
+    -fx-text-fill: -color-text;
+}
+
+.card-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.card-subtitle {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -color-muted;
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.field-hint {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-muted;
+}
+
+.field-hint-error {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-error;
+}
+
+.security-note {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-muted;
+}
+
+.error-banner {
+    -fx-background-color: -color-error-soft;
+    -fx-border-color: -color-error;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12 8 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-error;
+}
+
+.success-banner {
+    -fx-background-color: -color-success-soft;
+    -fx-border-color: -color-success;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12 8 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-success;
+}
+
+.connection-error-box {
+    -fx-background-color: -color-error-soft;
+    -fx-border-color: -color-error;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 10 12 10 12;
+}
+
+.retry-button {
+    -fx-background-color: -color-surface;
+    -fx-text-fill: -color-error;
+    -fx-border-color: -color-error;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12 5 12;
+    -fx-cursor: hand;
+}
+
+.retry-button:hover {
+    -fx-background-color: -color-error;
+    -fx-text-fill: #FFFFFF;
+}
+
+.link-primary {
+    -fx-text-fill: -color-primary-pressed;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent;
+    -fx-padding: 2 4 2 4;
+}
+
+.btn-spinner {
+    -fx-max-width: 16;
+    -fx-max-height: 16;
+    -fx-pref-width: 16;
+    -fx-pref-height: 16;
+    -fx-progress-color: #FFFFFF;
+}
+
+.text-input-box {
+    -fx-background-color: -color-input;
+    -fx-background-radius: 10;
+    -fx-border-color: -color-input-border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 2 10 2 10;
+}
+
+.text-input-box:focused-within {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-primary;
+    -fx-border-width: 1.5;
+}
+
+.text-input-box-error {
+    -fx-border-color: -color-error;
+    -fx-border-width: 1.5;
+}
+
+.flat-input {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 8 6 8 6;
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text;
+    -fx-prompt-text-fill: -color-muted-light;
+}
+
+.standalone-input {
+    -fx-background-color: -color-input;
+    -fx-background-radius: 10;
+    -fx-border-color: -color-input-border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 9 12 9 12;
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text;
+    -fx-prompt-text-fill: -color-muted-light;
+}
+
+.standalone-input:focused {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-primary;
+    -fx-border-width: 1.5;
+}
+
+.standalone-input-error {
+    -fx-border-color: -color-error;
+    -fx-border-width: 1.5;
+}
+
+.flat-date-picker {
+    -fx-background-color: -color-input;
+    -fx-background-radius: 10;
+    -fx-border-color: -color-input-border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 2 4 2 4;
+}
+
+.flat-date-picker:focused-within {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-primary;
+    -fx-border-width: 1.5;
+}
+
+.flat-date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 7 8 7 8;
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text;
+    -fx-prompt-text-fill: -color-muted-light;
+}
+
+.flat-date-picker > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.flat-date-picker > .arrow-button > .arrow {
+    -fx-background-color: -color-muted;
+}
+
+.show-password-check {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-text-secondary;
+    -fx-cursor: hand;
+}
+
+.show-password-check .box {
+    -fx-background-color: -color-input;
+    -fx-border-color: -color-input-border;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 2;
+}
+
+.show-password-check:selected .box {
+    -fx-background-color: -color-primary;
+    -fx-border-color: -color-primary;
+}
+
+.show-password-check:selected .mark {
+    -fx-background-color: #FFFFFF;
+}
+
+.input-icon {
+    -fx-background-color: -color-muted;
+    -fx-min-width: 14;
+    -fx-min-height: 14;
+    -fx-max-width: 14;
+    -fx-max-height: 14;
+}
+
+.mail-icon {
+    -fx-shape: "M2 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4zm2 0l6 4 6-4H4zm12 8V5.5l-6 4-6-4V12h12z";
+}
+
+.lock-icon {
+    -fx-shape: "M5 7V5a5 5 0 0 1 10 0v2h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1zm2 0h6V5a3 3 0 0 0-6 0v2z";
+}
+
+.avatar-container {
+    -fx-background-color: -color-input;
+    -fx-border-color: -color-input-border;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 999;
+    -fx-background-radius: 999;
+    -fx-min-width: 64;
+    -fx-min-height: 64;
+    -fx-max-width: 64;
+    -fx-max-height: 64;
+}
+
+.avatar-placeholder-icon {
+    -fx-background-color: -color-muted-light;
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-max-width: 28;
+    -fx-max-height: 28;
+    -fx-shape: "M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z";
+}
+
+.primary-button {
+    -fx-background-color: -color-primary;
+    -fx-text-fill: -color-on-primary;
+    -fx-font-size: 1em;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 0.85em 1.35em 0.85em 1.35em;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: -color-primary-hover;
+}
+
+.primary-button:pressed {
+    -fx-background-color: -color-primary-pressed;
+}
+
+.primary-button:disabled {
+    -fx-background-color: -color-disabled;
+    -fx-text-fill: -color-text-disabled;
+    -fx-opacity: 0.9;
+    -fx-cursor: default;
+}
+
+.secondary-button {
+    -fx-background-color: -color-input;
+    -fx-text-fill: -color-text;
+    -fx-font-size: 1em;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 0.85em 1.35em 0.85em 1.35em;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: -color-raised;
+}
+
+.secondary-button:disabled {
+    -fx-background-color: -color-disabled;
+    -fx-text-fill: -color-text-disabled;
+    -fx-opacity: 0.85;
+}
+
+.link-danger {
+    -fx-text-fill: -color-error;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent;
+    -fx-padding: 2 4 2 4;
+}
+
+.connection-box {
+    -fx-background-color: -color-background;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 9 12 9 12;
+}
+
+.connection-dot {
+    -fx-background-color: -color-success;
+    -fx-background-radius: 999;
+    -fx-min-width: 8;
+    -fx-min-height: 8;
+    -fx-max-width: 8;
+    -fx-max-height: 8;
+}
+
+.connection-text {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.connection-badge {
+    -fx-font-size: 10.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-error;
+}
+
+.page {
+    -fx-background-color: -color-background;
+    -fx-padding: 32 48 32 48;
+    -fx-spacing: 20;
+}
+
+.page-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.page-breadcrumb {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.primary-panel {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 12;
+    -fx-padding: 28;
+    -fx-spacing: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.06), 4, 0, 0, 1);
+}
+
+.panel-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.panel-subtitle,
+.help-text {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.help-text {
+    -fx-font-size: 12px;
+}
+
+.section-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.form-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.empty-state-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.error-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-error;
+}
+
+.action-primary,
+.action-secondary {
+    -fx-min-height: 44;
+    -fx-pref-height: 44;
+    -fx-background-radius: 8;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 16 0 16;
+    -fx-cursor: hand;
+}
+
+.action-primary {
+    -fx-background-color: -color-primary;
+    -fx-text-fill: -color-on-primary;
+}
+
+.action-primary:hover {
+    -fx-background-color: -color-primary-hover;
+}
+
+.action-primary:pressed {
+    -fx-background-color: -color-primary-pressed;
+}
+
+.action-secondary {
+    -fx-background-color: -color-raised;
+    -fx-text-fill: -color-text;
+}
+
+.action-secondary:hover {
+    -fx-background-color: -color-navigation;
+}
+
+.action-secondary:selected {
+    -fx-background-color: -color-primary-soft;
+}
+
+.action-primary:disabled,
+.action-secondary:disabled {
+    -fx-background-color: -color-disabled;
+    -fx-text-fill: -color-muted;
+    -fx-opacity: 1;
+}
+
+.action-primary:focused,
+.action-secondary:focused {
+    -fx-border-color: -color-focus;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
+}
+
+.field-input,
+.field-input .content {
+    -fx-background-color: -color-input;
+    -fx-background-radius: 8;
+}
+
+.field-input {
+    -fx-border-color: -color-input-border;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-text;
+    -fx-prompt-text-fill: -color-text-secondary;
+}
+
+.field-input:focused {
+    -fx-border-color: -color-focus;
+}
+
+.plain-list,
+.plain-list > .virtual-flow > .clipped-container > .sheet {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.plain-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 12 0;
+}
+
+/* Breakpoint-aware em typography and layout spacing */
+.root.compact .page {
+    -fx-padding: 1.4em 1.6em 1.4em 1.6em;
+    -fx-spacing: 1.1em;
+}
+
+.root.medium .page {
+    -fx-padding: 1.8em 2.4em 1.8em 2.4em;
+    -fx-spacing: 1.3em;
+}
+
+.root.wide .page {
+    -fx-padding: 2.2em 3.2em 2.2em 3.2em;
+    -fx-spacing: 1.5em;
+}
+
+.page-title {
+    -fx-font-size: 2.0em;
+}
+
+.panel-title {
+    -fx-font-size: 1.7em;
+}
+
+.card-title {
+    -fx-font-size: 1.65em;
+}
+
+/* Sidebar navigation shell */
+.app-sidebar {
+    -fx-background-color: -color-navigation;
+    -fx-border-color: transparent -color-border transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 1.2em 0.75em 1.2em 0.75em;
+}
+
+.app-sidebar-collapsed {
+    -fx-padding: 1.2em 0.55em 1.2em 0.55em;
+}
+
+.sidebar-brand-row {
+    -fx-padding: 0.25em 0.35em 0.9em 0.35em;
+}
+
+.sidebar-brand-mark {
+    -fx-background-color: -color-primary;
+    -fx-min-width: 14;
+    -fx-min-height: 14;
+    -fx-max-width: 14;
+    -fx-max-height: 14;
+    -fx-background-radius: 999;
+}
+
+.sidebar-brand-title {
+    -fx-font-size: 1.2em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+.sidebar-brand-gift {
+    -fx-background-color: -color-primary;
+    -fx-min-width: 22;
+    -fx-min-height: 22;
+    -fx-max-width: 22;
+    -fx-max-height: 22;
+}
+
+.sidebar-collapse-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 6;
+    -fx-cursor: hand;
+}
+
+.sidebar-collapse-btn:hover {
+    -fx-background-color: -color-raised;
+}
+
+.sidebar-nav-btn,
+.sidebar-footer-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-text-secondary;
+    -fx-background-radius: 10;
+    -fx-padding: 0.65em 0.8em 0.65em 0.8em;
+    -fx-alignment: CENTER_LEFT;
+    -fx-cursor: hand;
+}
+
+.sidebar-nav-btn:hover,
+.sidebar-footer-btn:hover {
+    -fx-background-color: -color-raised;
+    -fx-text-fill: -color-text;
+}
+
+.sidebar-nav-btn-active {
+    -fx-background-color: -color-primary-soft;
+    -fx-text-fill: -color-primary-pressed;
+}
+
+.sidebar-nav-btn-active .sidebar-icon {
+    -fx-background-color: -color-primary-pressed;
+}
+
+.sidebar-nav-btn-active .sidebar-nav-label {
+    -fx-text-fill: -color-primary-pressed;
+    -fx-font-weight: bold;
+}
+
+.sidebar-nav-label {
+    -fx-font-size: 0.95em;
+    -fx-text-fill: -color-text;
+}
+
+.sidebar-icon {
+    -fx-background-color: -color-muted;
+    -fx-min-width: 16;
+    -fx-min-height: 16;
+    -fx-max-width: 16;
+    -fx-max-height: 16;
+}
+
+.icon-menu { -fx-shape: "M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"; }
+.icon-home { -fx-shape: "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"; }
+.icon-gift { -fx-shape: "M20 7h-2.18A3 3 0 0 0 15 3a3 3 0 0 0-3 2.35A3 3 0 0 0 9 3a3 3 0 0 0-2.82 4H4a2 2 0 0 0-2 2v3h9V7h2v5h9V9a2 2 0 0 0-2-2zM3 13v6a2 2 0 0 0 2 2h6v-8H3zm10 0v8h6a2 2 0 0 0 2-2v-6h-8z"; }
+.icon-catalog { -fx-shape: "M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"; }
+.icon-friends { -fx-shape: "M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"; }
+.icon-chat { -fx-shape: "M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"; }
+.icon-bell { -fx-shape: "M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"; }
+.icon-contribute { -fx-shape: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"; }
+.icon-profile { -fx-shape: "M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"; }
+.icon-theme { -fx-shape: "M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"; }
+.icon-logout { -fx-shape: "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"; }
+
+.brand-mark {
+    -fx-background-color: -color-primary;
+    -fx-shape: "M20 7h-2.18A3 3 0 0 0 15 3a3 3 0 0 0-3 2.35A3 3 0 0 0 9 3a3 3 0 0 0-2.82 4H4a2 2 0 0 0-2 2v3h9V7h2v5h9V9a2 2 0 0 0-2-2zM9 5a1 1 0 0 1 1 1v1H9a1 1 0 0 1 0-2zm6 0a1 1 0 0 1 0 2h-1V6a1 1 0 0 1 1-1zM3 13v6a2 2 0 0 0 2 2h6v-8H3zm10 0v8h6a2 2 0 0 0 2-2v-6h-8z";
+}
+
+.sidebar-profile-chip {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 0.55em;
+    -fx-cursor: hand;
+}
+
+.sidebar-profile-chip:hover {
+    -fx-border-color: -color-primary;
+    -fx-background-color: -color-raised;
+}
+
+.profile-header-box {
+    -fx-background-color: -color-raised;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 1.1em;
+}
+
+.profile-avatar-ring {
+    -fx-padding: 4;
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-primary;
+    -fx-border-width: 2;
+    -fx-border-radius: 999;
+    -fx-background-radius: 999;
+}
+
+.profile-avatar-spinner {
+    -fx-max-width: 36;
+    -fx-max-height: 36;
+    -fx-progress-color: -color-primary;
+}
+
+.profile-name {
+    -fx-font-size: 1.3em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.profile-stat-chip {
+    -fx-background-color: -color-primary-soft;
+    -fx-background-radius: 999;
+    -fx-padding: 0.35em 0.9em 0.35em 0.9em;
+}
+
+.profile-stat-text {
+    -fx-font-size: 0.9em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-primary-pressed;
+}
+
+.profile-locked-box {
+    -fx-background-color: -color-input;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 0.85em 1em 0.85em 1em;
+}
+
+.profile-birth-value {
+    -fx-font-size: 1.05em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.sidebar-user-name {
+    -fx-font-size: 0.9em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.sidebar-user-email {
+    -fx-font-size: 0.8em;
+    -fx-text-fill: -color-muted;
+}
+
+.sidebar-logout-btn:hover .sidebar-icon {
+    -fx-background-color: -color-error;
+}
+
+.sidebar-logout-btn:hover .sidebar-nav-label {
+    -fx-text-fill: -color-error;
+}
+
+/* Reusable AvatarView */
+.avatar-fallback {
+    -fx-background-color: -color-primary-soft;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 999;
+    -fx-background-radius: 999;
+}
+
+.avatar-person-icon {
+    -fx-background-color: -color-primary-pressed;
+    -fx-shape: "M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z";
+}
+
+.avatar-initials {
+    -fx-text-fill: -color-unread;
+    -fx-font-weight: bold;
+    -fx-font-size: 1em;
+}
+
+/* ControlsFX GridView cards */
+.card-grid-view {
+    -fx-background-color: transparent;
+}
+
+.card-grid-view .grid-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.grid-card {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 1em;
+    -fx-spacing: 0.5em;
+    -fx-effect: dropshadow(gaussian, -color-shadow, 6, 0, 0, 2);
+}
+
+.grid-card:hover {
+    -fx-border-color: -color-primary;
+}
+
+.grid-card-selected {
+    -fx-border-color: -color-primary;
+    -fx-border-width: 1.5;
+    -fx-background-color: -color-primary-soft;
+}
+
+.grid-card-title {
+    -fx-font-size: 1.05em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-text;
+}
+
+.grid-card-note {
+    -fx-font-size: 0.9em;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.grid-card-price {
+    -fx-font-size: 1em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-primary-pressed;
+}
+
+.card-chip {
+    -fx-background-color: -color-raised;
+    -fx-text-fill: -color-text-secondary;
+    -fx-background-radius: 999;
+    -fx-padding: 0.2em 0.65em 0.2em 0.65em;
+    -fx-font-size: 0.8em;
+    -fx-font-weight: bold;
+}
+
+.card-status-chip {
+    -fx-background-color: -color-primary-soft;
+    -fx-text-fill: -color-unread;
+    -fx-background-radius: 999;
+    -fx-padding: 0.2em 0.65em 0.2em 0.65em;
+    -fx-font-size: 0.8em;
+    -fx-font-weight: bold;
+}
+
+/* Session notice card */
+.notice-card {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-padding: 2em 2.2em 2em 2.2em;
+    -fx-spacing: 1em;
+    -fx-effect: dropshadow(gaussian, -color-shadow, 20, 0, 0, 6);
+}
+
+.notice-icon-badge {
+    -fx-background-color: -color-warning-soft;
+    -fx-background-radius: 999;
+    -fx-min-width: 56;
+    -fx-min-height: 56;
+    -fx-max-width: 56;
+    -fx-max-height: 56;
+}
+
+.notice-icon-replaced,
+.notice-icon-lost {
+    -fx-background-color: -color-warning;
+    -fx-min-width: 26;
+    -fx-min-height: 26;
+    -fx-max-width: 26;
+    -fx-max-height: 26;
+}
+
+.notice-icon-replaced {
+    -fx-shape: "M12 1a5 5 0 0 0-5 5v2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2V6a5 5 0 0 0-5-5zm-3 7V6a3 3 0 0 1 6 0v2H9z";
+}
+
+.notice-icon-lost {
+    -fx-shape: "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z";
+}
+
+/* Complete control styling across Light & Dark themes */
+.text-field,
+.password-field,
+.text-area {
+    -fx-text-fill: -color-text;
+    -fx-prompt-text-fill: -color-muted-light;
+    -fx-highlight-fill: -color-primary-soft;
+    -fx-highlight-text-fill: -color-text;
+}
+
+.text-area .scroll-pane,
+.text-area .scroll-pane .viewport,
+.text-area .content {
+    -fx-background-color: -color-input;
+}
+
+.combo-box,
+.date-picker {
+    -fx-background-color: -color-input;
+    -fx-border-color: -color-input-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-text;
+}
+
+.combo-box-popup .list-view,
+.date-picker-popup {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: -color-surface;
+    -fx-text-fill: -color-text;
+}
+
+.combo-box-popup .list-cell:hover,
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: -color-primary-soft;
+    -fx-text-fill: -color-text;
+}
+
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: -color-navigation;
+}
+
+.date-picker-popup > .month-year-pane .label {
+    -fx-text-fill: -color-text;
+}
+
+.date-picker-popup > .calendar-grid {
+    -fx-background-color: -color-surface;
+}
+
+.date-picker-popup > * > .day-name-cell {
+    -fx-text-fill: -color-text-secondary;
+}
+
+.date-picker-popup > * > .day-cell {
+    -fx-background-color: -color-surface;
+    -fx-text-fill: -color-text;
+}
+
+.date-picker-popup > * > .day-cell:hover {
+    -fx-background-color: -color-primary-soft;
+}
+
+.date-picker-popup > * > .selected {
+    -fx-background-color: -color-primary;
+    -fx-text-fill: -color-on-primary;
+}
+
+.date-picker-popup > * > .previous-month,
+.date-picker-popup > * > .next-month {
+    -fx-text-fill: -color-muted-light;
+}
+
+.date-picker-popup > * > .day-cell:disabled {
+    -fx-text-fill: -color-text-disabled;
+    -fx-opacity: 0.55;
+}
+
+.check-box {
+    -fx-text-fill: -color-text-secondary;
+}
+
+.check-box .box {
+    -fx-background-color: -color-input;
+    -fx-border-color: -color-input-border;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+
+.check-box:selected .box {
+    -fx-background-color: -color-primary;
+    -fx-border-color: -color-primary;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: -color-on-primary;
+}
+
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .track {
+    -fx-background-color: -color-navigation;
+    -fx-background-radius: 999;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -color-input-border;
+    -fx-background-radius: 999;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: -color-muted;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.list-view {
+    -fx-background-color: transparent;
+}
+
+.list-cell {
+    -fx-text-fill: -color-text;
+}
+
+.progress-bar > .track {
+    -fx-background-color: -color-navigation;
+    -fx-background-radius: 999;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: -color-primary;
+    -fx-background-radius: 999;
+}
+
+.dialog-pane {
+    -fx-background-color: -color-surface;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: -color-navigation;
+}
+
+.dialog-pane .label,
+.dialog-pane .content {
+    -fx-text-fill: -color-text;
+}
+
+.tooltip {
+    -fx-background-color: -color-raised;
+    -fx-text-fill: -color-text;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.context-menu {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+.menu-item .label {
+    -fx-text-fill: -color-text;
+}
+
+.menu-item:focused {
+    -fx-background-color: -color-primary-soft;
+}

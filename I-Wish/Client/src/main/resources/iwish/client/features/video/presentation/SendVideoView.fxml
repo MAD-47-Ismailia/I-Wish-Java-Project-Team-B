@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="pageRoot" styleClass="page" stylesheets="@../../../styles/contribution.css, @../../../styles/wishlist.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.video.presentation.SendVideoController">
+   <children>
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
+         <children>
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="page-title" text="Send Gift Video" />
+                  <Label fx:id="itemTitleLabel" styleClass="page-breadcrumb" text="i-Wish Desktop / Gift Video" />
+               </children>
+            </VBox>
+            <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" />
+         </children>
+      </HBox>
+      <VBox spacing="14.0" styleClass="wishlist-panel" VBox.vgrow="ALWAYS">
+         <children>
+            <VBox spacing="4.0" styleClass="video-rule-box">
+               <children>
+                  <Label styleClass="grid-card-title" text="Record &amp; share a group celebration" />
+                  <Label styleClass="help-text" text="Only contributors can upload. The owner is not notified until upload finishes and the gift becomes Bought." wrapText="true" />
+               </children>
+            </VBox>
+            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="video-file-box">
+               <children>
+                  <Button fx:id="chooseFileButton" onAction="#onChooseFileClicked" styleClass="secondary-button" text="Choose MP4..." />
+                  <Label fx:id="fileLabel" styleClass="contribution-item-money" text="No MP4 selected yet." wrapText="true" HBox.hgrow="ALWAYS" />
+               </children>
+            </HBox>
+            <Label styleClass="help-text" text="MP4 only • Maximum 20 MB • Uploaded in 64 KB chunks" wrapText="true" />
+            <VBox spacing="8.0" styleClass="video-progress-box">
+               <children>
+                  <HBox alignment="CENTER_LEFT" spacing="8.0">
+                     <children>
+                        <Label fx:id="progressStageLabel" styleClass="help-text" text="Choose an MP4 file to upload." HBox.hgrow="ALWAYS" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="progressPercentLabel" styleClass="contribution-item-money" text="0%" />
+                     </children>
+                  </HBox>
+                  <ProgressBar fx:id="uploadProgressBar" maxWidth="Infinity" progress="0.0" styleClass="upload-progress-bar" />
+               </children>
+            </VBox>
+            <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
+            <Label fx:id="statusLabel" styleClass="success-text" wrapText="true" />
+            <Region VBox.vgrow="ALWAYS" />
+            <HBox alignment="CENTER_RIGHT" spacing="10.0">
+               <children>
+                  <Button onAction="#onBackButtonClicked" styleClass="secondary-button" text="Cancel" />
+                  <Button fx:id="sendButton" onAction="#onSendButtonClicked" styleClass="primary-button" text="Send Video" />
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+   </children>
+</VBox>

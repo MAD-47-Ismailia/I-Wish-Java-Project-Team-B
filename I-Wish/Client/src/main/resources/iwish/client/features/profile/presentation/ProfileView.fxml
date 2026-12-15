@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import iwish.client.core.presentation.AvatarView?>
+<?import iwish.client.core.presentation.BrandMark?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fitToHeight="true" fitToWidth="true" styleClass="auth-scroll" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="iwish.client.features.profile.presentation.ProfileController">
+   <content>
+      <StackPane styleClass="auth-page">
+         <children>
+            <VBox fx:id="profileCard" maxWidth="620.0" minWidth="360.0" prefWidth="580.0" spacing="16.0" styleClass="register-card">
+               <children>
+                  <HBox alignment="CENTER_LEFT" spacing="10.0">
+                     <children>
+                        <BrandMark />
+                        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label styleClass="card-title" text="My Profile" />
+                              <Label styleClass="card-subtitle" text="Manage your profile photo and birthday reminder." wrapText="true" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+
+                  <HBox alignment="CENTER_LEFT" spacing="18.0" styleClass="profile-header-box">
+                     <children>
+                        <StackPane fx:id="avatarContainer" styleClass="profile-avatar-ring">
+                           <children>
+                              <AvatarView fx:id="avatarView" />
+                              <ProgressIndicator fx:id="avatarSpinner" managed="false" styleClass="profile-avatar-spinner" visible="false" />
+                           </children>
+                        </StackPane>
+                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label fx:id="fullNameLabel" styleClass="profile-name" text="" wrapText="true" />
+                              <Label fx:id="emailLabel" styleClass="card-subtitle" text="" wrapText="true" />
+                              <HBox spacing="10.0">
+                                 <children>
+                                    <Button fx:id="changePhotoButton" mnemonicParsing="false" onAction="#onChangePhotoButtonClicked" styleClass="secondary-button" text="Change photo" />
+                                    <Button fx:id="removePhotoButton" managed="false" mnemonicParsing="false" onAction="#onRemovePhotoButtonClicked" styleClass="secondary-button" text="Remove photo" visible="false" />
+                                 </children>
+                              </HBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+
+                  <VBox fx:id="birthDateEditorBox" spacing="6.0">
+                     <children>
+                        <Label styleClass="field-label" text="Birth date" />
+                        <DatePicker fx:id="birthDatePicker" maxWidth="Infinity" promptText="yyyy-mm-dd" styleClass="flat-date-picker" />
+                        <Label fx:id="birthDateHintLabel" styleClass="field-hint" text="Add your birthday so friends can celebrate." wrapText="true" />
+                     </children>
+                  </VBox>
+
+                  <Label fx:id="errorLabel" managed="false" styleClass="error-banner" visible="false" wrapText="true" />
+                  <Label fx:id="statusLabel" managed="false" styleClass="success-banner" visible="false" wrapText="true" />
+
+                  <HBox spacing="12.0">
+                     <padding>
+                        <Insets top="4.0" />
+                     </padding>
+                     <children>
+                        <Button fx:id="backButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#onBackButtonClicked" styleClass="secondary-button" text="Back" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="logoutButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#onLogoutButtonClicked" styleClass="secondary-button" text="Sign out" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="saveButton" defaultButton="true" maxWidth="Infinity" mnemonicParsing="false" onAction="#onSaveButtonClicked" styleClass="primary-button" text="Save changes" HBox.hgrow="ALWAYS" />
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+         </children>
+      </StackPane>
+   </content>
+</ScrollPane>
