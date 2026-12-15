@@ -1,6 +1,7 @@
 package iwish.client.features.contribution.presentation;
 
 import iwish.client.core.navigation.BackgroundTask;
+import iwish.client.core.navigation.NavigationAware;
 import iwish.client.core.navigation.Navigator;
 import iwish.client.core.navigation.Screen;
 import iwish.client.core.presentation.Motion;
@@ -9,6 +10,7 @@ import iwish.client.features.contribution.application.ContributionService;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Objects;
+import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -22,11 +24,12 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-public final class ContributeController {
+public final class ContributeController implements NavigationAware<Integer> {
 
     private final Navigator navigator;
     private final ContributionService contributionService;
     private final ContributeState state = new ContributeState();
+    private Integer focusItemId;
 
     @FXML
     private VBox itemsBox;
@@ -51,19 +54,31 @@ public final class ContributeController {
         infoLabel.textProperty().bind(state.infoProperty());
         contributeButton.disableProperty().bind(state.busyProperty());
         state.getLines().addListener((ListChangeListener<ContributeState.Line>) change -> renderLines());
+        reload();
+    }
+
+    private void reload() {
         BackgroundTask.run("contribution-load", contributionService::listItems, state::setItems,
                 error -> state.errorProperty().set("Could not load the wish list items."));
+    }
+
+    /** Opened from a friend's "Contribute" button: put that item first, highlighted, ready to type into. */
+    @Override
+    public void onNavigated(Integer wishItemId) {
+        focusItemId = wishItemId;
+        renderLines();
     }
 
     private void renderLines() {
         itemsBox.getChildren().clear();
         for (ContributeState.Line line : state.getLines()) {
-            itemsBox.getChildren().add(lineRow(line));
+            boolean focused = focusItemId != null && focusItemId == line.item().wishItemId();
+            itemsBox.getChildren().add(focused ? 0 : itemsBox.getChildren().size(), lineRow(line, focused));
         }
         Motion.staggerIn(itemsBox.getChildren(), 45);
     }
 
-    private VBox lineRow(ContributeState.Line line) {
+    private VBox lineRow(ContributeState.Line line, boolean focused) {
         ContributionItem item = line.item();
         Label name = new Label(item.name());
         name.getStyleClass().add("contribution-item-name");
@@ -93,6 +108,10 @@ public final class ContributeController {
 
         VBox row = new VBox(8, header, progress, lineError);
         row.getStyleClass().add("contribution-item");
+        if (focused) {
+            row.getStyleClass().add("contribution-item-focus");
+            Platform.runLater(amountField::requestFocus);
+        }
         return row;
     }
 
@@ -105,13 +124,14 @@ public final class ContributeController {
         }
         state.busyProperty().set(true);
         BackgroundTask.run("contribution-create", () -> contributionService.contribute(amounts),
-                items -> {
+                outcome -> {
                     state.busyProperty().set(false);
-                    state.showContributed(items, amounts);
+                    state.showOutcome(outcome);
                 },
                 failure -> {
                     state.busyProperty().set(false);
                     state.errorProperty().set(failure.getMessage());
+                    reload();
                 });
     }
 

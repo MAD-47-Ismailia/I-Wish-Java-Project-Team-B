@@ -392,10 +392,10 @@ public final class NotificationsController implements ScreenLifecycle {
                     navigator.navigateTo(Screen.WISHLIST, null);
                 }
                 break;
+            case "CONTRIBUTION_ADDED":
+                navigator.navigateTo(Screen.CONTRIBUTE, null);
+                break;
             default:
-                infoLabel.setText(NotificationCell.actionFor(type) + " is not available yet.");
-                infoLabel.setVisible(true);
-                infoLabel.setManaged(true);
                 break;
         }
     }

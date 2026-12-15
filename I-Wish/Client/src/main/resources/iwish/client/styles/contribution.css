@@ -42,3 +42,8 @@
     -fx-font-size: 12px;
     -fx-text-fill: -color-success;
 }
+
+.contribution-item-focus {
+    -fx-border-color: -color-primary;
+    -fx-border-width: 2;
+}

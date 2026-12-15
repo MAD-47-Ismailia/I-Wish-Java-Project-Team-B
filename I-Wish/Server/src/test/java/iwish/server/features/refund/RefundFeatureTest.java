@@ -247,6 +247,52 @@ class RefundFeatureTest {
         assertEquals("BOUGHT", bought.getStatus());
     }
 
+    @Test
+    void contribution_tellsContributorAndOtherBackersButNeverTheOwner() {
+        long ownerBefore = addedNotices(ABDELRAHMAN);
+
+        assertTrue(call(MARIAM, MessageType.CONTRIBUTION_CREATE,
+                new ContributeRequest(HEADPHONES, new BigDecimal("100.00"))).isSuccess());
+
+        assertEquals(1, count("SELECT COUNT(*) FROM NOTIFICATIONS WHERE RECIPIENT_ID = ? AND TYPE = 'CONTRIBUTION_ADDED'"
+                + " AND MESSAGE LIKE 'You chipped in EGP 100.00%1100.00 left'", MARIAM));
+        assertEquals(1, count("SELECT COUNT(*) FROM NOTIFICATIONS WHERE RECIPIENT_ID = ? AND TYPE = 'CONTRIBUTION_ADDED'"
+                + " AND MESSAGE NOT LIKE 'You %' AND MESSAGE LIKE '%Wireless Headphones%'", NADA));
+        assertEquals(ownerBefore, addedNotices(ABDELRAHMAN));
+    }
+
+    @Test
+    void contributionThatFundsTheGift_sendsGiftCompletedInstead() {
+        assertTrue(call(MARIAM, MessageType.CONTRIBUTION_CREATE,
+                new ContributeRequest(HEADPHONES, new BigDecimal("1200.00"))).isSuccess());
+
+        assertEquals(0, addedNotices(MARIAM));
+        assertEquals(1, count("SELECT COUNT(*) FROM NOTIFICATIONS WHERE RECIPIENT_ID = ? AND TYPE = 'GIFT_COMPLETED'", NADA));
+    }
+
+    @Test
+    void databaseFromBeforeContributionNotices_isMigratedOnStartup() {
+        execute("ALTER TABLE NOTIFICATIONS DROP CONSTRAINT CK_NOTIF_REF");
+        execute("ALTER TABLE NOTIFICATIONS DROP CONSTRAINT CK_NOTIF_TYPE");
+        execute("ALTER TABLE NOTIFICATIONS ADD CONSTRAINT CK_NOTIF_TYPE CHECK (TYPE IN ('FRIEND_REQUEST', "
+                + "'FRIEND_ACCEPTED', 'GIFT_COMPLETED', 'GIFT_RECEIVED', 'CONTRIBUTION_REFUNDED'))");
+        execute("ALTER TABLE NOTIFICATIONS ADD CONSTRAINT CK_NOTIF_REF CHECK ("
+                + "(TYPE IN ('FRIEND_REQUEST', 'FRIEND_ACCEPTED') AND FRIENDSHIP_ID IS NOT NULL AND COMPLETION_ID IS NULL) "
+                + "OR (TYPE IN ('GIFT_COMPLETED', 'GIFT_RECEIVED') AND FRIENDSHIP_ID IS NULL) "
+                + "OR (TYPE = 'CONTRIBUTION_REFUNDED' AND FRIENDSHIP_ID IS NULL AND COMPLETION_ID IS NULL))");
+        database.shutdown();
+        database = new Database(tempDir.resolve("refund-test-db"));
+        database.initialize();
+        tx = new TransactionRunner(database);
+
+        execute("INSERT INTO NOTIFICATIONS (RECIPIENT_ID, TYPE, MESSAGE) VALUES (?, 'CONTRIBUTION_ADDED', 'ok')", MARIAM);
+        assertEquals(1, addedNotices(MARIAM));
+    }
+
+    private long addedNotices(int userId) {
+        return count("SELECT COUNT(*) FROM NOTIFICATIONS WHERE RECIPIENT_ID = ? AND TYPE = 'CONTRIBUTION_ADDED'", userId);
+    }
+
     private Response call(int userId, MessageType type, Serializable payload) {
         return dispatcher.dispatch(Request.of(type, payload), TestSessions.signedIn(userId, dispatcher, sessions));
     }

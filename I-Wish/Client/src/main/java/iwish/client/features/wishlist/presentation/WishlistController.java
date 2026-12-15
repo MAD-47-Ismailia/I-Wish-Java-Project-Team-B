@@ -216,7 +216,7 @@ public final class WishlistController {
         priceLabel.getStyleClass().add("grid-card-price");
 
         String note = item.getNote();
-        Label noteLabel = new Label(note == null || note.isBlank() ? "No note added." : note);
+        Label noteLabel = new Label(note == null || note.isBlank() ? "" : note);
         noteLabel.getStyleClass().add("grid-card-note");
         noteLabel.setWrapText(true);
 

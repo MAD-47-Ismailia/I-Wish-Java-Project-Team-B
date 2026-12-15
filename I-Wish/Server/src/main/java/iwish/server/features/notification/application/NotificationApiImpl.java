@@ -6,6 +6,7 @@ import iwish.server.features.notification.api.NotificationApi;
 import iwish.server.features.notification.domain.NotificationPublisher;
 import iwish.server.features.notification.domain.NotificationRepository;
 import iwish.server.features.notification.domain.NotificationType;
+import java.math.BigDecimal;
 
 public class NotificationApiImpl implements NotificationApi {
     private final TransactionRunner tx;
@@ -57,12 +58,21 @@ public class NotificationApiImpl implements NotificationApi {
                 save(recipientId, NotificationType.CONTRIBUTION_REFUNDED, null, null, message)));
     }
 
+    @Override
+    public void saveContributionAdded(int recipientId, String contributorName, String ownerName,
+                                      String itemName, BigDecimal amount, BigDecimal remaining) {
+        String message = contributorName + " chipped in EGP " + amount.toPlainString() + " for "
+                + ownerName + "'s \"" + itemName + "\" · EGP " + remaining.toPlainString() + " left";
+        publish(recipientId, tx.inTransaction(() ->
+                save(recipientId, NotificationType.CONTRIBUTION_ADDED, null, null, message)));
+    }
+
     private Notification save(int recipientId, NotificationType type,
                               Integer friendshipId, Integer completionId, String message) {
         long id = repo.insert(recipientId, type, friendshipId, completionId, message);
         Long relatedId = friendshipId != null ? Long.valueOf(friendshipId)
                 : (completionId == null ? null : Long.valueOf(completionId));
-        return new Notification(id, type.name(), message, false, relatedId);
+        return new Notification(id, type.name(), message, false, relatedId, System.currentTimeMillis());
     }
 
     private Notification saveOnce(int recipientId, int completionId, NotificationType type, String message) {

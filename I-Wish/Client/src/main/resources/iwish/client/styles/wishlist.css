@@ -48,6 +48,43 @@
     -fx-spacing: 10;
 }
 
+/* Big feedback alerts (FeedbackAlerts): errors and confirmations shown front and centre. */
+.feedback-alert-error,
+.feedback-alert-success {
+    -fx-pref-width: 480;
+    -fx-border-width: 0 0 0 6;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+}
+
+.feedback-alert-error {
+    -fx-border-color: -color-error;
+}
+
+.feedback-alert-success {
+    -fx-border-color: -color-success;
+}
+
+.feedback-alert-error .header-panel .label,
+.feedback-alert-success .header-panel .label {
+    -fx-font-size: 20px;
+}
+
+.feedback-alert-error .header-panel .label {
+    -fx-text-fill: -color-error;
+}
+
+.feedback-alert-success .header-panel .label {
+    -fx-text-fill: -color-success;
+}
+
+.feedback-alert-error > .content.label,
+.feedback-alert-success > .content.label {
+    -fx-font-size: 15px;
+    -fx-text-fill: -color-text;
+    -fx-padding: 6 20 18 20;
+}
+
 .danger-button {
     -fx-background-color: -color-error-soft;
     -fx-text-fill: -color-error;

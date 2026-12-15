@@ -24,7 +24,7 @@
          <children>
             <VBox spacing="4.0">
                <children>
-                  <Label styleClass="panel-title" text="Notifications" />
+                  <Label styleClass="panel-title" text="Recent activity" />
                   <Label fx:id="unreadLabel" styleClass="panel-subtitle" />
                </children>
             </VBox>

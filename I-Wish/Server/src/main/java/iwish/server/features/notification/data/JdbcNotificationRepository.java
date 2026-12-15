@@ -44,7 +44,7 @@ public class JdbcNotificationRepository implements NotificationRepository {
 
     @Override
     public List<NotificationRow> findAllByRecipientId(int recipientId) {
-        String sql = "SELECT NOTIFICATION_ID, RECIPIENT_ID, TYPE, FRIENDSHIP_ID, COMPLETION_ID, MESSAGE, IS_READ "
+        String sql = "SELECT NOTIFICATION_ID, RECIPIENT_ID, TYPE, FRIENDSHIP_ID, COMPLETION_ID, MESSAGE, IS_READ, CREATED_AT "
                    + "FROM NOTIFICATIONS WHERE RECIPIENT_ID = ? "
                    + "ORDER BY CREATED_AT DESC, NOTIFICATION_ID DESC";
         List<NotificationRow> rows = new ArrayList<>();
@@ -59,7 +59,8 @@ public class JdbcNotificationRepository implements NotificationRepository {
                         (Integer) rs.getObject("FRIENDSHIP_ID"),
                         (Integer) rs.getObject("COMPLETION_ID"),
                         rs.getString("MESSAGE"),
-                        rs.getBoolean("IS_READ")));
+                        rs.getBoolean("IS_READ"),
+                        rs.getTimestamp("CREATED_AT").getTime()));
                 }
             }
             return rows;

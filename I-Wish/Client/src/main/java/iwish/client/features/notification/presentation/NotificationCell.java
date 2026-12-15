@@ -70,7 +70,8 @@ public final class NotificationCell extends ListCell<Notification> {
             typeLabel.getStyleClass().add("notification-type-warning");
         }
         messageLabel.setText(item.getMessage());
-        metaLabel.setText(read ? "Read" : "Unread");
+        String ago = NotificationActions.timeAgo(item.getCreatedAtMillis(), System.currentTimeMillis());
+        metaLabel.setText((read ? "Read" : "Unread") + (ago.isEmpty() ? "" : "  ·  " + ago));
         actionButton.setText(actionFor(item.getType()));
         boolean actionable = NotificationActions.hasAction(item.getType());
         actionButton.setVisible(actionable);
@@ -86,6 +87,9 @@ public final class NotificationCell extends ListCell<Notification> {
     }
 
     static String typeText(String type) {
+        if ("CONTRIBUTION_ADDED".equals(type)) {
+            return "NEW CONTRIBUTION";
+        }
         return type == null ? "NOTIFICATION" : type.replace('_', ' ');
     }
 
@@ -98,6 +102,7 @@ public final class NotificationCell extends ListCell<Notification> {
             case "FRIEND_ACCEPTED" -> "View Friends";
             case "GIFT_COMPLETED" -> "Upload Video";
             case "GIFT_RECEIVED" -> "View Gift";
+            case "CONTRIBUTION_ADDED" -> "See Progress";
             case "CHAT_MESSAGE" -> "Open Chat";
             default -> "Open";
         };
