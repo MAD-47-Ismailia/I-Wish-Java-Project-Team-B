@@ -8,10 +8,17 @@ public final class NotificationRow {
     private final Integer completionId;
     private final String message;
     private final boolean read;
+    private final long createdAtMillis;
 
     public NotificationRow(long notificationId, int recipientId, NotificationType type,
                            Integer friendshipId, Integer completionId,
                            String message, boolean read) {
+        this(notificationId, recipientId, type, friendshipId, completionId, message, read, 0L);
+    }
+
+    public NotificationRow(long notificationId, int recipientId, NotificationType type,
+                           Integer friendshipId, Integer completionId,
+                           String message, boolean read, long createdAtMillis) {
         this.notificationId = notificationId;
         this.recipientId = recipientId;
         this.type = type;
@@ -19,6 +26,7 @@ public final class NotificationRow {
         this.completionId = completionId;
         this.message = message;
         this.read = read;
+        this.createdAtMillis = createdAtMillis;
     }
 
     public long getNotificationId() { return notificationId; }
@@ -28,6 +36,7 @@ public final class NotificationRow {
     public Integer getCompletionId() { return completionId; }
     public String getMessage() { return message; }
     public boolean isRead() { return read; }
+    public long getCreatedAtMillis() { return createdAtMillis; }
 
     public Long getRelatedId() {
         if (friendshipId != null) {

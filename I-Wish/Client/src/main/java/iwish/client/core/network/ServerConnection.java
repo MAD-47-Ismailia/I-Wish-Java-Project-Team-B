@@ -3,6 +3,7 @@ package iwish.client.core.network;
 import iwish.client.core.event.EventBus;
 import iwish.common.protocol.Event;
 import iwish.common.protocol.Message;
+import iwish.common.protocol.MessageType;
 import iwish.common.protocol.Request;
 import iwish.common.protocol.Response;
 import java.io.ByteArrayInputStream;
@@ -19,6 +20,8 @@ import java.net.Socket;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.logging.Level;
@@ -39,6 +42,11 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
     private Thread readerThread;
     private volatile boolean connected;
     private volatile Runnable onConnectionLost;
+    private ScheduledExecutorService heartbeat;
+    private int missedPings;
+
+    /** How often an idle connection is checked; two missed pings in a row count as a lost connection. */
+    static final long HEARTBEAT_MS = 10_000;
 
     public ServerConnection(ClientConfig config, ResponseRouter responseRouter, EventBus eventBus) {
         this.config = Objects.requireNonNull(config, "config");
@@ -66,6 +74,7 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
             reader.setDaemon(true);
             this.readerThread = reader;
             reader.start();
+            startHeartbeat();
         } catch (IOException ex) {
             LOGGER.log(Level.WARNING,
                     "Failed to connect to " + config.getHost() + ":" + config.getPort(), ex);
@@ -110,8 +119,8 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
         } catch (IOException ex) {
             responseRouter.remove(request.getRequestId());
             LOGGER.log(Level.WARNING, "I/O failure sending " + request.getType(), ex);
-                    close();
-            notifyConnectionLost();            
+            close();
+            notifyConnectionLost();
             throw new ServiceException(UserMessages.GENERIC, ex);
         }
     }
@@ -189,6 +198,51 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
         }
     }
 
+    /**
+     * A pulled cable or a sleeping laptop never closes the socket, so the reader would wait forever.
+     * Pinging the server notices that within ~20 seconds and treats it like any other lost connection.
+     */
+    private synchronized void startHeartbeat() {
+        if (heartbeat != null) {
+            return;
+        }
+        heartbeat = Executors.newSingleThreadScheduledExecutor(task -> {
+            Thread thread = new Thread(task, "iwish-client-heartbeat");
+            thread.setDaemon(true);
+            return thread;
+        });
+        heartbeat.scheduleWithFixedDelay(this::ping, HEARTBEAT_MS, HEARTBEAT_MS, TimeUnit.MILLISECONDS);
+    }
+
+    private void ping() {
+        Socket pinged = this.socket;
+        if (!isConnected()) {
+            missedPings = 0;
+            return;
+        }
+        try {
+            send(Request.of(MessageType.SYSTEM_PING));
+            missedPings = 0;
+        } catch (RuntimeException ex) {
+            if (++missedPings < 2) {
+                return;
+            }
+            missedPings = 0;
+            boolean lost = false;
+            synchronized (this) {
+                if (this.socket == pinged && pinged != null) {
+                    connected = false;
+                    closeQuietly();
+                    responseRouter.failAll(new IOException("Server stopped answering"));
+                    lost = true;
+                }
+            }
+            if (lost) {
+                notifyConnectionLost();
+            }
+        }
+    }
+
     private void closeQuietly() {
         Socket s = this.socket;
         this.socket = null;
@@ -201,7 +255,7 @@ public final class ServerConnection implements ServerTransport, AutoCloseable {
             }
         }
     }
-        public void setOnConnectionLost(Runnable listener) {
+    public void setOnConnectionLost(Runnable listener) {
         this.onConnectionLost = listener;
     }
 

@@ -25,6 +25,12 @@ public final class ContributionService {
     public static final String MSG_NOT_OPEN = "This item is no longer collecting money.";
     public static final String MSG_EXCEEDS = "The amount is more than what is left.";
     public static final String MSG_SERVER_ERROR = UserMessages.GENERIC;
+    public static final String MSG_UNCONFIRMED =
+            "We could not confirm this one. Check its progress below before trying again.";
+
+    /** What happened to each line: the money that went through, and a readable reason for each line that didn't. */
+    public record Outcome(List<ContributionItem> items, BigDecimal paid, List<String> problems) {
+    }
 
     private final ServerTransport connection;
     private final FriendsService friendsService;
@@ -55,7 +61,7 @@ public final class ContributionService {
         return items;
     }
 
-    public List<ContributionItem> contribute(Map<Integer, BigDecimal> amounts) {
+    public Outcome contribute(Map<Integer, BigDecimal> amounts) {
         if (amounts.isEmpty()) {
             throw new IllegalArgumentException(ContributionValidator.MSG_NOTHING_ENTERED);
         }
@@ -67,11 +73,27 @@ public final class ContributionService {
                 throw new IllegalArgumentException(item.name() + ": " + error);
             }
         }
+        BigDecimal paid = BigDecimal.ZERO;
+        List<String> problems = new ArrayList<>();
         for (Map.Entry<Integer, BigDecimal> entry : amounts.entrySet()) {
-            check(connection.send(Request.of(MessageType.CONTRIBUTION_CREATE,
-                    new ContributeRequest(entry.getKey(), entry.getValue()))));
+            String name = find(current, entry.getKey()).name();
+            Response response;
+            try {
+                response = connection.send(Request.of(MessageType.CONTRIBUTION_CREATE,
+                        new ContributeRequest(entry.getKey(), entry.getValue())));
+            } catch (ServiceException unconfirmed) {
+                // Timed out or dropped: the server may still have saved it, so never retry blindly.
+                problems.add(name + ": " + MSG_UNCONFIRMED);
+                continue;
+            }
+            try {
+                check(response);
+                paid = paid.add(entry.getValue());
+            } catch (ServiceException refused) {
+                problems.add(name + ": " + refused.getMessage());
+            }
         }
-        return listItems();
+        return new Outcome(listItems(), paid, problems);
     }
 
     private static ContributionItem find(List<ContributionItem> items, int wishItemId) {

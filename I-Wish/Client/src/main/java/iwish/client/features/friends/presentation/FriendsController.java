@@ -70,9 +70,6 @@ public final class FriendsController implements ScreenLifecycle {
     private Button wishlistButton;
 
     @FXML
-    private Button chatButton;
-
-    @FXML
     private Button removeButton;
 
     public FriendsController(Navigator navigator, FriendsService friendsService, EventBus eventBus) {
@@ -97,9 +94,6 @@ public final class FriendsController implements ScreenLifecycle {
         removeButton.disableProperty().bind(selectedFriend.isNull().or(state.busyProperty()));
         if (wishlistButton != null) {
             wishlistButton.disableProperty().bind(selectedFriend.isNull().or(state.busyProperty()));
-        }
-        if (chatButton != null) {
-            chatButton.disableProperty().bind(selectedFriend.isNull().or(state.busyProperty()));
         }
         subscribeToPresence();
         load();
@@ -176,11 +170,6 @@ public final class FriendsController implements ScreenLifecycle {
         if (friend != null) {
             navigator.navigateTo(Screen.FRIEND_WISHLIST, friend);
         }
-    }
-
-    @FXML
-    private void onChatButtonClicked(ActionEvent event) {
-        openChatWith(selectedFriend.get());
     }
 
     @FXML

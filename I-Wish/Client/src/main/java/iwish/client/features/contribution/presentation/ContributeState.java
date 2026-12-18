@@ -1,6 +1,7 @@
 package iwish.client.features.contribution.presentation;
 
 import iwish.client.features.contribution.application.ContributionItem;
+import iwish.client.features.contribution.application.ContributionService;
 import iwish.client.features.contribution.application.ContributionValidator;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -54,11 +55,19 @@ public final class ContributeState {
         return amounts;
     }
 
-    public void showContributed(List<ContributionItem> updatedItems, Map<Integer, BigDecimal> amounts) {
-        setItems(updatedItems);
-        BigDecimal total = amounts.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
-        info.set("Thank you! You contributed EGP " + total.toPlainString() + ".");
+    public void showOutcome(ContributionService.Outcome outcome) {
+        setItems(outcome.items());
+        info.set("");
         error.set("");
+        boolean paidSome = outcome.paid().signum() > 0;
+        if (outcome.problems().isEmpty()) {
+            info.set("Thank you! You contributed EGP " + outcome.paid().toPlainString() + ".");
+            return;
+        }
+        String lead = paidSome
+                ? "EGP " + outcome.paid().toPlainString() + " went through, but not everything:"
+                : "Your contribution did not go through:";
+        error.set(lead + "\n• " + String.join("\n• ", outcome.problems()));
     }
 
     public ObservableList<Line> getLines() {

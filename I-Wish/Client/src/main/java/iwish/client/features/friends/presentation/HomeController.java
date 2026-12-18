@@ -128,19 +128,4 @@ public final class HomeController implements ScreenLifecycle {
     private void onRequestsButtonClicked(ActionEvent event) {
         navigator.navigateTo(Screen.FRIEND_REQUESTS, null);
     }
-
-    @FXML
-    private void onChatsButtonClicked(ActionEvent event) {
-        navigator.navigateTo(Screen.CHAT_LIST, null);
-    }
-
-    @FXML
-    private void onNotificationsButtonClicked(ActionEvent event) {
-        navigator.navigateTo(Screen.NOTIFICATIONS, null);
-    }
-
-    @FXML
-    private void onContributeButtonClicked(ActionEvent event) {
-        navigator.navigateTo(Screen.CONTRIBUTE, null);
-    }
 }

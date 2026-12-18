@@ -59,6 +59,7 @@ public final class Database {
                 }
             }
             migrateUsersColumns(conn);
+            migrateNotificationTypes(conn);
         } catch (SQLException ex) {
             throw new IllegalStateException("Failed to initialize Derby database at " + jdbcUrl, ex);
         }
@@ -105,6 +106,52 @@ public final class Database {
         if (!hasColumn(meta, "USERS", "ROLE")) {
             try (Statement st = conn.createStatement()) {
                 st.execute("ALTER TABLE USERS ADD COLUMN ROLE VARCHAR(10) NOT NULL DEFAULT 'USER'");
+            }
+        }
+    }
+
+    /** Databases created before CONTRIBUTION_ADDED existed still have the old CHECK constraints. */
+    private static void migrateNotificationTypes(Connection conn) throws SQLException {
+        try (ResultSet table = conn.getMetaData().getTables(null, null, "NOTIFICATIONS", new String[]{"TABLE"})) {
+            if (!table.next()) {
+                return;
+            }
+        }
+        String typeCheck = checkDefinition(conn, "CK_NOTIF_TYPE");
+        if (typeCheck != null && typeCheck.contains("CONTRIBUTION_ADDED")) {
+            return;
+        }
+        boolean originalAutoCommit = conn.getAutoCommit();
+        conn.setAutoCommit(false);
+        try (Statement st = conn.createStatement()) {
+            if (typeCheck != null) {
+                st.execute("ALTER TABLE NOTIFICATIONS DROP CONSTRAINT CK_NOTIF_TYPE");
+            }
+            if (checkDefinition(conn, "CK_NOTIF_REF") != null) {
+                st.execute("ALTER TABLE NOTIFICATIONS DROP CONSTRAINT CK_NOTIF_REF");
+            }
+            st.execute("ALTER TABLE NOTIFICATIONS ADD CONSTRAINT CK_NOTIF_TYPE CHECK (TYPE IN ('FRIEND_REQUEST', "
+                    + "'FRIEND_ACCEPTED', 'GIFT_COMPLETED', 'GIFT_RECEIVED', 'CONTRIBUTION_REFUNDED', 'CONTRIBUTION_ADDED'))");
+            st.execute("ALTER TABLE NOTIFICATIONS ADD CONSTRAINT CK_NOTIF_REF CHECK ("
+                    + "(TYPE IN ('FRIEND_REQUEST', 'FRIEND_ACCEPTED') AND FRIENDSHIP_ID IS NOT NULL AND COMPLETION_ID IS NULL) "
+                    + "OR (TYPE IN ('GIFT_COMPLETED', 'GIFT_RECEIVED') AND FRIENDSHIP_ID IS NULL) "
+                    + "OR (TYPE IN ('CONTRIBUTION_REFUNDED', 'CONTRIBUTION_ADDED') AND FRIENDSHIP_ID IS NULL AND COMPLETION_ID IS NULL))");
+            conn.commit();
+        } catch (SQLException ex) {
+            conn.rollback();
+            throw ex;
+        } finally {
+            conn.setAutoCommit(originalAutoCommit);
+        }
+    }
+
+    private static String checkDefinition(Connection conn, String constraintName) throws SQLException {
+        String sql = "SELECT CAST(c.CHECKDEFINITION AS VARCHAR(2000)) FROM SYS.SYSCHECKS c "
+                + "JOIN SYS.SYSCONSTRAINTS k ON k.CONSTRAINTID = c.CONSTRAINTID WHERE k.CONSTRAINTNAME = ?";
+        try (java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, constraintName);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
             }
         }
     }

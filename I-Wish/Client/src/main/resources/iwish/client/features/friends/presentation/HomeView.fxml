@@ -42,9 +42,6 @@
       <FlowPane hgap="10.0" vgap="10.0">
          <children>
             <Button onAction="#onAddFriendButtonClicked" styleClass="primary-button" text="Add friend" />
-            <Button onAction="#onContributeButtonClicked" styleClass="secondary-button" text="Contribute" />
-            <Button onAction="#onChatsButtonClicked" styleClass="secondary-button" text="Chats" />
-            <Button onAction="#onNotificationsButtonClicked" styleClass="secondary-button" text="Notifications" />
          </children>
       </FlowPane>
       <VBox styleClass="conversation-panel" VBox.vgrow="ALWAYS">

@@ -260,8 +260,8 @@ public final class FriendWishlistController implements NavigationAware<Friend>, 
                 ChatRoomArgs.direct(friend.userId(), friend.displayName(), friend.avatar()));
     }
 
-    private void openContribute() {
-        navigator.navigateTo(Screen.CONTRIBUTE, null);
+    private void openContribute(FriendWishItem item) {
+        navigator.navigateTo(Screen.CONTRIBUTE, item.getWishItemId());
     }
 
     private void openSecretChat(FriendWishItem item) {
@@ -299,7 +299,7 @@ public final class FriendWishlistController implements NavigationAware<Friend>, 
         nameLabel.setWrapText(true);
 
         String note = item.getNote();
-        Label noteLabel = new Label(note == null || note.isBlank() ? "No note added." : note);
+        Label noteLabel = new Label(note == null || note.isBlank() ? "" : note);
         noteLabel.getStyleClass().add("grid-card-note");
         noteLabel.setWrapText(true);
 
@@ -329,7 +329,7 @@ public final class FriendWishlistController implements NavigationAware<Friend>, 
         Button contributeButton = new Button("Contribute");
         contributeButton.getStyleClass().addAll("primary-button", "card-action-btn");
         Motion.attachButtonEffects(contributeButton);
-        contributeButton.setOnAction(event -> openContribute());
+        contributeButton.setOnAction(event -> openContribute(item));
         contributeButton.disableProperty().bind(Bindings.createBooleanBinding(
                 () -> state.busyProperty().get() || !"OPEN".equals(item.getStatus()),
                 state.busyProperty()));

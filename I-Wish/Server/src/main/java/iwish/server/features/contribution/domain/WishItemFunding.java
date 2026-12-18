@@ -9,4 +9,8 @@ public interface WishItemFunding {
     String findItemName(int wishItemId);
 
     FundingResult addToCollected(int wishItemId, BigDecimal amount);
+
+    BigDecimal remaining(int wishItemId);
+
+    String findUserName(int userId);
 }

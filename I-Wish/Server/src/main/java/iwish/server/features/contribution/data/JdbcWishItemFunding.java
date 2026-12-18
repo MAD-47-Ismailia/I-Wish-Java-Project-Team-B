@@ -22,6 +22,8 @@ public final class JdbcWishItemFunding implements WishItemFunding {
     private static final String REMAINING =
             "SELECT w.TARGET_PRICE - COALESCE((SELECT SUM(c.AMOUNT) FROM CONTRIBUTIONS c "
                     + "WHERE c.WISH_ITEM_ID = w.WISH_ITEM_ID), 0) FROM WISH_ITEMS w WHERE w.WISH_ITEM_ID = ?";
+    private static final String USER_NAME =
+            "SELECT FULL_NAME FROM USERS WHERE USER_ID = ?";
     private static final String MARK_FUNDED =
             "UPDATE WISH_ITEMS SET STATUS = 'FUNDED' WHERE WISH_ITEM_ID = ?";
 
@@ -52,6 +54,27 @@ public final class JdbcWishItemFunding implements WishItemFunding {
             }
         } catch (SQLException e) {
             throw new ContributionDataException("Could not read the name of wish item " + wishItemId, e);
+        }
+    }
+
+    @Override
+    public BigDecimal remaining(int wishItemId) {
+        try {
+            return remaining(connections.get(), wishItemId);
+        } catch (SQLException e) {
+            throw new ContributionDataException("Could not read what is left on wish item " + wishItemId, e);
+        }
+    }
+
+    @Override
+    public String findUserName(int userId) {
+        try (PreparedStatement statement = connections.get().prepareStatement(USER_NAME)) {
+            statement.setInt(1, userId);
+            try (ResultSet row = statement.executeQuery()) {
+                return row.next() ? row.getString(1) : "A friend";
+            }
+        } catch (SQLException e) {
+            throw new ContributionDataException("Could not read the name of user " + userId, e);
         }
     }
 

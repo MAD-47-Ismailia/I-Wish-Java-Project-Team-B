@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import iwish.client.core.network.FakeTransport;
 import iwish.client.core.network.ServiceException;
+import iwish.client.core.network.UserMessages;
 import iwish.client.features.friends.application.FriendsService;
 import iwish.common.contribution.ContributeRequest;
 import iwish.common.friends.FriendDto;
@@ -67,8 +68,18 @@ class ContributionServiceTest {
     void contribute_serverSaysExceeds_throwsReadableMessage() {
         FakeTransport server = server().on(MessageType.CONTRIBUTION_CREATE,
                 r -> Response.error(r.getType(), r.getRequestId(), ErrorCode.AMOUNT_EXCEEDS_REMAINING, "x"));
-        ServiceException error = assertThrows(ServiceException.class,
-                () -> service(server).contribute(Map.of(1, new BigDecimal("150"))));
-        assertEquals(ContributionService.MSG_EXCEEDS, error.getMessage());
+        ContributionService.Outcome outcome = service(server).contribute(Map.of(1, new BigDecimal("150")));
+        assertEquals(BigDecimal.ZERO, outcome.paid());
+        assertEquals(List.of("Lamp for Nada: " + ContributionService.MSG_EXCEEDS), outcome.problems());
+    }
+
+    @Test
+    void contribute_noAnswerFromServer_reportsUnconfirmedAndStillRefreshes() {
+        FakeTransport server = server().on(MessageType.CONTRIBUTION_CREATE, r -> {
+            throw new ServiceException(UserMessages.GENERIC);
+        });
+        ContributionService.Outcome outcome = service(server).contribute(Map.of(1, new BigDecimal("50")));
+        assertEquals(List.of("Lamp for Nada: " + ContributionService.MSG_UNCONFIRMED), outcome.problems());
+        assertEquals(1, outcome.items().size());
     }
 }

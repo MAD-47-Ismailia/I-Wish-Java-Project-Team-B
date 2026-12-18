@@ -31,7 +31,8 @@ public final class ContributionModule {
                 new JdbcWishItemFunding(connections),
                 new JdbcContributionRepository(connections),
                 new JdbcGiftCompletionRepository(connections),
-                notifications::saveGiftCompleted);
+                notifications::saveGiftCompleted,
+                notifications::saveContributionAdded);
     }
 
     public static RefundApi refundApi(TransactionRunner tx, NotificationApi notifications) {

@@ -39,7 +39,6 @@
                   <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
                   <Region HBox.hgrow="ALWAYS" />
                   <Button fx:id="wishlistButton" onAction="#onWishlistButtonClicked" styleClass="secondary-button" text="Wish List" />
-                  <Button fx:id="chatButton" onAction="#onChatButtonClicked" styleClass="primary-button" text="Message" />
                   <Button fx:id="removeButton" onAction="#onRemoveButtonClicked" styleClass="secondary-button" text="Remove friend" />
                </children>
             </HBox>

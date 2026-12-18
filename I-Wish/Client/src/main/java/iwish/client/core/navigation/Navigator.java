@@ -4,6 +4,7 @@ import iwish.client.core.AppContext;
 import iwish.client.core.network.ClientConfig;
 import iwish.client.core.presentation.AvatarView;
 import iwish.client.core.presentation.BrandMark;
+import iwish.client.core.presentation.FeedbackAlerts;
 import iwish.client.core.presentation.Motion;
 import iwish.client.core.presentation.ResponsiveLayout;
 import iwish.client.core.presentation.background.AnimatedBackground;
@@ -19,6 +20,7 @@ import iwish.client.features.friends.presentation.FriendRequestsController;
 import iwish.client.features.friends.presentation.FriendsController;
 import iwish.client.features.friends.presentation.HomeController;
 import iwish.client.features.notification.presentation.NotificationsController;
+import iwish.common.notification.Notification;
 import iwish.client.features.profile.presentation.ProfileController;
 import iwish.client.features.video.presentation.SendVideoController;
 import iwish.client.features.video.presentation.VideoPlayerController;
@@ -40,6 +42,9 @@ import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
+import javafx.animation.SequentialTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
@@ -107,6 +112,7 @@ public final class Navigator {
     private Runnable itemBoughtUnsub;
     private Runnable sessionReplacedUnsub;
     private Runnable sessionHolderUnsub;
+    private Runnable notificationToastUnsub;
 
     public Navigator(Stage stage, AppContext appContext) {
         this.stage = Objects.requireNonNull(stage, "stage");
@@ -348,6 +354,12 @@ public final class Navigator {
         if (sessionHolderUnsub != null) {
             sessionHolderUnsub.run();
         }
+        if (notificationToastUnsub != null) {
+            notificationToastUnsub.run();
+        }
+        if (appContext != null) {
+            appContext.getServerConnection().setOnConnectionLost(null);
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -391,6 +403,7 @@ public final class Navigator {
             throw new IllegalStateException("Failed to load FXML screen: " + screen.getFxmlPath(), ex);
         }
 
+        FeedbackAlerts.attach(loader.getNamespace(), viewRoot);
         Object loadedController = loader.getController();
         Object effectiveArgs = args;
         if (effectiveArgs == null && (screen == Screen.SESSION_REPLACED || screen == Screen.CONNECTION_LOST)) {
@@ -402,6 +415,9 @@ public final class Navigator {
 
         String cssExternal = cssUrl.toExternalForm();
         applyBackgroundIntensity(screen, effectiveArgs);
+        if (screen == Screen.NOTIFICATIONS) {
+            shellRoot.getChildren().removeIf(node -> node.getStyleClass().contains("live-toast"));
+        }
         updateSidebarVisibilityAndActiveState(screen);
 
         if (scene == null) {
@@ -738,7 +754,7 @@ public final class Navigator {
                         playConfetti();
                     }
                 }));
-                appContext.getServerConnection().setOnConnectionLost(() -> Platform.runLater(() -> {
+        appContext.getServerConnection().setOnConnectionLost(() -> Platform.runLater(() -> {
             if (appContext.getSessionHolder().isLoggedIn()) {
                 appContext.getSessionHolder().clear();
                 clearHistory();
@@ -754,12 +770,40 @@ public final class Navigator {
                         navigateTo(Screen.SESSION_REPLACED, Screen.SESSION_REPLACED);
                     }
                 }));
-         
         sessionHolderUnsub = appContext.getSessionHolder().addListener(
                 user -> Platform.runLater(this::refreshSidebarProfile));
-                if (appContext != null) {
-            appContext.getServerConnection().setOnConnectionLost(null);
-        }
+        notificationToastUnsub = appContext.getEventBus().subscribe(
+                MessageType.EVENT_NOTIFICATION_RECEIVED,
+                event -> Platform.runLater(() -> {
+                    if (appContext.getSessionHolder().isLoggedIn()
+                            && !(activeController instanceof NotificationsController)
+                            && event.getPayload() instanceof Notification notification) {
+                        showNotificationToast(notification.getMessage());
+                    }
+                }));
+    }
+
+    /** A live notification while you're elsewhere in the app: a card in the corner that opens Notifications. */
+    private void showNotificationToast(String message) {
+        Label toast = new Label("🔔  " + message);
+        toast.getStyleClass().add("live-toast");
+        toast.setWrapText(true);
+        toast.setMaxWidth(380);
+        toast.setOnMouseClicked(click -> {
+            shellRoot.getChildren().remove(toast);
+            navigateTo(Screen.NOTIFICATIONS, null);
+        });
+        StackPane.setAlignment(toast, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(toast, new Insets(0, 24, 24, 0));
+        shellRoot.getChildren().removeIf(node -> node.getStyleClass().contains("live-toast"));
+        shellRoot.getChildren().add(toast);
+        FadeTransition in = new FadeTransition(Duration.millis(200), toast);
+        in.setFromValue(0);
+        in.setToValue(1);
+        FadeTransition out = new FadeTransition(Duration.millis(400), toast);
+        out.setToValue(0);
+        out.setOnFinished(done -> shellRoot.getChildren().remove(toast));
+        new SequentialTransition(in, new PauseTransition(Duration.seconds(6)), out).play();
     }
 
     private Object createController(Class<?> controllerClass) {
