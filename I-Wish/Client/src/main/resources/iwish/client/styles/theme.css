@@ -1137,6 +1137,12 @@
     -fx-text-fill: -color-text;
 }
 
+.date-picker-popup > .month-year-pane .calendar-jump {
+    -fx-min-width: 110;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
 .date-picker-popup > .calendar-grid {
     -fx-background-color: -color-surface;
 }
